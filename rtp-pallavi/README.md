@@ -2,6 +2,8 @@
 
 A single-page practice tool for an RTP pallavi in Shanmukhapriya, set in khanda jati triputa talam (5 + 2 + 2 = 9 aksharas).
 
+The raga can be switched to any of the 72 melakartas; Shanmukhapriya is the default.
+
 The pallavi is 72 swara units: a 40-unit first half and a 32-unit second half.
 
 ## What it does

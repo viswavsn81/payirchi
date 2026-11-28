@@ -206,7 +206,7 @@ details.more[open] summary{margin-bottom:14px}
     <h1>Khanda Triputa Pallavi</h1>
     <div class="facts">
       <span>Tala <b>khanda jati triputa</b> · 5 + 2 + 2 = 9 aksharas</span>
-      <span>Raga <b>Shanmukhapriya</b> (56) · <span class="sw">S R₂ G₂ M₂ P D₁ N₂ Ṡ</span></span>
+      <span id="raga-fact"></span>
       <span>Pallavi <b>40 + 32 = 72</b> swara units</span>
     </div>
   </header>
@@ -240,6 +240,10 @@ details.more[open] summary{margin-bottom:14px}
           <select id="oct" aria-label="Octave of Sa"><option value="2">Octave 2</option><option value="3">Octave 3</option><option value="4">Octave 4</option></select>
         </div>
         <span class="hz" id="hz"></span>
+      </div>
+      <div class="field">
+        <label for="raga">Raga · 72 melakartas</label>
+        <select id="raga"></select>
       </div>
       <div class="field">
         <label for="scheme">Colour scheme</label>
@@ -479,11 +483,38 @@ const CYC = () => 9 * KALAI();   // counts in one āvartanam (18 in 2-kalai)
 const kriyaAt = c => { const a = Math.floor(c / KALAI()) % 9, sub = c % KALAI(); return {a, sub, snd: sub ? 'k' : KR_SND[a]}; };
 const KALAMS = [{k:2, n:4, name:'2nd kalam'}, {k:1, n:2, name:'1st kalam'}, {k:3, n:8, name:'3rd kalam'}];
 const KATTAI = [['1','C',0],['1½','C♯',1],['2','D',2],['2½','D♯',3],['3','E',4],['4','F',5],['4½','F♯',6],['5','G',7],['5½','G♯',8],['6','A',9],['6½','A♯',10],['7','B',11]];
-const SEMI = {s:0, r:2, g:3, m:6, p:7, d:8, n:10};   // Shanmukhapriya: R2 G2 M2 D1 N2
+/* ---------- the 72 melakartas ---------- */
+const MELA_NAMES = ['Kanakangi','Ratnangi','Ganamurti','Vanaspati','Manavati','Tanarupi',
+  'Senavati','Hanumatodi','Dhenuka','Natakapriya','Kokilapriya','Rupavati',
+  'Gayakapriya','Vakulabharanam','Mayamalavagowla','Chakravakam','Suryakantam','Hatakambari',
+  'Jhankaradhvani','Natabhairavi','Keeravani','Kharaharapriya','Gourimanohari','Varunapriya',
+  'Mararanjani','Charukesi','Sarasangi','Harikambhoji','Dheerasankarabharanam','Naganandini',
+  'Yagapriya','Ragavardhini','Gangeyabhushani','Vagadheeswari','Shulini','Chalanata',
+  'Salagam','Jalarnavam','Jhalavarali','Navaneetam','Pavani','Raghupriya',
+  'Gavambhodi','Bhavapriya','Shubhapantuvarali','Shadvidhamargini','Suvarnangi','Divyamani',
+  'Dhavalambari','Namanarayani','Kamavardhini','Ramapriya','Gamanashrama','Vishwambari',
+  'Shamalangi','Shanmukhapriya','Simhendramadhyamam','Hemavati','Dharmavati','Neetimati',
+  'Kantamani','Rishabhapriya','Latangi','Vachaspati','Mechakalyani','Chitrambari',
+  'Sucharitra','Jyotiswarupini','Dhatuvardhani','Nasikabhushani','Kosalam','Rasikapriya'];
+const CHAKRAS = ['Indu','Netra','Agni','Veda','Bana','Rutu','Rishi','Vasu','Brahma','Disi','Rudra','Aditya'];
+// [label, r, g, m, d, n, number]: R/G from the chakra, D/N from the position in it, M1 for 1–36, M2 for 37–72
+const RAGAS = MELA_NAMES.map((name, i) => {
+  const ch = Math.floor(i / 6), pos = i % 6;
+  const rg = [['R1','G1'],['R1','G2'],['R1','G3'],['R2','G2'],['R2','G3'],['R3','G3']][ch % 6];
+  const dn = [['D1','N1'],['D1','N2'],['D1','N3'],['D2','N2'],['D2','N3'],['D3','N3']][pos];
+  return [`${name} (${i + 1})`, rg[0], rg[1], ch < 6 ? 'M1' : 'M2', dn[0], dn[1], i + 1];
+});
+const ragaOptions = () => CHAKRAS.map((c, ci) => `<optgroup label="${c} chakra · ${ci * 6 + 1}–${ci * 6 + 6}">${
+  RAGAS.slice(ci * 6, ci * 6 + 6).map((r, j) => `<option value="${ci * 6 + j}">${r[6]} · ${r[0].replace(/ \(\d+\)$/, '')}</option>`).join('')}</optgroup>`).join('');
+const SW = {R1:1,R2:2,R3:3,G1:2,G2:3,G3:4,M1:5,M2:6,D1:8,D2:9,D3:10,N1:9,N2:10,N3:11};
+const RAGA = () => RAGAS[S.raga] || RAGAS[55];
+const semiOf = sw => sw === 's' ? 0 : sw === 'p' ? 7 : SW[RAGA()[{r:1, g:2, m:3, d:4, n:5}[sw]]];
+const SUB = {'1':'₁','2':'₂','3':'₃'};
+const ragaScale = () => { const r = RAGA(); return `S ${r[1][0]}${SUB[r[1][1]]} ${r[2][0]}${SUB[r[2][1]]} ${r[3][0]}${SUB[r[3][1]]} P ${r[4][0]}${SUB[r[4][1]]} ${r[5][0]}${SUB[r[5][1]]} Ṡ`; };
 const JUST = [1,16/15,9/8,6/5,5/4,4/3,45/32,3/2,8/5,5/3,9/5,15/8];
 
 /* ---------- settings (this browser only) ---------- */
-const DEF = {sel:0, loop:'off', rep:'1', kalai:'2', scheme:'halves', arr:null, arrId:null, arrName:'', bpm:60, kattai:0, oct:'3',
+const DEF = {sel:0, loop:'off', rep:'1', kalai:'2', raga:55, scheme:'halves', arr:null, arrId:null, arrName:'', bpm:60, kattai:0, oct:'3',
   voice:'40', karvai:'hold', cents:0, tuning:'equal', tala:true, countin:true, drone:false, vmel:75, vtala:55, vdrone:35};
 const KEY = 'pallavi-practice-v3';
 let S = clone(DEF);
@@ -837,7 +868,7 @@ function printDoc(){
   const s = savedArr(), name = ($('arr-name').value.trim() || (s && s.name) || 'Unsaved arrangement');
   const k = KATTAI[S.kattai];
   let body = `<h1>Khanda Triputa Pallavi · ${esc(name)}</h1>
-    <p class="meta">Raga Shanmukhapriya (S R₂ G₂ M₂ P D₁ N₂ Ṡ) · khanda jati triputa, ${KALAI()}-kalai (${CYC()} counts per āvartanam) · tempo ${S.bpm} counts per minute · Sa = ${k[1]}${S.oct} (${k[0]} kattai) · ${SEQ.length} pallavis · colours: ${SCHEMES[S.scheme].name}</p>`;
+    <p class="meta">Raga ${esc(RAGA()[0])} (${ragaScale()}) · khanda jati triputa, ${KALAI()}-kalai (${CYC()} counts per āvartanam) · tempo ${S.bpm} counts per minute · Sa = ${k[1]}${S.oct} (${k[0]} kattai) · ${SEQ.length} pallavis · colours: ${SCHEMES[S.scheme].name}</p>`;
   if (S.scheme !== 'patterns') body += `<div class="legend">${legendHTML(null)}</div>`;
   let lastK = null;
   for (const e of SEQ){
@@ -1049,9 +1080,9 @@ function killSession(sess){
   setTimeout(() => { sess.mel.disconnect(); sess.tal.disconnect(); }, 200);
 }
 function saHz(){ const midi = 12 * (Number(S.oct) + 1) + KATTAI[S.kattai][2]; return 440 * Math.pow(2, (midi - 69) / 12 + S.cents / 1200); }
-function freqOf(u){ const semi = SEMI[u.sw]; return saHz() * (S.tuning === 'just' ? JUST[semi] : Math.pow(2, semi / 12)) * Math.pow(2, u.o); }
+function freqOf(u){ const semi = semiOf(u.sw); return saHz() * (S.tuning === 'just' ? JUST[semi] : Math.pow(2, semi / 12)) * Math.pow(2, u.o); }
 function midiOf(u){
-  const semi = SEMI[u.sw], saMidi = 12 * (Number(S.oct) + 1) + KATTAI[S.kattai][2];
+  const semi = semiOf(u.sw), saMidi = 12 * (Number(S.oct) + 1) + KATTAI[S.kattai][2];
   let cents = S.cents;
   if (S.tuning === 'just') cents += 1200 * Math.log2(JUST[semi]) - 100 * semi;
   return {midi: saMidi + semi + 12 * u.o, cents};
@@ -1223,6 +1254,7 @@ function segInit(id, key, onChange){
 function updateHz(){ const k = KATTAI[S.kattai]; $('hz').textContent = `Sa = ${k[1]}${S.oct} · ${saHz().toFixed(1)} Hz`; }
 function syncInputs(){
   $('rep').value = S.rep; $('bpm').value = S.bpm; $('bpm-r').value = S.bpm; $('kattai').value = S.kattai; $('oct').value = S.oct;
+  $('raga').value = String(S.raga); renderRagaFact();
   $('voice').value = S.voice; $('scheme').value = SCHEMES[S.scheme] ? S.scheme : 'halves'; $('cents').value = S.cents; $('cents-v').textContent = (S.cents > 0 ? '+' : '') + S.cents;
   $('tala').checked = S.tala; $('countin').checked = S.countin; $('drone').checked = S.drone;
   $('v-mel').value = S.vmel; $('v-tala').value = S.vtala; $('v-drone').value = S.vdrone;
@@ -1255,6 +1287,9 @@ $('drone').addEventListener('change', e => { S.drone = e.target.checked; if (S.d
 segInit('loop', 'loop', () => { if (P.playing && P.ending && S.loop !== 'off') { P.ending = false; vq = vq.filter(v => v.type !== 'end'); if (P.si >= SEQ.length) P.si = 0; } });
 segInit('karvai', 'karvai');
 segInit('tuning', 'tuning');
+function renderRagaFact(){ $('raga-fact').innerHTML = `Raga <b>${esc(RAGA()[0].replace(/ \(\d+\)$/, ''))}</b> (${RAGA()[6]}) · <span class="sw">${ragaScale()}</span>`; }
+$('raga').innerHTML = ragaOptions();
+$('raga').addEventListener('change', e => { S.raga = Number(e.target.value); save(); renderRagaFact(); });
 $('scheme').addEventListener('change', e => {
   S.scheme = e.target.value; save(); renderSeq();
   renderGrid(P.playing ? SEQ[P.si] : SEQ[S.sel]); lastCell = null; lastBeat = null;

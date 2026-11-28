@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Khanda Triputa Pallavi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky transport on top; settings; tala grid of the current permutation; then the practice sequence (left) and the pattern editor (right). Ink colour borrowed from the blue pen of the practice sheet. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --surface-2:#e9edf5; --fg:#152033; --muted:#5a6479; --line:#d3d9e6;
+  --ink:#1f6feb; --ink-soft:rgba(31,111,235,.11); --ink-strong:#1557c0;
+  --now:#f2a516; --now-fg:#221600; --now-soft:rgba(242,165,22,.18);
+  --h1:#edf3fe; --h2:#f4effc; --hold:#97a1b5; --ok:#1d7a46; --warn:#b4361f;
+  --font-display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-swara:"Noto Sans Mono", ui-monospace, "DejaVu Sans Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0d1220; --surface:#151c2c; --surface-2:#1c2538; --fg:#e5eaf4; --muted:#9aa4b9; --line:#2a3550;
+  --ink:#5c9cff; --ink-soft:rgba(92,156,255,.15); --ink-strong:#8db8ff;
+  --now:#f5b335; --now-fg:#1e1400; --now-soft:rgba(245,179,53,.2);
+  --h1:#162238; --h2:#1f1a33; --hold:#6c7690; --ok:#5fcf8e; --warn:#ff8a73; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0d1220; --surface:#151c2c; --surface-2:#1c2538; --fg:#e5eaf4; --muted:#9aa4b9; --line:#2a3550;
+  --ink:#5c9cff; --ink-soft:rgba(92,156,255,.15); --ink-strong:#8db8ff;
+  --now:#f5b335; --now-fg:#1e1400; --now-soft:rgba(245,179,53,.2);
+  --h1:#162238; --h2:#1f1a33; --hold:#6c7690; --ok:#5fcf8e; --warn:#ff8a73; color-scheme:dark; }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:1.9rem;font-weight:700}
+h2{font-size:1.2rem;font-weight:600}
+h3{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+p{margin:0}
+.muted{color:var(--muted)}
+.sw{font-family:var(--font-swara)}
+
+header.top{padding-top:24px;display:flex;flex-direction:column;gap:6px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:.9rem}
+.facts b{color:var(--fg);font-weight:600}
+
+/* transport */
+.transport{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;box-shadow:0 6px 18px -12px rgba(10,20,40,.35)}
+.tbtns{display:flex;gap:6px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;
+  padding:8px 14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 10px;min-height:32px;font-size:.85rem}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.danger{color:var(--warn)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.srow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn.play{background:var(--ink);border-color:var(--ink);color:#fff;min-width:96px;font-size:1rem}
+.btn.play[aria-pressed="true"]{background:var(--now);border-color:var(--now);color:var(--now-fg)}
+.now-info{display:flex;flex-direction:column;min-width:0;flex:1 1 200px}
+.now-title{font-family:var(--font-display);font-weight:600;font-size:1.05rem}
+.now-sub{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.kriya{display:flex;gap:4px;flex-wrap:wrap}
+.kr{display:flex;flex-direction:column;align-items:center;justify-content:center;width:42px;height:42px;border-radius:9px;
+  background:var(--surface-2);border:1px solid var(--line);font-size:.68rem;color:var(--muted);line-height:1.1;transition:background .06s}
+.kr b{font-size:.95rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.kr.gap{margin-left:6px}
+.kr.on{background:var(--now);border-color:var(--now);color:var(--now-fg)}
+.kr.on b{color:var(--now-fg)}
+.kr.ci{background:var(--ink-soft);border-color:var(--ink);color:var(--fg)}
+
+/* panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field > label,.lbl{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+select,input[type=number],input[type=text],textarea{font:inherit;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:38px;width:100%}
+textarea{resize:vertical;font-family:var(--font-swara);line-height:1.5}
+.inline{display:flex;gap:8px;align-items:center}
+.inline > *{min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bpm-row{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:10px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--ink);min-width:0}
+.inline input[type=range]{flex:1 1 0}
+.bpm-row input[type=number]{font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-size:.86rem;padding:7px 6px;background:var(--surface-2);color:var(--fg);border:0;border-left:1px solid var(--line);cursor:pointer;min-height:38px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.checks{display:flex;flex-wrap:wrap;gap:8px 16px}
+.checks label{display:flex;gap:6px;align-items:center;font-size:.92rem;cursor:pointer}
+details.more{border-top:1px solid var(--line);padding-top:12px}
+details.more summary{cursor:pointer;font-weight:600;color:var(--ink-strong)}
+details.more[open] summary{margin-bottom:14px}
+.hz{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* grid */
+.grid-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline}
+.grid-head .kal{font-family:var(--font-body);font-size:.9rem;font-weight:500;color:var(--muted);margin-left:8px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.avarts{display:flex;flex-direction:column;gap:14px}
+.avart{display:flex;flex-direction:column;gap:6px}
+.avart-lbl{font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.angas{display:flex;flex-wrap:wrap;gap:8px}
+.anga{display:flex;flex-direction:column;gap:4px;min-width:0;flex:var(--b) 1 calc(var(--b) * var(--n) * 1.45em);
+  border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--surface)}
+.anga-name{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding-left:2px}
+.beats{display:flex;flex-wrap:wrap;gap:4px}
+.beat{flex:1 1 calc(var(--n) * 1.45em);min-width:calc(var(--n) * 1.3em);display:flex;flex-direction:column;gap:3px}
+.beat-n{font-size:.68rem;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums;border-radius:4px;white-space:nowrap;overflow:hidden}
+.beat.on .beat-n{background:var(--now);color:var(--now-fg);font-weight:700}
+.cells{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1px;background:var(--line);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.c{font-family:var(--font-swara);font-size:1.05rem;height:2.1em;display:flex;align-items:center;justify-content:center;position:relative;background:var(--h1);transition:background .05s}
+.c.h2{background:var(--h2)}
+.c.hold{color:var(--hold)}
+.c.g::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:2px;border-radius:2px;background:var(--ink);opacity:.45}
+.c.sec::before{opacity:1;width:3px}
+.c.now{background:var(--now)!important;color:var(--now-fg)}
+.c.span2{grid-column:span 2}
+
+/* lower two columns */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;align-items:start}
+.head-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px 12px;flex-wrap:wrap}
+.seq-scroll{position:relative;max-height:min(72vh,680px);overflow:auto;margin:0 -6px;padding:0 6px;display:flex;flex-direction:column;gap:2px}
+.khead{position:sticky;top:0;z-index:1;background:var(--surface);padding:10px 4px 6px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.khead b{font-family:var(--font-display);font-size:1rem}
+.khead span{font-size:.8rem;color:var(--muted)}
+.bhead{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;padding:10px 4px 2px}
+.arr-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.arr-bar .ed-actions,.arr-bar .store-note{grid-column:1/-1;align-items:center}
+.ktools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 4px}
+.ktools select{width:auto;min-height:32px;padding:4px 8px;font-size:.85rem}
+.arow{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 6px;border-radius:9px;border:1px solid transparent}
+.arow:hover{background:var(--surface-2)}
+.arow.sel{background:var(--ink-soft);border-color:var(--ink)}
+.arow.playing{box-shadow:inset 4px 0 0 var(--now)}
+.arow.off{opacity:.6}
+.anum{font:inherit;font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-strong);background:var(--surface);border:1px solid var(--line);border-radius:7px;min-height:32px;cursor:pointer}
+.anum:disabled{color:var(--muted);cursor:default}
+.apair{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;min-width:0}
+.apair select{flex:1 1 9em;width:auto;min-width:0;min-height:34px;padding:4px 6px;font-size:.88rem}
+.apair .plus{color:var(--muted);font-weight:600}
+.aops{display:flex;gap:3px;align-items:center}
+.aops button{font:inherit;font-size:.85rem;width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}
+.aops button:disabled{opacity:.35;cursor:default}
+.aops label{display:flex;gap:5px;align-items:center;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.srow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2.2em 6.2em 1fr;gap:8px;align-items:baseline;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.srow:hover{background:var(--surface-2)}
+.srow .num{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.srow .lbl{font-family:var(--font-display);font-weight:600;color:var(--ink-strong);white-space:nowrap}
+.srow .sd{font-size:.85rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.srow.sel{background:var(--ink-soft);border-color:var(--ink)}
+.srow.playing{box-shadow:inset 4px 0 0 var(--now)}
+
+.plist{display:flex;flex-direction:column;gap:4px}
+.pgroup{display:flex;flex-direction:column;gap:6px}
+.pgroup + .pgroup{border-top:1px solid var(--line);padding-top:14px}
+.prow{display:grid;grid-template-columns:3.6em 1fr auto;gap:2px 10px;align-items:start;padding:8px 8px;border-radius:9px;border:1px solid transparent}
+.prow:hover{background:var(--surface-2)}
+.prow .id{font-family:var(--font-display);font-weight:700;color:var(--ink-strong);overflow-wrap:anywhere}
+.prow .desc{font-size:.84rem;color:var(--muted);grid-column:2;min-width:0}
+.prow .nt{grid-column:2;min-width:0}
+.prow .acts{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.cnt{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nt{font-family:var(--font-swara);font-size:.95rem;overflow-wrap:anywhere}
+.nt .bar{color:var(--muted);padding:0 .25em}
+.nt .hd{color:var(--hold)}
+.nt .bad{color:var(--warn);text-decoration:underline wavy}
+.tag{display:inline-block;font-size:.68rem;font-weight:600;padding:1px 6px;border-radius:99px;background:var(--now-soft);color:var(--fg);margin-left:6px;vertical-align:1px}
+.editor{border:1px solid var(--ink);background:var(--ink-soft);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ed-grid{display:grid;grid-template-columns:7em 1fr;gap:10px}
+.editor label{display:flex;flex-direction:column;gap:4px;font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ed-prev{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;background:var(--surface);border-radius:8px;padding:8px 10px;border:1px solid var(--line)}
+.pill{font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
+.pill.ok{color:var(--ok);background:color-mix(in srgb, var(--ok) 14%, transparent)}
+.pill.bad{color:var(--warn);background:color-mix(in srgb, var(--warn) 14%, transparent)}
+.hint{font-size:.8rem;color:var(--muted)}
+.ed-actions{display:flex;flex-wrap:wrap;gap:8px}
+.store-note{font-size:.82rem;color:var(--muted)}
+.store-note.err{color:var(--warn)}
+.notes{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+@media (max-width:560px){
+  h1{font-size:1.5rem}
+  .kr{width:32px;height:36px}
+  .c{font-size:.95rem}
+  .ed-grid{grid-template-columns:1fr}
+  .srow{grid-template-columns:2em 5.6em 1fr}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Khanda Triputa Pallavi</h1>
+    <div class="facts">
+      <span>Tala <b>khanda jati triputa</b> · 5 + 2 + 2 = 9 aksharas</span>
+      <span>Raga <b>Shanmukhapriya</b> (56) · <span class="sw">S R₂ G₂ M₂ P D₁ N₂ Ṡ</span></span>
+      <span>Pallavi <b>40 + 32 = 72</b> swara units</span>
+    </div>
+  </header>
+
+  <div class="transport" role="region" aria-label="Player">
+    <div class="tbtns">
+      <button class="btn" id="prev" aria-label="Previous permutation">‹</button>
+      <button class="btn play" id="play" aria-pressed="false">Play</button>
+      <button class="btn" id="next" aria-label="Next permutation">›</button>
+    </div>
+    <div class="now-info">
+      <span class="now-title" id="now-title">–</span>
+      <span class="now-sub" id="now-sub">Ready</span>
+    </div>
+    <div class="kriya" id="kriya" aria-label="Tala counts"></div>
+  </div>
+
+  <section class="panel" aria-label="Settings">
+    <div class="controls">
+      <div class="field">
+        <label for="bpm">Tempo · aksharas per minute</label>
+        <div class="bpm-row">
+          <input type="range" id="bpm-r" min="20" max="180" step="1" aria-label="Tempo slider">
+          <input type="number" id="bpm" min="20" max="180" step="1">
+        </div>
+      </div>
+      <div class="field">
+        <label for="kattai">Sruthi (kattai)</label>
+        <div class="pair">
+          <select id="kattai"></select>
+          <select id="oct" aria-label="Octave of Sa"><option value="2">Octave 2</option><option value="3">Octave 3</option><option value="4">Octave 4</option></select>
+        </div>
+        <span class="hz" id="hz"></span>
+      </div>
+      <div class="field">
+        <label for="voice">MIDI instrument</label>
+        <select id="voice">
+          <option value="40">Violin</option><option value="73">Flute</option><option value="104">Sitar</option>
+          <option value="24">Nylon guitar</option><option value="25">Steel guitar</option><option value="105">Banjo</option>
+          <option value="46">Harp</option><option value="45">Pizzicato strings</option><option value="11">Vibraphone</option>
+          <option value="12">Marimba</option><option value="68">Oboe</option><option value="71">Clarinet</option>
+          <option value="75">Pan flute</option><option value="21">Accordion</option><option value="0">Piano</option>
+        </select>
+        <span class="hz" id="synth-state">General MIDI synth · loads on first Play</span>
+      </div>
+      <div class="field">
+        <span class="lbl" id="loop-lbl">Loop</span>
+        <div class="seg" id="loop" role="group" aria-labelledby="loop-lbl">
+          <button data-v="off">Off</button><button data-v="one">This permutation</button><button data-v="all">Whole sequence</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="rep">Repeat each permutation</label>
+        <select id="rep"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select>
+      </div>
+    </div>
+
+    <details class="more" id="more">
+      <summary>Sound, tala and karvai</summary>
+      <div class="controls">
+        <div class="field">
+          <span class="lbl" id="karvai-lbl">Karvai ( , and ; )</span>
+          <div class="seg" id="karvai" role="group" aria-labelledby="karvai-lbl">
+            <button data-v="hold">Hold the note</button><button data-v="rest">Silent</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cents">Fine tune (cents)</label>
+          <div class="inline"><input type="range" id="cents" min="-50" max="50" step="1"><span class="hz" id="cents-v" style="width:3.5em;flex:none">0</span></div>
+        </div>
+        <div class="field">
+          <span class="lbl" id="tun-lbl">Tuning</span>
+          <div class="seg" id="tuning" role="group" aria-labelledby="tun-lbl">
+            <button data-v="equal">Equal (fretted)</button><button data-v="just">Just (natural)</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Accompaniment</span>
+          <div class="checks">
+            <label><input type="checkbox" id="tala"> Tala clicks</label>
+            <label><input type="checkbox" id="countin"> Count-in (1 cycle)</label>
+            <label><input type="checkbox" id="drone"> Tanpura</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="v-mel">Volume · melody / tala / tanpura</label>
+          <div class="inline">
+            <input type="range" id="v-mel" min="0" max="100" aria-label="Melody volume">
+            <input type="range" id="v-tala" min="0" max="100" aria-label="Tala volume">
+            <input type="range" id="v-drone" min="0" max="100" aria-label="Tanpura volume">
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" aria-label="Current permutation on the tala grid">
+    <div class="grid-head">
+      <h2><span id="grid-title">–</span><span class="kal" id="grid-kal"></span></h2>
+      <div class="legend">
+        <span><i style="background:var(--h1)"></i>First half</span>
+        <span><i style="background:var(--h2)"></i>Second half</span>
+        <span><i style="background:var(--now)"></i>Playing</span>
+      </div>
+    </div>
+    <div class="avarts" id="avarts"></div>
+    <p class="muted" style="font-size:.85rem">A dot above a swara means upper octave (ṡ ṙ ġ ṁ). Each swara or <span class="sw">,</span> is one unit, and <span class="sw">;</span> is two. Blue ticks mark your phrase groupings. Keys: space plays or stops, ← → move between permutations.</p>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-labelledby="seq-h">
+      <div class="head-row"><h2 id="seq-h">Arrangement</h2><span class="hz" id="seq-count"></span></div>
+      <div class="arr-bar">
+        <div class="field">
+          <label for="arr-pick">Saved arrangements</label>
+          <select id="arr-pick"></select>
+        </div>
+        <div class="field">
+          <label for="arr-name">Name</label>
+          <input type="text" id="arr-name" maxlength="60" autocomplete="off" placeholder="My arrangement">
+        </div>
+        <div class="ed-actions">
+          <button class="btn sm primary" id="arr-save">Save</button>
+          <button class="btn sm" id="arr-new">Save as new</button>
+          <button class="btn sm danger" id="arr-del">Delete</button>
+          <span class="tag" id="arr-dirty" hidden>Unsaved changes</span>
+        </div>
+        <p class="store-note" id="arr-note"></p>
+      </div>
+      <div class="seq-scroll" id="seq"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="pat-h">
+      <div class="head-row">
+        <h2 id="pat-h">Patterns</h2>
+        <button class="btn sm" id="restore">Restore my original list</button>
+      </div>
+      <p class="store-note" id="store-note">Loading saved patterns…</p>
+      <div class="pgroup">
+        <div class="head-row"><h3>First half · 40 units</h3><button class="btn sm" data-add="first">Add first half</button></div>
+        <div class="plist" id="plist-first"></div>
+      </div>
+      <div class="pgroup">
+        <div class="head-row"><h3>Second half · 32 units</h3><button class="btn sm" data-add="second">Add second half</button></div>
+        <div class="plist" id="plist-second"></div>
+      </div>
+      <div class="notes">
+        <p>Edits here change every arrangement that uses the pattern. The first entry in each list is the original and is used to fill new pairs.</p>
+        <p>S1–S3: the 4th group was cut off in the photo, so it continues each line's pattern. Jhampa round read as <span class="sw">srg,srg | m | ,,</span>.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/webaudio-tinysynth@1.1.3/webaudio-tinysynth.min.js"></script>
+<script>
+(() => {
+/* ---------- default patterns ---------- */
+const DEFAULT_LIB = {
+  first: [
+    {id:'F1', d:'Original', src:"s',n,d,p,m,; n,d,p,m,; r,g,m,p,; ;;;;"},
+    {id:'F2', d:'Long pause before r,g,m,p,', src:"s',n,d,p,m, n,d,p,m, ;;;;;;; r,g,m,p,"},
+    {id:'F3', d:'Stretched: n,; p,; m,;', src:"s',n,;d,p,;m,; n,d,;p,m,; r,g,;m,p,;"},
+    {id:'F4', d:'Ends with pmgr mgrs srgm rgmp', src:"s',n,d,p,m, n,d,p,m, r,g,m, | pmgr mgrs srgm rgmp"},
+    {id:'F5a', d:'Matya alankaram · s, r, g', src:"s',n,d,p,m, | srgr sr srgm | rgmg rg rgmp | gmpm gm gmpd"},
+    {id:'F5b', d:'Matya avarohanam · ṡ, n, d', src:"s',n,d,p,m, | s'ndn s'n s'ndp | ndpd nd ndpm | dpmp dp dpmg"},
+    {id:'F5c', d:'rgm,rgm p,, three times', src:"s',n,d,p,m, | rgm,rgm p ,, | rgm,rgm p ,, | rgm,rgm p ,,"},
+    {id:'F6a', d:'Jhampa alankaram · s, r, g', src:"s',n,d,p,m, | srg,srg m ,, | rgm,rgm p ,, | gmp,gmp d ,,"},
+    {id:'F6b', d:'Jhampa avarohanam · ṡ, n, d', src:"s',n,d,p,m, | s'nd,s'nd p ,, | ndp,ndp m ,, | dpm,dpm g ,,"},
+    {id:'F6c', d:'srg,srg m,, three times', src:"s',n,d,p,m, | srg,srg m ,, | srg,srg m ,, | srg,srg m ,,"},
+  ],
+  second: [
+    {id:'S0', d:'Original', src:"p,d,n,; d,n,s',; n,s',r',; s',r',g',;"},
+    {id:'S1', d:'Turn from above, single pause', src:"pd,ps'ndn dn,dr's'ns' ns',ng'r's'r' s'r',s'm'g'r'g'"},
+    {id:'S2', d:'Turn from above, double pause', src:"pd,,ps'ns' dn,,dr's'r' ns',,ng'r'g' s'r',,s'm'g'm'"},
+    {id:'S3', d:'Doubled swara, five-note fall', src:"ss,pmgrs rr,dpmgr gg,ndpmg mm,s'ndpm"},
+    {id:'S4', d:'Four-swara climb', src:"s,r,g,m, r,g,m,p, g,m,p,d, m,p,d,n,"},
+    {id:'S5', d:'Held swara, then janta', src:"p,,,dndn d,,,ns'ns' n,,,s'r's'r' s',,,r'g'r'g'"},
+    {id:'S6', d:'Falling, lead-in srgmpdn', src:"g'r',s'nd,, r's',ndp,, s'n,dpm,, srgmpdn,"},
+    {id:'S7', d:'Three-swara falls, tongue-click gap', src:"g'r's',; r's'n,; s'nd,; ;;;;;gmp,"},
+    {id:'S8', d:'Spaced falls, lead-in gmp', src:"g',r',s',; r',s',n,; s',n,d,; ;;gmp,"},
+    {id:'S9', d:'Oscillating falls, lead-in gmp', src:"g'r'g'r's',; r's'r's'n,; s'ns'nd,; ;;gmp,"},
+  ],
+};
+const TARGET = {first:40, second:32};
+[...DEFAULT_LIB.first, ...DEFAULT_LIB.second].forEach(p => p.key = p.id);
+const clone = o => JSON.parse(JSON.stringify(o));
+let LIB = clone(DEFAULT_LIB);
+
+/* ---------- notation ---------- */
+const TARA = {s:'ṡ',r:'ṙ',g:'ġ',m:'ṁ',p:'ṗ',d:'ḋ',n:'ṅ'};
+const MANDRA = {s:'ṣ',r:'ṛ',g:'g̣',m:'ṃ',p:'p̣',d:'ḍ',n:'ṇ'};
+const TARA_IN = Object.fromEntries(Object.entries(TARA).map(([k,v]) => [v,k]));
+const MANDRA_IN = {'ṣ':'s','ṛ':'r','ṃ':'m','ḍ':'d','ṇ':'n'};
+const glyph = (sw, o) => o === 1 ? TARA[sw] : o === -1 ? MANDRA[sw] : sw;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function tokenize(src){
+  const s = String(src).normalize('NFC'), out = [];
+  for (let i = 0; i < s.length; i++){
+    const ch = s[i], lo = ch.toLowerCase();
+    let sw = null, o = 0;
+    if ('srgmpdn'.includes(lo)) sw = lo;
+    else if (TARA_IN[lo]) { sw = TARA_IN[lo]; o = 1; }
+    else if (MANDRA_IN[lo]) { sw = MANDRA_IN[lo]; o = -1; }
+    if (sw){
+      const nx = s[i+1];
+      if (nx === "'" || nx === '’' || nx === '̇' || nx === '˙') { o = 1; i++; }
+      else if (nx === '.' || nx === '̣') { o = -1; i++; }
+      out.push({t:'n', sw, o});
+    } else if (ch === ',' || ch === '，') out.push({t:'h', c:','});
+    else if (ch === ';' || ch === '；') out.push({t:'h', c:';'});
+    else if (ch === '|') out.push({t:'bar'});
+    else if (/\s/.test(ch)) out.push({t:'sp'});
+    else out.push({t:'bad', c:ch});
+  }
+  return out;
+}
+const parseCache = new Map();
+function parse(src){
+  if (parseCache.has(src)) return parseCache.get(src);
+  const units = [], bad = []; let grp = false, sec = false;
+  const mark = () => { const g = grp || sec, s2 = sec; grp = sec = false; return {g, sec:s2}; };
+  for (const tk of tokenize(src)){
+    if (tk.t === 'sp') grp = true;
+    else if (tk.t === 'bar') sec = true;
+    else if (tk.t === 'bad') bad.push(tk.c);
+    else if (tk.t === 'n') units.push({kind:'note', sw:tk.sw, o:tk.o, txt:glyph(tk.sw, tk.o), ...mark()});
+    else if (tk.c === ',') units.push({kind:'hold', txt:',', ...mark()});
+    else { units.push({kind:'hold', txt:';', semi:1, ...mark()}); units.push({kind:'hold', txt:'', semi:2, g:false, sec:false}); }
+  }
+  const r = {units, bad};
+  parseCache.set(src, r);
+  return r;
+}
+function prettyHTML(src){
+  let h = '', holds = '';
+  const flush = () => { if (holds) { h += '<span class="hd">' + holds + '</span>'; holds = ''; } };
+  for (const tk of tokenize(src)){
+    if (tk.t === 'h') { holds += tk.c; continue; }
+    flush();
+    if (tk.t === 'n') h += glyph(tk.sw, tk.o);
+    else if (tk.t === 'sp') h += ' ';
+    else if (tk.t === 'bar') h += '<span class="bar">|</span>';
+    else h += '<span class="bad">' + esc(tk.c) + '</span>';
+  }
+  flush();
+  return h;
+}
+
+/* ---------- tala, sruthi, raga ---------- */
+const KRIYA = [['1','clap'],['2','pinky'],['3','ring'],['4','mid'],['5','index'],['6','clap'],['7','wave'],['8','clap'],['9','wave']];
+const KR_SND = ['clap','f','f','f','f','clap','wave','clap','wave'];
+const ANGAS = [{name:'Laghu', from:0, n:5}, {name:'Drutam', from:5, n:2}, {name:'Drutam', from:7, n:2}];
+const KALAMS = [{k:2, n:4, name:'2nd kalam'}, {k:1, n:2, name:'1st kalam'}, {k:3, n:8, name:'3rd kalam'}];
+const KATTAI = [['1','C',0],['1½','C♯',1],['2','D',2],['2½','D♯',3],['3','E',4],['4','F',5],['4½','F♯',6],['5','G',7],['5½','G♯',8],['6','A',9],['6½','A♯',10],['7','B',11]];
+const SEMI = {s:0, r:2, g:3, m:6, p:7, d:8, n:10};   // Shanmukhapriya: R2 G2 M2 D1 N2
+const JUST = [1,16/15,9/8,6/5,5/4,4/3,45/32,3/2,8/5,5/3,9/5,15/8];
+
+/* ---------- settings (this browser only) ---------- */
+const DEF = {sel:0, loop:'off', rep:'1', arr:null, arrId:null, arrName:'', bpm:60, kattai:0, oct:'3',
+  voice:'40', karvai:'hold', cents:0, tuning:'equal', tala:true, countin:true, drone:false, vmel:75, vtala:55, vdrone:35};
+const KEY = 'pallavi-practice-v3';
+let S = clone(DEF);
+try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = {...S, ...saved}; } catch(e) {}
+S.drone = false;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const $ = id => document.getElementById(id);
+
+/* ---------- arrangement → sequence ---------- */
+// Arrangement: second kalam = list of Full pairs; first and third kalam = one pair each.
+let SEQ = [];
+const [K2, K1, K3] = KALAMS;
+const SECTIONS = [{key:'second', K:K2, many:true}, {key:'first', K:K1, many:false}, {key:'third', K:K3, many:false}];
+const fIndex = key => LIB.first.findIndex(p => p.key === key);
+const sIndex = key => LIB.second.findIndex(p => p.key === key);
+function defaultArr(){
+  const f0 = LIB.first[0].key, s0 = LIB.second[0].key, second = [];
+  LIB.first.forEach(p => second.push({f:p.key, s:s0}));
+  LIB.second.forEach((p, j) => { if (j > 0) second.push({f:f0, s:p.key}); });
+  return {second, first:{on:true, f:f0, s:s0}, third:{on:true, f:f0, s:s0}};
+}
+function sanitizeArr(a){
+  const pair = x => x && typeof x.f === 'string' && typeof x.s === 'string';
+  if (!a || !Array.isArray(a.second) || !pair(a.first) || !pair(a.third)) return null;
+  const P2 = x => ({f:x.f.slice(0, 40), s:x.s.slice(0, 40)});
+  return {second:a.second.filter(pair).slice(0, 200).map(P2),
+    first:{on:a.first.on !== false, ...P2(a.first)}, third:{on:a.third.on !== false, ...P2(a.third)}};
+}
+if (!sanitizeArr(S.arr)) { S.arr = null; }
+let freshDraft = !S.arr;
+if (!S.arr) S.arr = defaultArr();
+
+function unitsFor(fi, sj){
+  const a = parse(LIB.first[fi].src).units.map(u => ({...u, half:1}));
+  const b = parse(LIB.second[sj].src).units.map(u => ({...u, half:2}));
+  if (b.length) b[0] = {...b[0], g:true, sec:true};
+  return a.concat(b);
+}
+function buildSeq(){
+  SEQ = [];
+  const add = (K, pr, sec, row) => {
+    const fi = fIndex(pr.f), sj = sIndex(pr.s);
+    if (fi < 0 || sj < 0) return;
+    SEQ.push({K, fi, sj, sec, row, f:LIB.first[fi], s:LIB.second[sj], units:unitsFor(fi, sj)});
+  };
+  S.arr.second.forEach((pr, r) => add(K2, pr, 'second', r));
+  if (S.arr.first.on) add(K1, S.arr.first, 'first', 0);
+  if (S.arr.third.on) add(K3, S.arr.third, 'third', 0);
+  SEQ.forEach((e, i) => e.i = i);
+  S.sel = Math.max(0, Math.min(S.sel, SEQ.length - 1));
+}
+const entryTitle = e => `${e.f.id} + ${e.s.id}`;
+const entryKey = e => e ? `${e.sec}:${e.row}:${e.f.key}:${e.s.key}` : '';
+
+function pairSel(list, cur, part){
+  let h = `<select data-part="${part}" aria-label="${list === 'first' ? 'First half' : 'Second half'}">`, found = false;
+  LIB[list].forEach(p => {
+    const on = p.key === cur; if (on) found = true;
+    h += `<option value="${esc(p.key)}"${on ? ' selected' : ''}>${esc(p.id)}${p.d ? ' · ' + esc(p.d) : ''}</option>`;
+  });
+  if (!found) h += `<option value="${esc(cur)}" selected>Missing pattern</option>`;
+  return h + '</select>';
+}
+function renderSeq(){
+  const host = $('seq'), map = new Map(SEQ.map(e => [e.sec + ':' + e.row, e.i]));
+  let h = '';
+  for (const sc of SECTIONS){
+    const beats = 72 / sc.K.n;
+    h += `<div class="khead"><b>${sc.K.name}</b><span>${sc.K.n} swaras per akshara · ${beats / 9} āvartanam${beats === 9 ? '' : 's'} per pallavi${sc.many ? ' · ' + S.arr.second.length + ' Full' : ''}</span></div>`;
+    const rows = sc.many ? S.arr.second : [S.arr[sc.key]];
+    if (sc.many){
+      h += `<div class="ktools"><button class="btn sm" data-act="add">Add Full</button>
+        <select data-act="fill" aria-label="Quick fill"><option value="">Quick fill…</option>
+          <option value="both">All: Fx + ${esc(LIB.second[0].id)}, then ${esc(LIB.first[0].id)} + Sx</option>
+          <option value="first">First halves: Fx + ${esc(LIB.second[0].id)}</option>
+          <option value="second">Second halves: ${esc(LIB.first[0].id)} + Sx</option>
+          <option value="matched">Matched: 1st F with 1st S, 2nd with 2nd…</option>
+          <option value="clear">Clear the list</option></select></div>`;
+      if (!rows.length) h += `<p class="hint" style="padding:4px">No Full pallavis in 2nd kalam yet. Use Add Full or Quick fill.</p>`;
+    }
+    rows.forEach((pr, r) => {
+      const si = map.has(sc.key + ':' + r) ? map.get(sc.key + ':' + r) : -1;
+      const off = !sc.many && !pr.on;
+      h += `<div class="arow${off ? ' off' : ''}" data-sec="${sc.key}" data-row="${r}" data-si="${si}">
+        <button class="anum" data-act="go" ${si < 0 ? 'disabled' : ''} title="Play from here">${si < 0 ? '–' : si + 1}</button>
+        <div class="apair">${pairSel('first', pr.f, 'f')}<span class="plus">+</span>${pairSel('second', pr.s, 's')}</div>
+        <div class="aops">${sc.many
+          ? `<button data-act="up" aria-label="Move up" ${r === 0 ? 'disabled' : ''}>↑</button><button data-act="down" aria-label="Move down" ${r === rows.length - 1 ? 'disabled' : ''}>↓</button><button data-act="del" aria-label="Remove">✕</button>`
+          : `<label><input type="checkbox" data-act="on" ${pr.on ? 'checked' : ''}> Play</label>`}</div></div>`;
+    });
+  }
+  host.innerHTML = h;
+  $('seq-count').textContent = `${SEQ.length} pallavi${SEQ.length === 1 ? '' : 's'} in sequence`;
+  markSeq();
+}
+function markSeq(){
+  const playingI = P.playing ? P.si : -1;
+  $('seq').querySelectorAll('.arow').forEach(r => {
+    const i = Number(r.dataset.si);
+    r.classList.toggle('sel', i >= 0 && i === S.sel);
+    r.classList.toggle('playing', i >= 0 && i === playingI);
+  });
+}
+function scrollSeqTo(i){
+  const c = $('seq'), r = c.querySelector(`.arow[data-si="${i}"]`); if (!r) return;
+  const top = r.offsetTop, bottom = top + r.offsetHeight;
+  if (top < c.scrollTop + 60 || bottom > c.scrollTop + c.clientHeight) c.scrollTop = top - c.clientHeight / 3;
+}
+function select(i){
+  S.sel = Math.max(0, Math.min(i, SEQ.length - 1)); save();
+  renderGrid(SEQ[S.sel]); markSeq(); scrollSeqTo(S.sel); showIdle();
+}
+function arrChanged(){
+  freshDraft = false;
+  const curKey = P.playing ? entryKey(SEQ[P.si]) : entryKey(SEQ[S.sel]);
+  const curI = P.playing ? P.si : S.sel;
+  buildSeq(); save(); renderSeq(); updateDirty();
+  if (P.playing){
+    if (!SEQ.length) { stop(); return; }
+    if (P.si >= SEQ.length || entryKey(SEQ[P.si]) !== curKey) start(Math.min(curI, SEQ.length - 1), false);
+  } else { renderGrid(SEQ[S.sel]); showIdle(); }
+}
+$('seq').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const row = b.closest('.arow'), act = b.dataset.act;
+  if (act === 'add'){
+    const last = S.arr.second[S.arr.second.length - 1];
+    S.arr.second.push(last ? {...last} : {f:LIB.first[0].key, s:LIB.second[0].key}); arrChanged(); return;
+  }
+  if (!row) return;
+  const r = Number(row.dataset.row), list = S.arr.second;
+  if (act === 'go'){ const i = Number(row.dataset.si); if (i >= 0) { P.playing ? start(i, false) : select(i); } }
+  else if (act === 'up' && r > 0){ [list[r - 1], list[r]] = [list[r], list[r - 1]]; arrChanged(); }
+  else if (act === 'down' && r < list.length - 1){ [list[r + 1], list[r]] = [list[r], list[r + 1]]; arrChanged(); }
+  else if (act === 'del'){ list.splice(r, 1); arrChanged(); }
+});
+$('seq').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.act === 'fill'){
+    const v = t.value; if (!v) return;
+    const f0 = LIB.first[0].key, s0 = LIB.second[0].key;
+    if (v === 'both') S.arr.second = defaultArr().second;
+    else if (v === 'first') S.arr.second = LIB.first.map(p => ({f:p.key, s:s0}));
+    else if (v === 'second') S.arr.second = LIB.second.map(p => ({f:f0, s:p.key}));
+    else if (v === 'matched') S.arr.second = LIB.first.slice(0, LIB.second.length).map((p, i) => ({f:p.key, s:LIB.second[i].key}));
+    else if (v === 'clear') S.arr.second = [];
+    arrChanged(); return;
+  }
+  const row = t.closest('.arow'); if (!row) return;
+  const sec = row.dataset.sec, r = Number(row.dataset.row);
+  const pr = sec === 'second' ? S.arr.second[r] : S.arr[sec];
+  if (t.dataset.part === 'f') pr.f = t.value;
+  else if (t.dataset.part === 's') pr.s = t.value;
+  else if (t.dataset.act === 'on') pr.on = t.checked;
+  arrChanged();
+});
+
+/* saved arrangements */
+const ARRKEY = 'pallavi-arrangements-v1';
+let ARRS = [], arrStore = null, arrChain = Promise.resolve();
+const newId = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function sanitizeArrs(d){
+  if (!d || !Array.isArray(d.list)) return [];
+  return d.list.map(x => { const a = sanitizeArr(x); return a && typeof x.id === 'string' ? {id:x.id.slice(0, 40), name:String(x.name || 'Arrangement').slice(0, 60), ...a} : null; }).filter(Boolean).slice(0, 50);
+}
+const savedArr = () => ARRS.find(a => a.id === S.arrId);
+function updateDirty(){
+  const s = savedArr(), name = $('arr-name').value.trim();
+  const dirty = !s || JSON.stringify(sanitizeArr(s)) !== JSON.stringify(sanitizeArr(S.arr)) || name !== s.name;
+  $('arr-dirty').hidden = !dirty;
+  $('arr-del').disabled = !s;
+}
+function renderArrPick(){
+  const sel = $('arr-pick');
+  let h = savedArr() ? '' : '<option value="">Unsaved arrangement</option>';
+  h += ARRS.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+  sel.innerHTML = h || '<option value="">Unsaved arrangement</option>';
+  sel.value = savedArr() ? S.arrId : '';
+  updateDirty();
+}
+function arrNote(msg, err){ const el = $('arr-note'); el.textContent = msg; el.classList.toggle('err', !!err); }
+function persistArrs(okMsg){
+  const body = {list:ARRS, savedAt:new Date().toISOString()};
+  try { localStorage.setItem(ARRKEY, JSON.stringify(body)); } catch(e) {}
+  if (!arrStore) { arrNote(okMsg + ' (this browser only)'); return; }
+  arrNote('Saving…');
+  arrChain = arrChain.then(() => arrStore.set(clone(body))).then(
+    () => arrNote(okMsg),
+    e => arrNote(e && e.code === 'invalid_argument' ? 'You can load arrangements here but not save them. Kept in this browser.' : 'Could not save just now. Kept in this browser; save again later.', true));
+}
+function loadArr(a){
+  S.arr = sanitizeArr(a); S.arrId = a.id; S.arrName = a.name; $('arr-name').value = a.name;
+  freshDraft = false; S.sel = 0; arrChanged(); renderArrPick();
+}
+function receiveArrs(list){
+  ARRS = list;
+  if (freshDraft && ARRS.length && !P.playing) { loadArr(ARRS[0]); return; }
+  if (S.arrId && !savedArr()) S.arrId = null;
+  renderArrPick();
+}
+$('arr-pick').addEventListener('change', e => { const a = ARRS.find(x => x.id === e.target.value); if (a) loadArr(a); });
+$('arr-name').addEventListener('input', e => { S.arrName = e.target.value; save(); updateDirty(); });
+function doSave(asNew){
+  const name = ($('arr-name').value.trim() || 'My arrangement').slice(0, 60);
+  $('arr-name').value = name; S.arrName = name;
+  const body = {name, ...sanitizeArr(S.arr)};
+  const cur = savedArr();
+  if (cur && !asNew) Object.assign(cur, body);
+  else { const id = newId(); ARRS = [...ARRS, {id, ...body}]; S.arrId = id; }
+  save(); renderArrPick(); persistArrs(`Saved “${name}”.`);
+}
+$('arr-save').addEventListener('click', () => doSave(false));
+$('arr-new').addEventListener('click', () => doSave(true));
+$('arr-del').addEventListener('click', e => {
+  const b = e.currentTarget, cur = savedArr(); if (!cur) return;
+  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Confirm delete'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Delete'; }, 4000); return; }
+  b.dataset.armed = ''; b.textContent = 'Delete';
+  ARRS = ARRS.filter(a => a.id !== cur.id); S.arrId = null; save(); renderArrPick();
+  persistArrs(`Deleted “${cur.name}”. The list below stays as an unsaved arrangement.`);
+});
+
+/* ---------- grid ---------- */
+let cellEls = [], beatEls = [];
+function renderGrid(e){
+  const host = $('avarts'); host.innerHTML = ''; cellEls = []; beatEls = [];
+  if (!e) { $('grid-title').textContent = 'No permutations selected'; $('grid-kal').textContent = ''; return; }
+  const units = e.units, n = e.K.n, per = 9 * n, rows = Math.ceil(units.length / per);
+  $('grid-title').textContent = entryTitle(e);
+  $('grid-kal').textContent = `${e.K.name} · ${n} per akshara`;
+  for (let r = 0; r < rows; r++){
+    const av = document.createElement('div'); av.className = 'avart';
+    av.innerHTML = `<div class="avart-lbl">Āvartanam ${r + 1} of ${rows}</div>`;
+    const angas = document.createElement('div'); angas.className = 'angas';
+    for (const A of ANGAS){
+      const an = document.createElement('div'); an.className = 'anga';
+      an.style.setProperty('--b', A.n); an.style.setProperty('--n', n);
+      an.innerHTML = `<div class="anga-name">${A.name}</div>`;
+      const beats = document.createElement('div'); beats.className = 'beats';
+      for (let bi = A.from; bi < A.from + A.n; bi++){
+        const bt = document.createElement('div'); bt.className = 'beat'; bt.style.setProperty('--n', n);
+        bt.innerHTML = `<div class="beat-n">${KRIYA[bi][0]} · ${KRIYA[bi][1]}</div>`;
+        beatEls[r * 9 + bi] = bt;
+        const cells = document.createElement('div'); cells.className = 'cells';
+        for (let k = 0; k < n; k++){
+          const idx = r * per + bi * n + k, u = units[idx];
+          if (!u) { const c = document.createElement('div'); c.className = 'c'; c.style.opacity = .35; cells.appendChild(c); continue; }
+          if (u.semi === 2 && k > 0 && cellEls[idx - 1] && cellEls[idx - 1].classList.contains('span2')) { cellEls[idx] = cellEls[idx - 1]; continue; }
+          const c = document.createElement('div');
+          c.className = 'c' + (u.half === 2 ? ' h2' : '') + (u.kind === 'hold' ? ' hold' : '') + (u.g && idx > 0 ? ' g' : '') + (u.sec && idx > 0 ? ' sec' : '');
+          if (u.semi === 1 && k < n - 1) { c.classList.add('span2'); c.textContent = ';'; }
+          else if (u.semi) c.textContent = ',';
+          else c.textContent = u.txt;
+          cells.appendChild(c); cellEls[idx] = c;
+        }
+        bt.appendChild(cells); beats.appendChild(bt);
+      }
+      an.appendChild(beats); angas.appendChild(an);
+    }
+    av.appendChild(angas); host.appendChild(av);
+  }
+}
+
+/* ---------- pattern editor ---------- */
+let EDIT = null; // {list, idx (-1 = new), id, d, src}
+let confirmTimer = null;
+function renderPatterns(){
+  for (const list of ['first', 'second']){
+    const host = $('plist-' + list); let h = '';
+    LIB[list].forEach((p, i) => {
+      if (EDIT && EDIT.list === list && EDIT.idx === i) { h += editorHTML(); return; }
+      const n = parse(p.src).units.length, ok = n === TARGET[list];
+      h += `<div class="prow"><span class="id">${esc(p.id)}</span>
+        <span class="desc">${esc(p.d || '')}${i === 0 ? '<span class="tag">original</span>' : ''}</span>
+        <span class="nt">${prettyHTML(p.src)}</span>
+        <span class="acts"><button class="btn sm" data-edit="${list}:${i}">Edit</button><span class="cnt"${ok ? '' : ' style="color:var(--warn)"'}>${n} units</span></span></div>`;
+    });
+    if (EDIT && EDIT.list === list && EDIT.idx === -1) h += editorHTML();
+    host.innerHTML = h;
+  }
+  if (EDIT){
+    $('ed-id').value = EDIT.id; $('ed-d').value = EDIT.d; $('ed-src').value = EDIT.src;
+    updatePreview();
+  }
+}
+function editorHTML(){
+  const del = EDIT.idx > 0 ? '<button class="btn danger" id="ed-del">Delete</button>' : '';
+  return `<div class="editor" role="group" aria-label="Edit pattern">
+    <div class="ed-grid">
+      <label>Label<input type="text" id="ed-id" maxlength="12" autocomplete="off"></label>
+      <label>Description<input type="text" id="ed-d" maxlength="80" autocomplete="off"></label>
+    </div>
+    <label>Notation<textarea id="ed-src" rows="2" spellcheck="false" autocomplete="off"></textarea></label>
+    <div class="ed-prev"><span class="nt" id="ed-pretty"></span><span class="pill" id="ed-count"></span></div>
+    <p class="hint">Swaras s r g m p d n. Add ' for upper octave (s' = ṡ) and . for lower (n. = ṇ). Each swara or , is one unit and ; is two. Spaces and | only mark phrase groups.</p>
+    <div class="ed-actions"><button class="btn primary" id="ed-save">Save</button><button class="btn" id="ed-cancel">Cancel</button>${del}</div>
+    <p class="store-note" id="ed-msg"></p>
+  </div>`;
+}
+function updatePreview(){
+  if (!EDIT) return;
+  const src = $('ed-src').value, r = parse(src), need = TARGET[EDIT.list], n = r.units.length;
+  $('ed-pretty').innerHTML = prettyHTML(src) || '<span class="muted">empty</span>';
+  const pill = $('ed-count');
+  let ok = n === need && !r.bad.length;
+  pill.className = 'pill ' + (ok ? 'ok' : 'bad');
+  pill.textContent = r.bad.length ? `Unknown: ${[...new Set(r.bad)].join(' ')}` : n === need ? `${n} units ✓` : `${n} of ${need} units`;
+  $('ed-save').disabled = !ok || !$('ed-id').value.trim();
+}
+function syncDraft(){ if (EDIT && $('ed-src')) { EDIT.id = $('ed-id').value; EDIT.d = $('ed-d').value; EDIT.src = $('ed-src').value; } }
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.editor')) { syncDraft(); updatePreview(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.edit){
+    syncDraft();
+    const [list, i] = b.dataset.edit.split(':'); const p = LIB[list][Number(i)];
+    EDIT = {list, idx:Number(i), key:p.key, id:p.id, d:p.d || '', src:p.src};
+    renderPatterns(); $('ed-src').focus();
+  } else if (b.dataset.add){
+    const list = b.dataset.add, prefix = list === 'first' ? 'F' : 'S';
+    EDIT = {list, idx:-1, id: prefix + (LIB[list].length + (list === 'first' ? 1 : 0)), d:'', src:LIB[list][0].src};
+    renderPatterns(); $('ed-src').focus();
+  } else if (b.id === 'ed-cancel'){
+    EDIT = null; renderPatterns();
+  } else if (b.id === 'ed-save'){
+    syncDraft();
+    const item = {key: EDIT.idx === -1 ? 'k' + Date.now().toString(36) : EDIT.key, id:EDIT.id.trim().slice(0, 12), d:EDIT.d.trim().slice(0, 80), src:EDIT.src.trim()};
+    const next = clone(LIB);
+    if (EDIT.idx === -1) next[EDIT.list].push(item); else next[EDIT.list][EDIT.idx] = item;
+    EDIT = null; applyLib(next); persist();
+  } else if (b.id === 'ed-del'){
+    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Confirm delete'; clearTimeout(confirmTimer); confirmTimer = setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.textContent = 'Delete'; } }, 4000); return; }
+    const next = clone(LIB); next[EDIT.list].splice(EDIT.idx, 1);
+    EDIT = null; applyLib(next); persist();
+  } else if (b.id === 'restore'){
+    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Replace all edits?'; clearTimeout(confirmTimer); confirmTimer = setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Restore my original list'; }, 4000); return; }
+    b.dataset.armed = ''; b.textContent = 'Restore my original list';
+    EDIT = null; applyLib(clone(DEFAULT_LIB)); persist();
+  }
+});
+function applyLib(next){
+  const changed = JSON.stringify(next) !== JSON.stringify(LIB);
+  LIB = next;
+  const curKey = entryKey(SEQ[S.sel]);
+  buildSeq();
+  const keep = SEQ.findIndex(e => entryKey(e) === curKey);
+  if (keep >= 0) S.sel = keep;
+  syncDraft(); renderPatterns(); renderSeq();
+  if (P.playing && changed) start(Math.min(P.si, SEQ.length - 1), false);
+  else if (!P.playing) { renderGrid(SEQ[S.sel]); showIdle(); }
+}
+
+/* ---------- saving patterns and arrangements ---------- */
+const LIBKEY = 'pallavi-patterns-v1';
+let store = null, writeChain = Promise.resolve();
+function note(msg, err){ const el = $('store-note'); el.textContent = msg; el.classList.toggle('err', !!err); }
+function sanitize(d){
+  const ok = a => Array.isArray(a) && a.length && a.every(p => p && typeof p.src === 'string' && typeof p.id === 'string');
+  if (!d || !ok(d.first) || !ok(d.second)) return null;
+  const pick = list => { const seen = new Set(); return list.slice(0, 60).map(p => {
+    let key = String(p.key || p.id).slice(0, 40); while (seen.has(key)) key += '+'; seen.add(key);
+    return {key, id:String(p.id).slice(0, 12), d:String(p.d || '').slice(0, 80), src:String(p.src).slice(0, 400)}; }); };
+  return {first:pick(d.first), second:pick(d.second)};
+}
+function loadLocal(){
+  try { const d = sanitize(JSON.parse(localStorage.getItem(LIBKEY) || 'null')); if (d) applyLib(d); } catch(e) {}
+  try { receiveArrs(sanitizeArrs(JSON.parse(localStorage.getItem(ARRKEY) || 'null'))); } catch(e) { receiveArrs([]); }
+  note('Edits are saved in this browser only.');
+}
+function persist(){
+  const body = {first:LIB.first, second:LIB.second, savedAt:new Date().toISOString()};
+  try { localStorage.setItem(LIBKEY, JSON.stringify(body)); } catch(e) {}
+  if (!store) { note('Saved in this browser.'); return; }
+  note('Saving…');
+  writeChain = writeChain.then(() => store.set(clone(body))).then(
+    () => note('Saved. Your patterns open the same way on any device.'),
+    e => note(e && e.code === 'invalid_argument' ? 'You can view these patterns but not change them here. Your edit is kept in this browser.' : 'Could not save just now. Your edit is kept in this browser; save again later.', true));
+}
+async function initStore(){
+  let db = null;
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch(e) { db = null; }
+  if (!db) { loadLocal(); return; }
+  try { store = db.doc('library/patterns'); arrStore = db.doc('library/arrangements'); } catch(e) { store = arrStore = null; loadLocal(); return; }
+  const slow = setTimeout(() => note('Saved patterns can’t be reached yet. Showing the built-in list.', true), 10000);
+  store.onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(slow);
+    if (snap.exists){ const d = sanitize(snap.data()); if (d) applyLib(d); note('Your saved patterns.'); }
+    else note('Built-in patterns. Edits you save here appear on any device.');
+  }, () => { clearTimeout(slow); note('Saved patterns are unavailable right now. Showing the built-in list.', true); });
+  arrStore.onSnapshot(snap => {
+    receiveArrs(snap.exists ? sanitizeArrs(snap.data()) : []);
+  }, () => arrNote('Saved arrangements are unavailable right now.', true));
+}
+
+/* ---------- audio ---------- */
+let ctx = null, master, melBus, talaBus, droneBus, noiseBuf, session = null, synth = null;
+const BEND_CENTS = 25600 / 127; // tinysynth's default bend range (about 2 semitones)
+function ensureAudio(){
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  if (typeof WebAudioTinySynth !== 'undefined'){
+    try {
+      synth = new WebAudioTinySynth({voices:32, useReverb:1});
+      ctx = synth.getAudioContext();
+      synth.setReverbLev(.12);
+      synth.send([0xC0, Number(S.voice)]);
+      $('synth-state').textContent = 'General MIDI synth ready';
+    } catch(e) { synth = null; ctx = null; }
+  }
+  if (!ctx){
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    $('synth-state').textContent = 'MIDI synth did not load, using a simple built-in tone';
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  master = ctx.createGain(); master.gain.value = .9; master.connect(comp); comp.connect(ctx.destination);
+  melBus = ctx.createGain(); talaBus = ctx.createGain(); droneBus = ctx.createGain();
+  [melBus, talaBus, droneBus].forEach(b => b.connect(master));
+  applyVolumes();
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  setInterval(tick, 25);
+}
+function applyVolumes(){
+  if (!ctx) return;
+  const v = x => Math.pow(x / 100, 1.6);
+  if (synth) synth.setMasterVol(v(S.vmel) * .9);
+  melBus.gain.value = v(S.vmel) * 1.1; talaBus.gain.value = v(S.vtala) * 1.2; droneBus.gain.value = v(S.vdrone) * 1.1;
+}
+function newSession(){
+  const mel = ctx.createGain(), tal = ctx.createGain();
+  mel.connect(melBus); tal.connect(talaBus);
+  return {mel, tal};
+}
+function killSession(sess){
+  if (!sess) return;
+  if (synth) synth.send([0xB0, 120, 0]);
+  const t = ctx.currentTime;
+  [sess.mel, sess.tal].forEach(g => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .06); });
+  setTimeout(() => { sess.mel.disconnect(); sess.tal.disconnect(); }, 200);
+}
+function saHz(){ const midi = 12 * (Number(S.oct) + 1) + KATTAI[S.kattai][2]; return 440 * Math.pow(2, (midi - 69) / 12 + S.cents / 1200); }
+function freqOf(u){ const semi = SEMI[u.sw]; return saHz() * (S.tuning === 'just' ? JUST[semi] : Math.pow(2, semi / 12)) * Math.pow(2, u.o); }
+function midiOf(u){
+  const semi = SEMI[u.sw], saMidi = 12 * (Number(S.oct) + 1) + KATTAI[S.kattai][2];
+  let cents = S.cents;
+  if (S.tuning === 'just') cents += 1200 * Math.log2(JUST[semi]) - 100 * semi;
+  return {midi: saMidi + semi + 12 * u.o, cents};
+}
+function playNote(u, t, dur, out){
+  dur = Math.max(dur, .05);
+  if (synth){
+    const {midi, cents} = midiOf(u);
+    const bend = Math.max(0, Math.min(16383, 8192 + Math.round(cents / BEND_CENTS * 8192)));
+    synth.send([0xE0, bend & 127, bend >> 7], t);
+    synth.send([0x90, midi, 100], t);
+    synth.send([0x80, midi, 0], t + dur);
+    return;
+  }
+  const f = freqOf(u), g = ctx.createGain(); g.connect(out);
+  const end = t + dur, o = ctx.createOscillator(), o2 = ctx.createOscillator();
+  o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2;
+  const g2 = ctx.createGain(); g2.gain.value = .12; o2.connect(g2); g2.connect(g); o.connect(g);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4, t + .02); g.gain.setValueAtTime(.4, Math.max(t + .02, end - .03)); g.gain.linearRampToValueAtTime(0, end);
+  [o, o2].forEach(x => { x.start(t); x.stop(end + .05); });
+}
+function click(kind, t, out, accent){
+  if (kind === 'f'){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = 1900;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.32, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + .04);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + .06); return;
+  }
+  const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+  const fl = ctx.createBiquadFilter(), g = ctx.createGain();
+  if (kind === 'clap'){ fl.type = 'bandpass'; fl.frequency.value = accent ? 1100 : 1400; fl.Q.value = 1.2;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(accent ? 1.4 : 1, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .09); }
+  else { fl.type = 'lowpass'; fl.frequency.value = 650;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .16); }
+  src.connect(fl); fl.connect(g); g.connect(out); src.start(t); src.stop(t + .2);
+}
+function pluck(f, t){
+  const g = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 1.5;
+  lp.connect(g); g.connect(droneBus);
+  [-4, 4, 1200].forEach((c, i) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c;
+    const og = ctx.createGain(); og.gain.value = i === 2 ? .25 : .5; o.connect(og); og.connect(lp); o.start(t); o.stop(t + 5); });
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .015); g.gain.setTargetAtTime(.0001, t + .03, 1.1);
+}
+
+/* ---------- scheduler ---------- */
+const P = {playing:false, si:0, ui:0, rep:0, pass:0, countIn:0, nextTime:0, ending:false};
+const D = {next:0, idx:0};
+let vq = [];
+function start(i, withCountIn){
+  ensureAudio();
+  if (!SEQ.length) return;
+  if (P.playing) killSession(session);
+  i = Math.max(0, Math.min(i, SEQ.length - 1));
+  Object.assign(P, {playing:true, si:i, ui:0, rep:0, pass:0, ending:false, countIn: withCountIn && S.countin ? 9 : 0});
+  P.nextTime = ctx.currentTime + .12; vq = []; shownKey = '';
+  session = newSession();
+  S.sel = i; save();
+  $('play').textContent = 'Stop'; $('play').setAttribute('aria-pressed', 'true');
+  if (P.countIn) $('now-sub').textContent = 'Count-in…';
+  renderGrid(SEQ[i]); markSeq(); scrollSeqTo(i);
+  $('now-title').textContent = `${entryTitle(SEQ[i])} · ${SEQ[i].K.name}`;
+  requestWake();
+}
+function stop(msg){
+  if (!P.playing) return;
+  P.playing = false; killSession(session); session = null; vq = [];
+  $('play').textContent = 'Play'; $('play').setAttribute('aria-pressed', 'false');
+  clearHighlights(); markSeq(); showIdle(msg || 'Stopped'); releaseWake();
+}
+function scheduleStep(){
+  const t = P.nextTime;
+  if (P.countIn > 0){
+    const b = 9 - P.countIn;
+    click(KR_SND[b], t, session.tal, b === 0); vq.push({t, type:'beat', beat:b, ci:true});
+    P.countIn--; P.nextTime += 60 / S.bpm; return;
+  }
+  const e = SEQ[P.si];
+  if (!e){ P.ending = true; vq.push({t, type:'end'}); return; }
+  const n = e.K.n, ud = 60 / S.bpm / n, u = e.units[P.ui];
+  if (P.ui % n === 0){ const ab = P.ui / n, b = ab % 9; if (S.tala) click(KR_SND[b], t, session.tal, b === 0); vq.push({t, type:'beat', beat:b, ab}); }
+  if (u.kind === 'note'){
+    let len = 1;
+    if (S.karvai === 'hold'){ let j = P.ui + 1; while (j < e.units.length && e.units[j].kind === 'hold') { len++; j++; } }
+    playNote(u, t, len * ud - .012, session.mel);
+  }
+  vq.push({t, type:'unit', si:P.si, ui:P.ui, rep:P.rep, pass:P.pass});
+  P.nextTime += ud; P.ui++;
+  if (P.ui >= e.units.length){
+    P.ui = 0;
+    if (S.loop === 'one') { P.pass++; }
+    else if (P.rep + 1 < Number(S.rep)) { P.rep++; }
+    else {
+      P.rep = 0; P.pass = 0; P.si++;
+      if (P.si >= SEQ.length){ if (S.loop === 'all') P.si = 0; else { P.ending = true; vq.push({t:P.nextTime, type:'end'}); } }
+    }
+  }
+}
+function tick(){
+  if (!ctx) return;
+  const ahead = ctx.currentTime + .15;
+  if (P.playing) while (!P.ending && P.nextTime < ahead) scheduleStep();
+  if (S.drone){
+    if (D.next < ctx.currentTime) D.next = ctx.currentTime + .05;
+    while (D.next < ahead){
+      const sa = saHz(), notes = [sa * .75, sa, sa, sa / 2];
+      pluck(notes[D.idx], D.next); D.next += D.idx === 3 ? 1.5 : .75; D.idx = (D.idx + 1) % 4;
+    }
+  }
+}
+
+/* ---------- visuals ---------- */
+let shownKey = '', lastCell = null, lastBeat = null;
+function clearHighlights(){
+  if (lastCell) lastCell.classList.remove('now'); lastCell = null;
+  if (lastBeat) lastBeat.classList.remove('on'); lastBeat = null;
+  document.querySelectorAll('.kr.on,.kr.ci').forEach(k => k.classList.remove('on', 'ci'));
+}
+function showIdle(msg){
+  const e = SEQ[S.sel];
+  $('now-title').textContent = e ? `${entryTitle(e)} · ${e.K.name}` : 'Choose at least one kalam';
+  if (!P.playing) $('now-sub').textContent = msg || (e ? `${S.sel + 1} of ${SEQ.length} · press Play or the space bar` : '');
+}
+function frame(){
+  if (ctx && P.playing){
+    const now = ctx.currentTime;
+    while (vq.length && vq[0].t <= now){
+      const ev = vq.shift();
+      if (ev.type === 'beat'){
+        document.querySelectorAll('.kr.on,.kr.ci').forEach(k => k.classList.remove('on', 'ci'));
+        const k = document.querySelector(`.kr[data-b="${ev.beat}"]`); if (k) { k.classList.add('on'); if (ev.ci) k.classList.add('ci'); }
+        if (lastBeat) lastBeat.classList.remove('on'); lastBeat = null;
+        if (!ev.ci && beatEls[ev.ab]) { lastBeat = beatEls[ev.ab]; lastBeat.classList.add('on'); }
+      } else if (ev.type === 'unit'){
+        const key = ev.si + ':' + ev.rep + ':' + ev.pass;
+        if (key !== shownKey){
+          const e = SEQ[ev.si];
+          if (!shownKey.startsWith(ev.si + ':')) { renderGrid(e); lastCell = null; lastBeat = null; S.sel = ev.si; save(); markSeq(); scrollSeqTo(ev.si); }
+          shownKey = key;
+          $('now-title').textContent = `${entryTitle(e)} · ${e.K.name}`;
+          const round = S.loop === 'one' ? `looping · pass ${ev.pass + 1}` : `round ${ev.rep + 1} of ${S.rep}`;
+          $('now-sub').textContent = `${ev.si + 1} of ${SEQ.length} · ${e.K.name} · ${round}`;
+        }
+        if (lastCell) lastCell.classList.remove('now');
+        lastCell = cellEls[ev.ui]; if (lastCell) lastCell.classList.add('now');
+      } else if (ev.type === 'end'){ stop('Finished the sequence'); }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+let wake = null;
+async function requestWake(){ try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch(e) { wake = null; } }
+function releaseWake(){ try { wake && wake.release(); } catch(e) {} wake = null; }
+
+/* ---------- controls ---------- */
+$('kattai').innerHTML = KATTAI.map((k,i) => `<option value="${i}">${k[0]} · ${k[1]}</option>`).join('');
+$('kriya').innerHTML = KRIYA.map((k,i) => `<div class="kr${i===5||i===7?' gap':''}" data-b="${i}"><b>${k[0]}</b>${k[1]}</div>`).join('');
+function segInit(id, key, onChange){
+  const el = $(id);
+  const sync = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S[key])));
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; sync(); save(); onChange && onChange(); });
+  sync();
+}
+function updateHz(){ const k = KATTAI[S.kattai]; $('hz').textContent = `Sa = ${k[1]}${S.oct} · ${saHz().toFixed(1)} Hz`; }
+function syncInputs(){
+  $('rep').value = S.rep; $('bpm').value = S.bpm; $('bpm-r').value = S.bpm; $('kattai').value = S.kattai; $('oct').value = S.oct;
+  $('voice').value = S.voice; $('cents').value = S.cents; $('cents-v').textContent = (S.cents > 0 ? '+' : '') + S.cents;
+  $('tala').checked = S.tala; $('countin').checked = S.countin; $('drone').checked = S.drone;
+  $('v-mel').value = S.vmel; $('v-tala').value = S.vtala; $('v-drone').value = S.vdrone;
+  $('arr-name').value = S.arrName || '';
+  updateHz();
+}
+$('play').addEventListener('click', () => P.playing ? stop() : start(S.sel, true));
+const step = d => { const i = (P.playing ? P.si : S.sel) + d; if (i < 0 || i >= SEQ.length) return; P.playing ? start(i, false) : select(i); };
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (['input','select','textarea'].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Space' && !e.repeat && tag !== 'button'){ e.preventDefault(); P.playing ? stop() : start(S.sel, true); }
+  else if (e.key === 'ArrowRight'){ e.preventDefault(); step(1); }
+  else if (e.key === 'ArrowLeft'){ e.preventDefault(); step(-1); }
+});
+$('rep').addEventListener('change', e => { S.rep = e.target.value; save(); });
+const setBpm = v => { v = Math.max(20, Math.min(180, Math.round(Number(v) || 60))); S.bpm = v; $('bpm').value = v; $('bpm-r').value = v; save(); };
+$('bpm-r').addEventListener('input', e => setBpm(e.target.value));
+$('bpm').addEventListener('change', e => setBpm(e.target.value));
+$('kattai').addEventListener('change', e => { S.kattai = Number(e.target.value); save(); updateHz(); });
+$('oct').addEventListener('change', e => { S.oct = e.target.value; save(); updateHz(); });
+$('voice').addEventListener('change', e => { S.voice = e.target.value; save(); if (synth) synth.send([0xC0, Number(S.voice)]); });
+$('cents').addEventListener('input', e => { S.cents = Number(e.target.value); $('cents-v').textContent = (S.cents > 0 ? '+' : '') + S.cents; save(); updateHz(); });
+$('tala').addEventListener('change', e => { S.tala = e.target.checked; save(); });
+$('countin').addEventListener('change', e => { S.countin = e.target.checked; save(); });
+$('drone').addEventListener('change', e => { S.drone = e.target.checked; if (S.drone) { ensureAudio(); D.next = ctx.currentTime + .05; D.idx = 0; } });
+[['v-mel','vmel'],['v-tala','vtala'],['v-drone','vdrone']].forEach(([id, key]) => $(id).addEventListener('input', e => { S[key] = Number(e.target.value); save(); applyVolumes(); }));
+segInit('loop', 'loop', () => { if (P.playing && P.ending && S.loop !== 'off') { P.ending = false; vq = vq.filter(v => v.type !== 'end'); if (P.si >= SEQ.length) P.si = 0; } });
+segInit('karvai', 'karvai');
+segInit('tuning', 'tuning');
+
+syncInputs();
+buildSeq(); renderSeq(); renderPatterns(); renderGrid(SEQ[S.sel]); showIdle(); scrollSeqTo(S.sel);
+renderArrPick();
+initStore();
+})();
+</script>
+
+</html>

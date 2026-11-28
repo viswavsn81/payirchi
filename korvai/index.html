@@ -46,7 +46,8 @@ header.top{padding-top:24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-item
 header.top .title{display:flex;flex-direction:column;gap:4px;min-width:0}
 .facts{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:.9rem}
 .facts b{color:var(--fg);font-weight:600}
-.song-pick{display:flex;flex-direction:column;gap:5px;min-width:min(100%,320px)}
+.picks{display:flex;flex-wrap:wrap;gap:12px;min-width:0;flex:0 1 auto}
+.song-pick{display:flex;flex-direction:column;gap:5px;min-width:min(100%,260px);flex:1 1 260px}
 .song-pick select{font-size:1rem;font-weight:600}
 
 .transport{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--surface);border:1px solid var(--line);
@@ -180,9 +181,15 @@ details.more[open] summary{margin-bottom:14px}
       <h1>Korvai Practice</h1>
       <div class="facts" id="facts"></div>
     </div>
-    <div class="song-pick">
-      <label class="lbl" for="song">Song</label>
-      <select id="song"></select>
+    <div class="picks">
+      <div class="song-pick">
+        <label class="lbl" for="song">Song</label>
+        <select id="song"></select>
+      </div>
+      <div class="song-pick">
+        <label class="lbl" for="raga-top">Raga · 72 melakartas</label>
+        <select id="raga-top"></select>
+      </div>
     </div>
   </header>
 
@@ -652,7 +659,7 @@ function renderSongPick(){
 function renderEditor(){
   $('ed-name').value = DRAFT.name; $('ed-tala').value = DRAFT.tala; $('ed-nadai').value = String(DRAFT.nadai); $('ed-kalai').value = String(DRAFT.kalai);
   const ri = RAGAS.findIndex(r => r[1] === DRAFT.raga.r && r[2] === DRAFT.raga.g && r[3] === DRAFT.raga.m && r[4] === DRAFT.raga.d && r[5] === DRAFT.raga.n);
-  $('ed-raga').value = String(ri);
+  $('ed-raga').value = String(ri); $('raga-top').value = String(ri);
   ['r','g','m','d','n'].forEach(k => $('sw-' + k).value = DRAFT.raga[k]);
   const B = DRAFT.blocks;
   $('blocks').innerHTML = B.map((b, i) => `<div class="block" data-b="${i}">
@@ -715,7 +722,9 @@ $('ed-name').addEventListener('input', e => { DRAFT.name = e.target.value; updat
 $('ed-tala').addEventListener('change', e => { DRAFT.tala = e.target.value; renderEditor(); draftChanged(true); });
 $('ed-nadai').addEventListener('change', e => { DRAFT.nadai = Number(e.target.value); renderEditor(); draftChanged(true); });
 $('ed-kalai').addEventListener('change', e => { DRAFT.kalai = Number(e.target.value); renderEditor(); draftChanged(true); });
-$('ed-raga').addEventListener('change', e => { const r = RAGAS[Number(e.target.value)]; if (r) { DRAFT.raga = {name:r[0], r:r[1], g:r[2], m:r[3], d:r[4], n:r[5]}; } renderEditor(); draftChanged(false); });
+const setRaga = v => { const r = RAGAS[Number(v)]; if (r) { DRAFT.raga = {name:r[0], r:r[1], g:r[2], m:r[3], d:r[4], n:r[5]}; } renderEditor(); draftChanged(false); };
+$('ed-raga').addEventListener('change', e => setRaga(e.target.value));
+$('raga-top').addEventListener('change', e => { setRaga(e.target.value); note('Raga changed for this practice. Press Save song to keep it.'); });
 ['r','g','m','d','n'].forEach(k => $('sw-' + k).addEventListener('change', e => {
   DRAFT.raga[k] = e.target.value;
   const r = RAGAS.find(x => x[1] === DRAFT.raga.r && x[2] === DRAFT.raga.g && x[3] === DRAFT.raga.m && x[4] === DRAFT.raga.d && x[5] === DRAFT.raga.n);
@@ -1026,6 +1035,7 @@ $('print').addEventListener('click', async () => {
 $('kattai').innerHTML = KATTAI.map((k, i) => `<option value="${i}">${k[0]} · ${k[1]}</option>`).join('');
 $('ed-tala').innerHTML = Object.entries(TALAS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
 $('ed-raga').innerHTML = ragaOptions() + '<option value="-1">Other swaras (not a melakarta)</option>';
+$('raga-top').innerHTML = ragaOptions() + '<option value="-1" disabled>Other swaras (set in Edit song)</option>';
 const swOpts = {r:['R1','R2','R3'], g:['G1','G2','G3'], m:['M1','M2'], d:['D1','D2','D3'], n:['N1','N2','N3']};
 for (const k in swOpts) $('sw-' + k).innerHTML = swOpts[k].map(v => `<option>${v}</option>`).join('');
 function segInit(id, key, onChange){

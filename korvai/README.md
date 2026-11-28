@@ -1,6 +1,6 @@
 # Korvai Practice
 
-A practice page for korvais at the end of kalpanaswaram. Choose a song from the dropdown. Each song stores its own raga (any of the 72 melakartas), talam, swaras per akshara, kalai and sections.
+A practice page for korvais at the end of kalpanaswaram. Choose a song from the dropdown. Each song stores its own raga (any of the 72 melakartas), talam, swaras per akshara, kalai and sections. A **Raga** dropdown beside the song picker switches between all 72 melakartas while you practise; press Save song to keep the change.
 
 ## The sequence
 

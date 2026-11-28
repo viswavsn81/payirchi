@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Payirchi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Tamil:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a short masthead, then one card per practice session in a responsive grid. Same ink-blue system as the session pages; each card carries a strip drawn as its own tala (laghu and drutam blocks). */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --surface-2:#e9edf5; --fg:#152033; --muted:#5a6479; --line:#d3d9e6;
+  --ink:#1f6feb; --ink-soft:rgba(31,111,235,.11); --ink-strong:#1557c0; --now:#f2a516;
+  --cs:78%; --cl:88%;
+  --font-display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-tamil:"Noto Sans Tamil", "Latha", "Tamil Sangam MN", sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0d1220; --surface:#151c2c; --surface-2:#1c2538; --fg:#e5eaf4; --muted:#9aa4b9; --line:#2a3550;
+  --ink:#5c9cff; --ink-soft:rgba(92,156,255,.15); --ink-strong:#8db8ff; --now:#f5b335; --cs:36%; --cl:26%; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0d1220; --surface:#151c2c; --surface-2:#1c2538; --fg:#e5eaf4; --muted:#9aa4b9; --line:#2a3550;
+  --ink:#5c9cff; --ink-soft:rgba(92,156,255,.15); --ink-strong:#8db8ff; --now:#f5b335; --cs:36%; --cl:26%; color-scheme:dark; }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 56px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header{padding-top:40px;display:flex;flex-direction:column;gap:8px;max-width:62ch}
+h1{font-family:var(--font-display);font-size:2.6rem;font-weight:700;letter-spacing:-.02em;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+h1 .ta{font-family:var(--font-tamil);font-size:1.5rem;font-weight:500;color:var(--ink-strong)}
+header p{margin:0;color:var(--muted);font-size:1.02rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0;color:inherit;text-decoration:none;transition:border-color .12s, transform .12s}
+a.card:hover{border-color:var(--ink);transform:translateY(-2px)}
+a.card:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.card.planned{background:transparent;border-style:dashed}
+.kind{font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.card h2{font-family:var(--font-display);font-size:1.3rem;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.card p{margin:0;color:var(--muted);font-size:.92rem}
+.tala{display:flex;gap:4px;height:26px}
+.tala span{flex:var(--n) 1 0;border-radius:6px;background:hsl(var(--h) var(--cs) var(--cl));display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:600;color:var(--fg);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:.78rem;padding:2px 9px;border-radius:99px;background:var(--surface-2);color:var(--fg)}
+.open{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--ink-strong)}
+.open small{font-weight:400;color:var(--muted);font-size:.8rem}
+footer{color:var(--muted);font-size:.85rem;max-width:70ch}
+@media (max-width:560px){ h1{font-size:2.1rem} header{padding-top:28px} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Payirchi <span class="ta" lang="ta">பயிற்சி</span></h1>
+    <p>Practice sessions for Carnatic mandolin. Each one plays the swaras on a MIDI instrument at your tempo and sruthi, with the tala counted alongside.</p>
+  </header>
+  <main class="grid" id="sessions"></main>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+(() => {
+  const SESSIONS = [
+    {kind:'RTP · Pallavi', title:'Khanda Triputa Pallavi', artifact:'https://claude.ai/artifact/TJxzZAuZ35DNRzRgpD9R92', path:'rtp-pallavi/',
+     text:'First- and second-half permutations arranged into Full pallavis and played through 2nd, 1st and 3rd kalam.',
+     tala:[['Laghu', 5], ['Drutam', 2], ['Drutam', 2]], chips:['Shanmukhapriya', 'Khanda jati triputa', '2-kalai', 'Trikalam']},
+    {kind:'Korvai', title:'Korvai Practice', artifact:'https://claude.ai/artifact/VfHEJmJ7rSMekfrbE3o1AT', path:'korvai/',
+     text:'Free-style avartanams, a gopuccham down to S on samam, the climb back up, then the 7 · 6 · 5 korvai. Pick a song from the list.',
+     tala:[['Laghu', 4], ['Drutam', 2], ['Drutam', 2]], chips:['Adi talam', 'Gopuccham', 'Srotovaha', '5 · 6 · 7']},
+  ];
+  const PLANNED = [
+    {kind:'Kanakku', title:'Kanakku exercises', text:'Tisra and khanda nadai, and phrases that start away from samam. Coming next.'},
+  ];
+  const HUES = [215, 150, 28];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // Opened from the repo (a file, GitHub Pages or a local server): link to the session folders. Otherwise open the claude.ai pages.
+  const fromRepo = location.protocol === 'file:' || /(^|\.)github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const href = s => fromRepo ? s.path + (location.protocol === 'file:' ? 'index.html' : '') : s.artifact;
+  const talaStrip = t => `<div class="tala" aria-label="${esc(t.map(a => a[0] + ' ' + a[1]).join(', '))}">${t.map((a, i) => `<span style="--n:${a[1]};--h:${HUES[i % 3]}">${a[0] === 'Laghu' ? 'L' : 'D'}${a[1]}</span>`).join('')}</div>`;
+  document.getElementById('sessions').innerHTML =
+    SESSIONS.map(s => `<a class="card" href="${esc(href(s))}"${fromRepo ? '' : ' target="_blank" rel="noopener"'}>
+      <span class="kind">${esc(s.kind)}</span><h2>${esc(s.title)}</h2>${talaStrip(s.tala)}<p>${esc(s.text)}</p>
+      <div class="chips">${s.chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>
+      <span class="open">Open session <small>${fromRepo ? esc(s.path) : 'claude.ai'}</small></span></a>`).join('') +
+    PLANNED.map(s => `<div class="card planned"><span class="kind">${esc(s.kind)}</span><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p></div>`).join('');
+  document.getElementById('foot').textContent = fromRepo
+    ? 'Opened from the repository: sessions open from their folders and save to this browser.'
+    : 'Each session opens on claude.ai, where your saved patterns, arrangements and songs sync across devices.';
+})();
+</script>
+
+</html>

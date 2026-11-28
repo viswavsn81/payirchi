@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Korvai Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky transport; song + settings; tala grid with a kanakku strip for the current section; then the sequence (left) and the song editor (right). Same ink-blue system as the pallavi player. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --surface-2:#e9edf5; --fg:#152033; --muted:#5a6479; --line:#d3d9e6;
+  --ink:#1f6feb; --ink-soft:rgba(31,111,235,.11); --ink-strong:#1557c0;
+  --now:#f2a516; --now-fg:#221600; --now-soft:rgba(242,165,22,.18);
+  --cs:78%; --cl:91%; --cl2:84%; --hold:#97a1b5; --ok:#1d7a46; --warn:#b4361f;
+  --font-display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-swara:"Noto Sans Mono", ui-monospace, "DejaVu Sans Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0d1220; --surface:#151c2c; --surface-2:#1c2538; --fg:#e5eaf4; --muted:#9aa4b9; --line:#2a3550;
+  --ink:#5c9cff; --ink-soft:rgba(92,156,255,.15); --ink-strong:#8db8ff;
+  --now:#f5b335; --now-fg:#1e1400; --now-soft:rgba(245,179,53,.2);
+  --cs:36%; --cl:24%; --cl2:30%; --hold:#6c7690; --ok:#5fcf8e; --warn:#ff8a73; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0d1220; --surface:#151c2c; --surface-2:#1c2538; --fg:#e5eaf4; --muted:#9aa4b9; --line:#2a3550;
+  --ink:#5c9cff; --ink-soft:rgba(92,156,255,.15); --ink-strong:#8db8ff;
+  --now:#f5b335; --now-fg:#1e1400; --now-soft:rgba(245,179,53,.2);
+  --cs:36%; --cl:24%; --cl2:30%; --hold:#6c7690; --ok:#5fcf8e; --warn:#ff8a73; color-scheme:dark; }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:1.9rem;font-weight:700}
+h2{font-size:1.2rem;font-weight:600}
+h3{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+p{margin:0}
+.muted{color:var(--muted)}
+.sw{font-family:var(--font-swara)}
+header.top{padding-top:24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+header.top .title{display:flex;flex-direction:column;gap:4px;min-width:0}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:.9rem}
+.facts b{color:var(--fg);font-weight:600}
+.picks{display:flex;flex-wrap:wrap;gap:12px;min-width:0;flex:0 1 auto}
+.song-pick{display:flex;flex-direction:column;gap:5px;min-width:min(100%,260px);flex:1 1 260px}
+.song-pick select{font-size:1rem;font-weight:600}
+
+.transport{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;box-shadow:0 6px 18px -12px rgba(10,20,40,.35)}
+.tbtns{display:flex;gap:6px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 10px;min-height:32px;font-size:.85rem}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.danger{color:var(--warn)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn.play{background:var(--ink);border-color:var(--ink);color:#fff;min-width:96px;font-size:1rem}
+.btn.play[aria-pressed="true"]{background:var(--now);border-color:var(--now);color:var(--now-fg)}
+.now-info{display:flex;flex-direction:column;min-width:0;flex:1 1 200px}
+.now-title{font-family:var(--font-display);font-weight:600;font-size:1.05rem}
+.now-sub{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.kriya{display:flex;gap:4px;flex-wrap:wrap}
+.kr{display:flex;flex-direction:column;align-items:center;justify-content:center;width:42px;height:42px;border-radius:9px;
+  background:var(--surface-2);border:1px solid var(--line);font-size:.68rem;color:var(--muted);line-height:1.1}
+.kr b{font-size:.95rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.kr.gap{margin-left:6px}
+.kr.on{background:var(--now);border-color:var(--now);color:var(--now-fg)}
+.kr.on b{color:var(--now-fg)}
+.kr.on.sub{background:var(--now-soft);color:var(--fg)}
+.kr.on.sub b{color:var(--fg)}
+.kr.ci{background:var(--ink-soft);border-color:var(--ink);color:var(--fg)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field > label,.lbl{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+select,input[type=number],input[type=text],textarea{font:inherit;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:38px;width:100%}
+textarea{resize:vertical;font-family:var(--font-swara);line-height:1.55}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bpm-row{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:10px;align-items:center}
+.inline{display:flex;gap:8px;align-items:center}
+.inline > *{min-width:0}
+input[type=range]{width:100%;accent-color:var(--ink);min-width:0}
+.inline input[type=range]{flex:1 1 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-size:.86rem;padding:7px 6px;background:var(--surface-2);color:var(--fg);border:0;border-left:1px solid var(--line);cursor:pointer;min-height:38px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.checks{display:flex;flex-wrap:wrap;gap:8px 16px}
+.checks label{display:flex;gap:6px;align-items:center;font-size:.92rem;cursor:pointer}
+details.more{border-top:1px solid var(--line);padding-top:12px}
+details.more summary{cursor:pointer;font-weight:600;color:var(--ink-strong)}
+details.more[open] summary{margin-bottom:14px}
+.hz{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.grid-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline}
+.grid-head .kal{font-family:var(--font-body);font-size:.9rem;font-weight:500;color:var(--muted);margin-left:8px}
+.legend{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line);background:hsl(var(--h,215) var(--cs) var(--cl))}
+.legend i.now-sw{background:var(--now)}
+.kanakku{display:flex;flex-direction:column;gap:4px;font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.kanakku .krow{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.kanakku .krow i{width:12px;height:12px;border-radius:3px;background:hsl(var(--h) var(--cs) var(--cl));border:1px solid var(--line);align-self:center}
+.kanakku .nt{min-width:0}
+.kanakku .pos{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kanakku .tot{font-weight:600}
+.avarts{display:flex;flex-direction:column;gap:14px}
+.avart{display:flex;flex-direction:column;gap:6px}
+.avart-lbl{font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.angas{display:flex;flex-wrap:wrap;gap:8px}
+.anga{display:flex;flex-direction:column;gap:4px;min-width:0;flex:var(--b) 1 calc(var(--b) * var(--n) * 1.45em);border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--surface)}
+.anga-name{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding-left:2px}
+.beats{display:flex;flex-wrap:wrap;gap:4px}
+.beat{flex:1 1 calc(var(--n) * 1.45em);min-width:calc(var(--n) * 1.3em);display:flex;flex-direction:column;gap:3px}
+.beat-n{font-size:.68rem;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums;border-radius:4px;white-space:nowrap;overflow:hidden}
+.beat.sub .beat-n{opacity:.7}
+.beat.on .beat-n{background:var(--now);color:var(--now-fg);font-weight:700;opacity:1}
+.cells{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1px;background:var(--line);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.c{font-family:var(--font-swara);font-size:1.05rem;height:2.1em;display:flex;align-items:center;justify-content:center;position:relative;background:hsl(var(--h,215) var(--cs) var(--cl))}
+.c.alt{background:hsl(var(--h,215) var(--cs) var(--cl2))}
+.c.free,.c.pad{background:var(--surface-2)}
+.c.empty{background:var(--surface);opacity:.5}
+.c.hold{color:var(--hold)}
+.c.g::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:2px;border-radius:2px;background:var(--ink);opacity:.45}
+.c.sec::before{opacity:1;width:3px}
+.c.now{background:var(--now)!important;color:var(--now-fg)}
+.c.span2{grid-column:span 2}
+.free-note{font-size:.9rem;color:var(--muted)}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;align-items:start}
+.head-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px 12px;flex-wrap:wrap}
+.seq{display:flex;flex-direction:column;gap:4px}
+.srow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2em 12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+.srow:hover{background:var(--surface-2)}
+.srow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.srow .num{font-size:.8rem;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.srow i{width:12px;height:12px;border-radius:3px;background:hsl(var(--h) var(--cs) var(--cl));border:1px solid var(--line)}
+.srow i.free{background:var(--surface-2)}
+.srow .nm{font-weight:600}
+.srow .ds{font-size:.82rem;color:var(--muted)}
+.srow .len{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.srow.sel{background:var(--ink-soft);border-color:var(--ink)}
+.srow.playing{box-shadow:inset 4px 0 0 var(--now)}
+
+.blocks{display:flex;flex-direction:column;gap:12px}
+.block{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.block-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.bops{display:flex;gap:3px}
+.bops button{font:inherit;font-size:.85rem;width:32px;height:32px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}
+.bops button:disabled{opacity:.35;cursor:default}
+.bstat{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.82rem}
+.pill{font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
+.pill.ok{color:var(--ok);background:color-mix(in srgb, var(--ok) 14%, transparent)}
+.pill.bad{color:var(--warn);background:color-mix(in srgb, var(--warn) 14%, transparent)}
+.prev{font-family:var(--font-swara);font-size:.92rem;overflow-wrap:anywhere;color:var(--fg)}
+.prev .hd{color:var(--hold)} .prev .bar{color:var(--muted);padding:0 .25em} .prev .bad{color:var(--warn);text-decoration:underline wavy}
+.nt .hd{color:var(--hold)} .nt .bar{color:var(--muted);padding:0 .25em}
+.swaras{display:flex;flex-wrap:wrap;gap:6px}
+.swaras select{flex:1 1 4.2em;width:auto;min-width:0;padding:5px 4px}
+.ed-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-block;font-size:.7rem;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--now-soft);color:var(--fg)}
+.store-note{font-size:.82rem;color:var(--muted)}
+.store-note.err{color:var(--warn)}
+.hint{font-size:.8rem;color:var(--muted)}
+@media (max-width:560px){
+  h1{font-size:1.5rem}
+  .kr{width:34px;height:36px}
+  .c{font-size:.95rem}
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="title">
+      <h1>Korvai Practice</h1>
+      <div class="facts" id="facts"></div>
+    </div>
+    <div class="picks">
+      <div class="song-pick">
+        <label class="lbl" for="song">Song</label>
+        <select id="song"></select>
+      </div>
+      <div class="song-pick">
+        <label class="lbl" for="raga-top">Raga · 72 melakartas</label>
+        <select id="raga-top"></select>
+      </div>
+    </div>
+  </header>
+
+  <div class="transport" role="region" aria-label="Player">
+    <div class="tbtns">
+      <button class="btn" id="prev" aria-label="Previous section">‹</button>
+      <button class="btn play" id="play" aria-pressed="false">Play</button>
+      <button class="btn" id="next" aria-label="Next section">›</button>
+    </div>
+    <div class="now-info">
+      <span class="now-title" id="now-title">–</span>
+      <span class="now-sub" id="now-sub">Ready</span>
+    </div>
+    <div class="kriya" id="kriya" aria-label="Tala counts"></div>
+  </div>
+
+  <section class="panel" aria-label="Settings">
+    <div class="controls">
+      <div class="field">
+        <label for="free">Free-style avartanams before</label>
+        <div class="bpm-row">
+          <input type="range" id="free-r" min="0" max="16" step="1" aria-label="Free-style avartanams slider">
+          <input type="number" id="free" min="0" max="16" step="1">
+        </div>
+        <span class="hz">Tala and tanpura only, for your own swaras</span>
+      </div>
+      <div class="field">
+        <label for="bpm">Tempo · counts per minute</label>
+        <div class="bpm-row">
+          <input type="range" id="bpm-r" min="20" max="180" step="1" aria-label="Tempo slider">
+          <input type="number" id="bpm" min="20" max="180" step="1">
+        </div>
+      </div>
+      <div class="field">
+        <label for="kattai">Sruthi (kattai)</label>
+        <div class="pair">
+          <select id="kattai"></select>
+          <select id="oct" aria-label="Octave of Sa"><option value="2">Octave 2</option><option value="3">Octave 3</option><option value="4">Octave 4</option></select>
+        </div>
+        <span class="hz" id="hz"></span>
+      </div>
+      <div class="field">
+        <label for="voice">MIDI instrument</label>
+        <select id="voice">
+          <option value="40">Violin</option><option value="73">Flute</option><option value="104">Sitar</option>
+          <option value="24">Nylon guitar</option><option value="25">Steel guitar</option><option value="105">Banjo</option>
+          <option value="46">Harp</option><option value="45">Pizzicato strings</option><option value="11">Vibraphone</option>
+          <option value="12">Marimba</option><option value="68">Oboe</option><option value="71">Clarinet</option>
+          <option value="75">Pan flute</option><option value="21">Accordion</option><option value="0">Piano</option>
+        </select>
+        <span class="hz" id="synth-state">General MIDI synth · loads on first Play</span>
+      </div>
+      <div class="field">
+        <span class="lbl" id="loop-lbl">Loop</span>
+        <div class="seg" id="loop" role="group" aria-labelledby="loop-lbl">
+          <button data-v="off">Off</button><button data-v="one">This section</button><button data-v="all">Whole sequence</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="scheme">Colour scheme</label>
+        <select id="scheme">
+          <option value="parts">Parts · each line its own colour</option>
+          <option value="sections">Sections · gopuccham, korvai…</option>
+          <option value="angas">Laghu and drutams</option>
+          <option value="swaras">Swaras · Sa to Ni</option>
+        </select>
+      </div>
+    </div>
+    <details class="more" id="more">
+      <summary>Sound, tala and karvai</summary>
+      <div class="controls">
+        <div class="field">
+          <span class="lbl" id="karvai-lbl">Gaps ( , and ; )</span>
+          <div class="seg" id="karvai" role="group" aria-labelledby="karvai-lbl">
+            <button data-v="rest">Silent</button><button data-v="hold">Hold the note</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cents">Fine tune (cents)</label>
+          <div class="inline"><input type="range" id="cents" min="-50" max="50" step="1"><span class="hz" id="cents-v" style="width:3.5em;flex:none">0</span></div>
+        </div>
+        <div class="field">
+          <span class="lbl" id="tun-lbl">Tuning</span>
+          <div class="seg" id="tuning" role="group" aria-labelledby="tun-lbl">
+            <button data-v="equal">Equal (fretted)</button><button data-v="just">Just (natural)</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Accompaniment</span>
+          <div class="checks">
+            <label><input type="checkbox" id="tala"> Tala clicks</label>
+            <label><input type="checkbox" id="countin"> Count-in (1 cycle)</label>
+            <label><input type="checkbox" id="drone"> Tanpura</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="v-mel">Volume · melody / tala / tanpura</label>
+          <div class="inline">
+            <input type="range" id="v-mel" min="0" max="100" aria-label="Melody volume">
+            <input type="range" id="v-tala" min="0" max="100" aria-label="Tala volume">
+            <input type="range" id="v-drone" min="0" max="100" aria-label="Tanpura volume">
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" aria-label="Current section on the tala grid">
+    <div class="grid-head">
+      <h2><span id="grid-title">–</span><span class="kal" id="grid-kal"></span></h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="kanakku" id="kanakku"></div>
+    <div class="avarts" id="avarts"></div>
+    <p class="muted" style="font-size:.85rem">A dot above a swara means upper octave (ṡ ṙ ġ). Each swara or <span class="sw">,</span> is one unit and <span class="sw">;</span> is two. Blue ticks mark your phrase groups. Keys: space plays or stops, ← → move between sections.</p>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-labelledby="seq-h">
+      <div class="head-row"><h2 id="seq-h">Sequence</h2><button class="btn sm" id="print">Download print sheet</button></div>
+      <div class="seq" id="seq"></div>
+      <p class="store-note" id="print-note"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="ed-h">
+      <div class="head-row"><h2 id="ed-h">Edit song</h2><span class="tag" id="dirty" hidden>Unsaved changes</span></div>
+      <div class="controls" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+        <div class="field"><label for="ed-name">Song name</label><input type="text" id="ed-name" maxlength="60" autocomplete="off"></div>
+        <div class="field"><label for="ed-tala">Talam</label><select id="ed-tala"></select></div>
+        <div class="field"><label for="ed-nadai">Swaras per akshara</label>
+          <select id="ed-nadai"><option value="3">3 · tisra</option><option value="4">4 · chatusra</option><option value="5">5 · khanda</option><option value="6">6</option><option value="7">7 · misra</option><option value="8">8</option></select></div>
+        <div class="field"><label for="ed-kalai">Kalai</label>
+          <select id="ed-kalai"><option value="1">1-kalai</option><option value="2">2-kalai</option></select></div>
+        <div class="field" style="grid-column:1/-1"><label for="ed-raga">Raga · 72 melakartas</label>
+          <div class="pair"><select id="ed-raga"></select>
+            <div class="swaras"><select id="sw-r" aria-label="Ri"></select><select id="sw-g" aria-label="Ga"></select><select id="sw-m" aria-label="Ma"></select><select id="sw-d" aria-label="Dha"></select><select id="sw-n" aria-label="Ni"></select></div></div>
+        </div>
+      </div>
+      <div class="blocks" id="blocks"></div>
+      <div class="ed-actions"><button class="btn sm" id="add-block">+ Add section</button></div>
+      <p class="hint">Write one phrase group per line; each line gets its own colour. Swaras s r g m p d n, ' for upper octave (s' = ṡ), . for lower (n. = ṇ), , is one unit and ; is two. Every section must fill whole avartanams except the last, which is the landing.</p>
+      <div class="ed-actions">
+        <button class="btn primary" id="save">Save song</button>
+        <button class="btn" id="save-new">Save as new song</button>
+        <button class="btn" id="discard">Discard changes</button>
+        <button class="btn danger" id="del-song">Delete song</button>
+      </div>
+      <p class="store-note" id="store-note">Loading saved songs…</p>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/webaudio-tinysynth@1.1.3/webaudio-tinysynth.min.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- talas and ragas ---------- */
+const TALAS = {
+  adi:{name:'Adi (chatusra jati triputa)', angas:[{type:'laghu', n:4}, {type:'drutam', n:2}, {type:'drutam', n:2}]},
+  rupakam:{name:'Rupakam', angas:[{type:'drutam', n:2}, {type:'laghu', n:4}]},
+  khanda_triputa:{name:'Khanda jati triputa', angas:[{type:'laghu', n:5}, {type:'drutam', n:2}, {type:'drutam', n:2}]},
+  tisra_triputa:{name:'Tisra jati triputa', angas:[{type:'laghu', n:3}, {type:'drutam', n:2}, {type:'drutam', n:2}]},
+  misra_jhampa:{name:'Misra jati jhampa', angas:[{type:'laghu', n:7}, {type:'anudrutam', n:1}, {type:'drutam', n:2}]},
+};
+const ANGA_NAME = {laghu:'Laghu', drutam:'Drutam', anudrutam:'Anudrutam'};
+const FINGERS = ['pinky','ring','mid','index','thumb','pinky','ring','mid'];
+const SW = {R1:1,R2:2,R3:3,G1:2,G2:3,G3:4,M1:5,M2:6,D1:8,D2:9,D3:10,N1:9,N2:10,N3:11};
+/* ---------- the 72 melakartas ---------- */
+const MELA_NAMES = ['Kanakangi','Ratnangi','Ganamurti','Vanaspati','Manavati','Tanarupi',
+  'Senavati','Hanumatodi','Dhenuka','Natakapriya','Kokilapriya','Rupavati',
+  'Gayakapriya','Vakulabharanam','Mayamalavagowla','Chakravakam','Suryakantam','Hatakambari',
+  'Jhankaradhvani','Natabhairavi','Keeravani','Kharaharapriya','Gourimanohari','Varunapriya',
+  'Mararanjani','Charukesi','Sarasangi','Harikambhoji','Dheerasankarabharanam','Naganandini',
+  'Yagapriya','Ragavardhini','Gangeyabhushani','Vagadheeswari','Shulini','Chalanata',
+  'Salagam','Jalarnavam','Jhalavarali','Navaneetam','Pavani','Raghupriya',
+  'Gavambhodi','Bhavapriya','Shubhapantuvarali','Shadvidhamargini','Suvarnangi','Divyamani',
+  'Dhavalambari','Namanarayani','Kamavardhini','Ramapriya','Gamanashrama','Vishwambari',
+  'Shamalangi','Shanmukhapriya','Simhendramadhyamam','Hemavati','Dharmavati','Neetimati',
+  'Kantamani','Rishabhapriya','Latangi','Vachaspati','Mechakalyani','Chitrambari',
+  'Sucharitra','Jyotiswarupini','Dhatuvardhani','Nasikabhushani','Kosalam','Rasikapriya'];
+const CHAKRAS = ['Indu','Netra','Agni','Veda','Bana','Rutu','Rishi','Vasu','Brahma','Disi','Rudra','Aditya'];
+// [label, r, g, m, d, n, number]: R/G from the chakra, D/N from the position in it, M1 for 1–36, M2 for 37–72
+const RAGAS = MELA_NAMES.map((name, i) => {
+  const ch = Math.floor(i / 6), pos = i % 6;
+  const rg = [['R1','G1'],['R1','G2'],['R1','G3'],['R2','G2'],['R2','G3'],['R3','G3']][ch % 6];
+  const dn = [['D1','N1'],['D1','N2'],['D1','N3'],['D2','N2'],['D2','N3'],['D3','N3']][pos];
+  return [`${name} (${i + 1})`, rg[0], rg[1], ch < 6 ? 'M1' : 'M2', dn[0], dn[1], i + 1];
+});
+const ragaOptions = () => CHAKRAS.map((c, ci) => `<optgroup label="${c} chakra · ${ci * 6 + 1}–${ci * 6 + 6}">${
+  RAGAS.slice(ci * 6, ci * 6 + 6).map((r, j) => `<option value="${ci * 6 + j}">${r[6]} · ${r[0].replace(/ \(\d+\)$/, '')}</option>`).join('')}</optgroup>`).join('');
+const KATTAI = [['1','C',0],['1½','C♯',1],['2','D',2],['2½','D♯',3],['3','E',4],['4','F',5],['4½','F♯',6],['5','G',7],['5½','G♯',8],['6','A',9],['6½','A♯',10],['7','B',11]];
+const JUST = [1,16/15,9/8,6/5,5/4,4/3,45/32,3/2,8/5,5/3,9/5,15/8];
+
+/* ---------- built-in song ---------- */
+const DEFAULT_SONGS = [{
+  id:'shanmukhapriya-adi', name:'Shanmukhapriya · Adi · 5-6-7 korvai',
+  raga:{name:'Shanmukhapriya (56)', r:'R2', g:'G2', m:'M2', d:'D1', n:'N2'},
+  tala:'adi', nadai:4, kalai:1,
+  blocks:[
+    {name:'Gopuccham', d:'Tapering down, lands S on samam', src:"g'r's'ndpmgrs ,,\ns'ndpmgrs ,,\ndpmgrs ,\nmgr"},
+    {name:'Srotovaha', d:'Back up, starting from that S', src:"srgm ,\nsrgmpd ,\nsrgmpdns' ,\nsrgmpdns'r'g' ,"},
+    {name:'Korvai', d:'7 · 6 · 5 patterns, four times each', src:"g'r',s'ndp ,, r's',ndpm ,, s'n,dpmg ,, sr,gmpd ,,\ng'r',s'nd ,, r's',ndp ,, s'n,dpm ,, sr,gmp ,,\ng'r',s'n ,, r's',nd ,, s'n,dp ,, pm,gr ,,"},
+    {name:'Landing', d:'S on samam', src:"s ,,,"},
+  ],
+}];
+
+/* ---------- notation ---------- */
+const TARA = {s:'ṡ',r:'ṙ',g:'ġ',m:'ṁ',p:'ṗ',d:'ḋ',n:'ṅ'};
+const MANDRA = {s:'ṣ',r:'ṛ',g:'g̣',m:'ṃ',p:'p̣',d:'ḍ',n:'ṇ'};
+const TARA_IN = Object.fromEntries(Object.entries(TARA).map(([k,v]) => [v,k]));
+const MANDRA_IN = {'ṣ':'s','ṛ':'r','ṃ':'m','ḍ':'d','ṇ':'n'};
+const glyph = (sw, o) => o === 1 ? TARA[sw] : o === -1 ? MANDRA[sw] : sw;
+function tokenize(src){
+  const s = String(src).normalize('NFC'), out = [];
+  for (let i = 0; i < s.length; i++){
+    const ch = s[i], lo = ch.toLowerCase();
+    let sw = null, o = 0;
+    if ('srgmpdn'.includes(lo)) sw = lo;
+    else if (TARA_IN[lo]) { sw = TARA_IN[lo]; o = 1; }
+    else if (MANDRA_IN[lo]) { sw = MANDRA_IN[lo]; o = -1; }
+    if (sw){
+      const nx = s[i+1];
+      if (nx === "'" || nx === '’' || nx === '̇' || nx === '˙') { o = 1; i++; }
+      else if (nx === '.' || nx === '̣') { o = -1; i++; }
+      out.push({t:'n', sw, o});
+    } else if (ch === ',' || ch === '，') out.push({t:'h', c:','});
+    else if (ch === ';' || ch === '；') out.push({t:'h', c:';'});
+    else if (ch === '|') out.push({t:'bar'});
+    else if (ch === '\n') out.push({t:'nl'});
+    else if (/\s/.test(ch)) out.push({t:'sp'});
+    else out.push({t:'bad', c:ch});
+  }
+  return out;
+}
+const parseCache = new Map();
+function parse(src){
+  if (parseCache.has(src)) return parseCache.get(src);
+  const units = [], bad = [], lines = [];
+  let line = 0, grp = 0, newGrp = false, newLine = false, seen = false;
+  const mark = () => { const g = newGrp || newLine, sec = newLine; newGrp = newLine = false; return {g, sec}; };
+  for (const tk of tokenize(src)){
+    if (tk.t === 'nl'){ if (seen) { line++; grp = 0; newLine = true; } continue; }
+    if (tk.t === 'sp'){ if (seen) { grp++; newGrp = true; } continue; }
+    if (tk.t === 'bar'){ if (seen) { grp++; newGrp = true; } continue; }
+    if (tk.t === 'bad'){ bad.push(tk.c); continue; }
+    seen = true;
+    lines[line] = (lines[line] || 0);
+    const base = {line, grp};
+    if (tk.t === 'n') units.push({kind:'note', sw:tk.sw, o:tk.o, txt:glyph(tk.sw, tk.o), ...base, ...mark()});
+    else if (tk.c === ',') units.push({kind:'hold', txt:',', ...base, ...mark()});
+    else { units.push({kind:'hold', txt:';', semi:1, ...base, ...mark()}); units.push({kind:'hold', txt:'', semi:2, ...base, g:false, sec:false}); }
+  }
+  units.forEach(u => lines[u.line] = (lines[u.line] || 0) + 1);
+  const r = {units, bad, lines:lines.map(x => x || 0)};
+  parseCache.set(src, r); return r;
+}
+function prettyHTML(src){
+  let h = '', holds = '';
+  const flush = () => { if (holds) { h += '<span class="hd">' + holds + '</span>'; holds = ''; } };
+  for (const tk of tokenize(src)){
+    if (tk.t === 'h') { holds += tk.c; continue; }
+    flush();
+    if (tk.t === 'n') h += glyph(tk.sw, tk.o);
+    else if (tk.t === 'sp') h += ' ';
+    else if (tk.t === 'nl') h += '<span class="bar">/</span>';
+    else if (tk.t === 'bar') h += '<span class="bar">|</span>';
+    else h += '<span class="bad">' + esc(tk.c) + '</span>';
+  }
+  flush(); return h;
+}
+const lineSrcs = src => String(src).split('\n').map(x => x.trim()).filter(Boolean);
+
+/* ---------- settings (this browser) ---------- */
+const DEF = {song:'shanmukhapriya-adi', free:2, sel:0, loop:'off', bpm:70, kattai:0, oct:'3', voice:'40', scheme:'parts',
+  karvai:'rest', cents:0, tuning:'equal', tala:true, countin:true, drone:false, vmel:75, vtala:55, vdrone:35};
+const KEY = 'korvai-practice-v1';
+let S = clone(DEF);
+try { const sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) S = {...S, ...sv}; } catch(e) {}
+S.drone = false;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+/* ---------- songs ---------- */
+let SONGS = clone(DEFAULT_SONGS);
+let DRAFT = null;           // the song being practised and edited
+const songById = id => SONGS.find(s => s.id === id);
+const TALA = () => TALAS[DRAFT.tala] || TALAS.adi;
+const BEATS = () => TALA().angas.reduce((a, x) => a + x.n, 0);
+const KAL = () => Number(DRAFT.kalai) || 1;
+const NADAI = () => Number(DRAFT.nadai) || 4;
+const CYC = () => BEATS() * KAL();              // counts per avartanam
+const PER = () => CYC() * NADAI();              // units per avartanam
+function kriyaList(){
+  const out = [];
+  TALA().angas.forEach((a, ai) => { for (let i = 0; i < a.n; i++){
+    const first = i === 0;
+    const label = a.type === 'laghu' ? (first ? 'clap' : FINGERS[i - 1]) : a.type === 'drutam' ? (first ? 'clap' : 'wave') : 'clap';
+    out.push({label, snd: first ? 'clap' : a.type === 'laghu' ? 'f' : 'wave', ai, angaStart:first});
+  }});
+  return out;
+}
+function kriyaAt(c){ const K = kriyaList(), a = Math.floor(c / KAL()) % K.length, sub = c % KAL(); return {a, sub, snd: sub ? 'k' : K[a].snd}; }
+function sanitizeSong(x){
+  if (!x || typeof x !== 'object' || !Array.isArray(x.blocks) || !x.blocks.length) return null;
+  const r = x.raga || {};
+  const pick = (v, list, d) => list.includes(v) ? v : d;
+  return {
+    id:String(x.id || 'song').slice(0, 40), name:String(x.name || 'Untitled song').slice(0, 60),
+    raga:{name:String(r.name || 'Custom').slice(0, 60), r:pick(r.r, ['R1','R2','R3'], 'R2'), g:pick(r.g, ['G1','G2','G3'], 'G2'),
+      m:pick(r.m, ['M1','M2'], 'M2'), d:pick(r.d, ['D1','D2','D3'], 'D1'), n:pick(r.n, ['N1','N2','N3'], 'N2')},
+    tala:TALAS[x.tala] ? x.tala : 'adi', nadai:[3,4,5,6,7,8].includes(Number(x.nadai)) ? Number(x.nadai) : 4, kalai:Number(x.kalai) === 2 ? 2 : 1,
+    blocks:x.blocks.slice(0, 20).map(b => ({name:String(b.name || 'Section').slice(0, 40), d:String(b.d || '').slice(0, 80), src:String(b.src || '').slice(0, 1200)})),
+  };
+}
+const SEMI = sw => sw === 's' ? 0 : sw === 'p' ? 7 : SW[DRAFT.raga[sw]];
+
+/* ---------- sequence ---------- */
+let SEQ = [];
+const SEC_HUES = [205, 150, 28, 275, 350, 190, 95, 320];
+const LINE_HUES = [215, 28, 150, 290, 350, 190, 95, 250];
+function padUnits(units){
+  const per = PER(), rem = units.length % per;
+  if (!rem) return units;
+  return units.concat(Array.from({length: per - rem}, () => ({kind:'pad', txt:''})));
+}
+function buildSeq(){
+  SEQ = [];
+  const per = PER(), free = Math.max(0, Math.min(16, Number(S.free) || 0));
+  if (free) SEQ.push({kind:'free', name:'Free style', d:`${free} avartanam${free === 1 ? '' : 's'} · your own swaras`, units:Array.from({length:free * per}, () => ({kind:'free', txt:''})), bi:-1});
+  DRAFT.blocks.forEach((b, bi) => {
+    const p = parse(b.src);
+    if (!p.units.length) return;
+    SEQ.push({kind:'block', name:b.name, d:b.d, units:padUnits(p.units), raw:p.units.length, bi, src:b.src});
+  });
+  SEQ.forEach((e, i) => e.i = i);
+  S.sel = Math.max(0, Math.min(S.sel, SEQ.length - 1));
+}
+function posOf(u){ // unit offset → "Av 2 · akshara 3 · 2nd swara"
+  const per = PER(), n = NADAI(), kal = KAL();
+  const av = Math.floor(u / per) + 1, inAv = u % per, count = Math.floor(inAv / n), sw = inAv % n;
+  const ak = Math.floor(count / kal) + 1, half = count % kal;
+  const ord = k => ['1st','2nd','3rd'][k - 1] || k + 'th';
+  return `av ${av} · akshara ${ak}${kal > 1 && half ? ' (2nd count)' : ''}${sw ? ' · ' + ord(sw + 1) + ' swara' : ''}`;
+}
+
+/* ---------- colours ---------- */
+const SWHUE = {s:0, r:30, g:52, m:120, p:190, d:240, n:290};
+const SWNAME = {s:'Sa', r:'Ri', g:'Ga', m:'Ma', p:'Pa', d:'Dha', n:'Ni'};
+const AHUE = [215, 150, 28, 290];
+function cellStyle(e, u, c, sw){
+  if (u.kind === 'free' || u.kind === 'pad') return {cls:u.kind, h:0};
+  switch (S.scheme){
+    case 'sections': return {h:SEC_HUES[e.bi % SEC_HUES.length], alt:u.grp % 2 === 1};
+    case 'angas': { const k = kriyaAt(c); return {h:AHUE[kriyaList()[k.a].ai % AHUE.length]}; }
+    case 'swaras': return {h:sw ? SWHUE[sw] : 215};
+    default: return {h:LINE_HUES[u.line % LINE_HUES.length], alt:u.grp % 2 === 1};
+  }
+}
+function legendHTML(e){
+  const sw = (h, t) => `<span><i style="--h:${h}"></i>${esc(t)}</span>`;
+  if (!e) return '';
+  switch (S.scheme){
+    case 'sections': return DRAFT.blocks.map((b, i) => sw(SEC_HUES[i % SEC_HUES.length], b.name)).join('');
+    case 'angas': return TALA().angas.map((a, i) => sw(AHUE[i % AHUE.length], ANGA_NAME[a.type] + ' ' + (i + 1))).join('');
+    case 'swaras': return Object.keys(SWHUE).map(k => sw(SWHUE[k], SWNAME[k])).join('');
+    default: return e.kind === 'free' ? '' : lineSrcs(e.src).map((l, i) => sw(LINE_HUES[i % LINE_HUES.length], 'Line ' + (i + 1))).join('') + '<span>alternate shades mark each phrase</span>';
+  }
+}
+
+/* ---------- grid ---------- */
+let cellEls = [], beatEls = [];
+function gridHTML(e){
+  const units = e.units, n = NADAI(), kal = KAL(), cyc = CYC(), per = PER(), rows = Math.ceil(units.length / per), K = kriyaList();
+  const held = []; let last = null; units.forEach((u, i) => { if (u.kind === 'note') last = u.sw; held[i] = u.kind === 'note' || u.kind === 'hold' ? last : null; });
+  let h = '';
+  for (let r = 0; r < rows; r++){
+    h += `<div class="avart"><div class="avart-lbl">Āvartanam ${r + 1} of ${rows}</div><div class="angas">`;
+    let start = 0;
+    TALA().angas.forEach((A) => {
+      h += `<div class="anga" style="--b:${A.n * kal};--n:${n}"><div class="anga-name">${ANGA_NAME[A.type]}</div><div class="beats">`;
+      for (let cc = start * kal; cc < (start + A.n) * kal; cc++){
+        const ak = Math.floor(cc / kal), sub = cc % kal;
+        h += `<div class="beat${sub ? ' sub' : ''}" data-ab="${r * cyc + cc}" style="--n:${n}"><div class="beat-n">${sub ? '·' : (ak + 1) + ' · ' + K[ak].label}</div><div class="cells">`;
+        for (let k = 0; k < n; k++){
+          const idx = r * per + cc * n + k, u = units[idx];
+          if (!u) { h += '<div class="c empty"></div>'; continue; }
+          if (u.semi === 2 && k > 0) continue;
+          const st = cellStyle(e, u, cc, held[idx]);
+          let cls = 'c' + (st.cls ? ' ' + st.cls : '') + (st.alt ? ' alt' : '') + (u.kind === 'hold' ? ' hold' : '') + (u.g && idx > 0 ? ' g' : '') + (u.sec && idx > 0 ? ' sec' : '');
+          let txt = u.txt;
+          if (u.semi === 1 && k < n - 1) { cls += ' span2'; txt = ';'; } else if (u.semi) txt = ',';
+          h += `<div class="${cls}" data-i="${idx}" style="--h:${st.h}">${esc(txt)}</div>`;
+        }
+        h += '</div></div>';
+      }
+      h += '</div></div>';
+      start += A.n;
+    });
+    h += '</div></div>';
+  }
+  return h;
+}
+function kanakkuHTML(e){
+  if (e.kind === 'free') return `<div class="free-note">Play your own swaras for ${e.units.length / PER()} avartanam${e.units.length / PER() === 1 ? '' : 's'}. Only the tala and tanpura sound; the next section starts on samam.</div>`;
+  const per = PER(); let off = 0, h = '';
+  const ls = lineSrcs(e.src);
+  ls.forEach((l, i) => {
+    const len = parse(l).units.length;
+    const hue = S.scheme === 'sections' ? SEC_HUES[e.bi % SEC_HUES.length] : LINE_HUES[i % LINE_HUES.length];
+    h += `<div class="krow"><i style="--h:${hue}"></i><span class="nt">${prettyHTML(l)}</span><span class="pos">${len} units · starts ${posOf(off)}</span></div>`;
+    off += len;
+  });
+  const whole = e.raw % per === 0;
+  const last = e.bi === DRAFT.blocks.length - 1;
+  const av = e.raw / per;
+  h += `<div class="krow"><span></span><span class="tot">${ls.length > 1 ? ls.map(l => parse(l).units.length).join(' + ') + ' = ' : ''}${e.raw} units${whole ? ' = ' + av + ' avartanam' + (av === 1 ? '' : 's') : ''}</span><span class="pos">${whole ? 'ends on samam ✓' : last ? 'landing on samam, then tala to the end of the cycle' : '⚠ does not end on samam'}</span></div>`;
+  return h;
+}
+function renderGrid(e){
+  const host = $('avarts'); cellEls = []; beatEls = [];
+  $('legend').innerHTML = legendHTML(e) + '<span><i class="now-sw"></i>Playing</span>';
+  if (!e) { host.innerHTML = ''; $('kanakku').innerHTML = ''; $('grid-title').textContent = 'Nothing to play'; $('grid-kal').textContent = ''; return; }
+  $('grid-title').textContent = e.name;
+  $('grid-kal').textContent = `${TALA().name.split(' (')[0]} · ${NADAI()} per akshara · ${KAL()}-kalai`;
+  $('kanakku').innerHTML = kanakkuHTML(e);
+  host.innerHTML = gridHTML(e);
+  host.querySelectorAll('.c[data-i]').forEach(el => { const i = Number(el.dataset.i); cellEls[i] = el; if (el.classList.contains('span2')) cellEls[i + 1] = el; });
+  host.querySelectorAll('.beat[data-ab]').forEach(el => { beatEls[Number(el.dataset.ab)] = el; });
+}
+function renderKriya(){
+  const K = kriyaList();
+  $('kriya').innerHTML = K.map((k, i) => `<div class="kr${k.angaStart && i > 0 ? ' gap' : ''}" data-b="${i}"><b>${i + 1}</b>${k.label}</div>`).join('');
+}
+function renderFacts(){
+  $('facts').innerHTML = `<span>Raga <b>${esc(DRAFT.raga.name)}</b></span><span>Talam <b>${esc(TALA().name)}</b> · ${BEATS()} aksharas, ${KAL()}-kalai</span><span><b>${NADAI()}</b> swaras per akshara · <b>${PER()}</b> units per avartanam</span>`;
+}
+
+/* ---------- sequence list ---------- */
+function renderSeq(){
+  const per = PER();
+  $('seq').innerHTML = SEQ.map(e => {
+    const av = e.units.length / per;
+    const sw = e.kind === 'free' ? '<i class="free"></i>' : `<i style="--h:${SEC_HUES[e.bi % SEC_HUES.length]}"></i>`;
+    return `<button class="srow" data-i="${e.i}"><span class="num">${e.i + 1}</span>${sw}<span><span class="nm">${esc(e.name)}</span><br><span class="ds">${esc(e.d || '')}</span></span><span class="len">${av} avartanam${av === 1 ? '' : 's'}</span></button>`;
+  }).join('');
+  markSeq();
+}
+function markSeq(){
+  $('seq').querySelectorAll('.srow').forEach(r => {
+    const i = Number(r.dataset.i);
+    r.classList.toggle('sel', i === S.sel);
+    r.classList.toggle('playing', P.playing && i === P.si);
+  });
+}
+$('seq').addEventListener('click', e => { const r = e.target.closest('.srow'); if (!r) return; const i = Number(r.dataset.i); P.playing ? start(i, false) : select(i); });
+function select(i){ S.sel = Math.max(0, Math.min(i, SEQ.length - 1)); save(); renderGrid(SEQ[S.sel]); markSeq(); showIdle(); }
+
+/* ---------- song editor ---------- */
+function renderSongPick(){
+  const ids = SONGS.map(s => s.id);
+  let h = SONGS.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  if (DRAFT && !ids.includes(DRAFT.id)) h += `<option value="${esc(DRAFT.id)}">${esc(DRAFT.name)} (unsaved)</option>`;
+  $('song').innerHTML = h; $('song').value = DRAFT ? DRAFT.id : '';
+}
+function renderEditor(){
+  $('ed-name').value = DRAFT.name; $('ed-tala').value = DRAFT.tala; $('ed-nadai').value = String(DRAFT.nadai); $('ed-kalai').value = String(DRAFT.kalai);
+  const ri = RAGAS.findIndex(r => r[1] === DRAFT.raga.r && r[2] === DRAFT.raga.g && r[3] === DRAFT.raga.m && r[4] === DRAFT.raga.d && r[5] === DRAFT.raga.n);
+  $('ed-raga').value = String(ri); $('raga-top').value = String(ri);
+  ['r','g','m','d','n'].forEach(k => $('sw-' + k).value = DRAFT.raga[k]);
+  const B = DRAFT.blocks;
+  $('blocks').innerHTML = B.map((b, i) => `<div class="block" data-b="${i}">
+    <div class="block-top"><input type="text" data-f="name" maxlength="40" aria-label="Section name" value="${esc(b.name)}">
+      <div class="bops"><button data-op="up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button><button data-op="down" aria-label="Move down" ${i === B.length - 1 ? 'disabled' : ''}>↓</button><button data-op="del" aria-label="Remove section" ${B.length === 1 ? 'disabled' : ''}>✕</button></div></div>
+    <input type="text" data-f="d" maxlength="80" aria-label="Section note" placeholder="Short note (optional)" value="${esc(b.d || '')}">
+    <textarea data-f="src" rows="${Math.max(2, lineSrcs(b.src).length + 1)}" spellcheck="false" autocomplete="off" aria-label="Notation"></textarea>
+    <div class="bstat"><span class="pill"></span><span class="prev"></span></div></div>`).join('');
+  $('blocks').querySelectorAll('.block').forEach((el, i) => { el.querySelector('textarea').value = B[i].src; blockStatus(el, i); });
+  updateDirty();
+}
+function blockStatus(el, i){
+  const b = DRAFT.blocks[i], p = parse(b.src), per = PER(), last = i === DRAFT.blocks.length - 1;
+  const pill = el.querySelector('.pill'), n = p.units.length;
+  let ok = !p.bad.length && n > 0 && (n % per === 0 || last);
+  const lens = lineSrcs(b.src).map(l => parse(l).units.length);
+  pill.className = 'pill ' + (ok ? 'ok' : 'bad');
+  pill.textContent = p.bad.length ? `Unknown: ${[...new Set(p.bad)].join(' ')}` : !n ? 'Empty'
+    : n % per === 0 ? `${lens.length > 1 ? lens.join(' + ') + ' = ' : ''}${n} = ${n / per} avartanam${n / per === 1 ? '' : 's'} ✓`
+    : last ? `${n} units · landing` : `${n} units · ${per - n % per} short of ${Math.ceil(n / per)} avartanam${Math.ceil(n / per) === 1 ? '' : 's'}`;
+  el.querySelector('.prev').innerHTML = prettyHTML(b.src);
+}
+function draftValid(){ return DRAFT.blocks.every((b, i) => { const p = parse(b.src); return !p.bad.length && p.units.length && (p.units.length % PER() === 0 || i === DRAFT.blocks.length - 1); }); }
+function updateDirty(){
+  const saved = songById(DRAFT.id);
+  const dirty = !saved || JSON.stringify(sanitizeSong(saved)) !== JSON.stringify(sanitizeSong(DRAFT));
+  $('dirty').hidden = !dirty;
+  $('save').disabled = !draftValid(); $('save-new').disabled = !draftValid();
+  $('discard').disabled = !dirty || !saved; $('del-song').disabled = !saved || SONGS.length < 2;
+}
+function draftChanged(structural){
+  buildSeq(); renderSeq(); renderFacts();
+  if (structural) { renderKriya(); }
+  const cur = P.playing ? P.si : S.sel;
+  if (P.playing) start(Math.min(cur, SEQ.length - 1), false); else { renderGrid(SEQ[S.sel]); showIdle(); }
+  updateDirty(); save();
+}
+$('blocks').addEventListener('input', e => {
+  const el = e.target.closest('.block'); if (!el) return; const i = Number(el.dataset.b), f = e.target.dataset.f; if (!f) return;
+  DRAFT.blocks[i][f] = e.target.value;
+  if (f === 'src') blockStatus(el, i);
+  clearTimeout(draftTimer); draftTimer = setTimeout(() => draftChanged(false), 350);
+  updateDirty();
+});
+let draftTimer = null;
+$('blocks').addEventListener('click', e => {
+  const b = e.target.closest('button[data-op]'); if (!b) return;
+  const i = Number(b.closest('.block').dataset.b), B = DRAFT.blocks;
+  if (b.dataset.op === 'up' && i > 0) [B[i - 1], B[i]] = [B[i], B[i - 1]];
+  else if (b.dataset.op === 'down' && i < B.length - 1) [B[i + 1], B[i]] = [B[i], B[i + 1]];
+  else if (b.dataset.op === 'del' && B.length > 1) B.splice(i, 1);
+  renderEditor(); draftChanged(false);
+});
+$('add-block').addEventListener('click', () => {
+  DRAFT.blocks.splice(Math.max(0, DRAFT.blocks.length - 1), 0, {name:'New section', d:'', src:''});
+  renderEditor(); draftChanged(false);
+  const els = $('blocks').querySelectorAll('textarea'); const t = els[Math.max(0, els.length - 2)]; if (t) t.focus();
+});
+$('ed-name').addEventListener('input', e => { DRAFT.name = e.target.value; updateDirty(); save(); });
+$('ed-tala').addEventListener('change', e => { DRAFT.tala = e.target.value; renderEditor(); draftChanged(true); });
+$('ed-nadai').addEventListener('change', e => { DRAFT.nadai = Number(e.target.value); renderEditor(); draftChanged(true); });
+$('ed-kalai').addEventListener('change', e => { DRAFT.kalai = Number(e.target.value); renderEditor(); draftChanged(true); });
+const setRaga = v => { const r = RAGAS[Number(v)]; if (r) { DRAFT.raga = {name:r[0], r:r[1], g:r[2], m:r[3], d:r[4], n:r[5]}; } renderEditor(); draftChanged(false); };
+$('ed-raga').addEventListener('change', e => setRaga(e.target.value));
+$('raga-top').addEventListener('change', e => { setRaga(e.target.value); note('Raga changed for this practice. Press Save song to keep it.'); });
+['r','g','m','d','n'].forEach(k => $('sw-' + k).addEventListener('change', e => {
+  DRAFT.raga[k] = e.target.value;
+  const r = RAGAS.find(x => x[1] === DRAFT.raga.r && x[2] === DRAFT.raga.g && x[3] === DRAFT.raga.m && x[4] === DRAFT.raga.d && x[5] === DRAFT.raga.n);
+  DRAFT.raga.name = r ? r[0] : 'Other swaras'; renderEditor(); draftChanged(false);
+}));
+function loadSong(id){
+  const s = songById(id) || SONGS[0];
+  DRAFT = clone(s); S.song = DRAFT.id; S.sel = 0; save();
+  renderSongPick(); renderEditor(); renderKriya(); buildSeq(); renderSeq(); renderFacts();
+  if (P.playing) stop(); renderGrid(SEQ[S.sel]); showIdle();
+}
+$('song').addEventListener('change', e => loadSong(e.target.value));
+
+/* ---------- saving songs ---------- */
+const LOCALKEY = 'korvai-songs-v1';
+let store = null, chain = Promise.resolve();
+function note(msg, err){ const el = $('store-note'); el.textContent = msg; el.classList.toggle('err', !!err); }
+const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function sanitizeList(d){ if (!d || !Array.isArray(d.list)) return null; const l = d.list.map(sanitizeSong).filter(Boolean).slice(0, 60); return l.length ? l : null; }
+function persist(okMsg){
+  const body = {list:SONGS, savedAt:new Date().toISOString()};
+  try { localStorage.setItem(LOCALKEY, JSON.stringify(body)); } catch(e) {}
+  if (!store) { note(okMsg + ' (this browser only)'); return; }
+  note('Saving…');
+  chain = chain.then(() => store.set(clone(body))).then(() => note(okMsg),
+    e => note(e && e.code === 'invalid_argument' ? 'You can practise these songs but not change them here. Kept in this browser.' : 'Could not save just now. Kept in this browser; save again later.', true));
+}
+function receiveSongs(list){
+  if (!list) return;
+  SONGS = list;
+  const saved = songById(DRAFT.id);
+  if (!saved && !DRAFT._local) { loadSong(SONGS[0].id); return; }
+  if (saved && $('dirty').hidden && JSON.stringify(sanitizeSong(saved)) !== JSON.stringify(sanitizeSong(DRAFT))) { DRAFT = clone(saved); renderEditor(); draftChanged(true); }
+  renderSongPick(); updateDirty();
+}
+$('save').addEventListener('click', () => {
+  if (!draftValid()) return;
+  const s = sanitizeSong(DRAFT); const i = SONGS.findIndex(x => x.id === s.id);
+  if (i >= 0) SONGS[i] = s; else SONGS.push(s);
+  DRAFT = clone(s); renderSongPick(); updateDirty(); persist(`Saved “${s.name}”.`);
+});
+$('save-new').addEventListener('click', () => {
+  if (!draftValid()) return;
+  const s = sanitizeSong({...DRAFT, id:newId(), name: songById(DRAFT.id) && DRAFT.name === songById(DRAFT.id).name ? DRAFT.name + ' (copy)' : DRAFT.name});
+  SONGS.push(s); DRAFT = clone(s); S.song = s.id; save(); renderSongPick(); renderEditor(); persist(`Saved “${s.name}” as a new song.`);
+});
+$('discard').addEventListener('click', () => { const s = songById(DRAFT.id); if (s) { DRAFT = clone(s); renderEditor(); draftChanged(true); } });
+$('del-song').addEventListener('click', e => {
+  const b = e.currentTarget, s = songById(DRAFT.id); if (!s || SONGS.length < 2) return;
+  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Confirm delete'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Delete song'; }, 4000); return; }
+  b.dataset.armed = ''; b.textContent = 'Delete song';
+  SONGS = SONGS.filter(x => x.id !== s.id); persist(`Deleted “${s.name}”.`); loadSong(SONGS[0].id);
+});
+async function initStore(){
+  let db = null;
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch(e) { db = null; }
+  if (!db) {
+    try { receiveSongs(sanitizeList(JSON.parse(localStorage.getItem(LOCALKEY) || 'null'))); } catch(e) {}
+    note('Songs are saved in this browser only.'); return;
+  }
+  try { store = db.doc('library/songs'); } catch(e) { store = null; note('Songs are saved in this browser only.'); return; }
+  const slow = setTimeout(() => note('Saved songs can’t be reached yet. Showing the built-in song.', true), 10000);
+  store.onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(slow);
+    if (snap.exists) { receiveSongs(sanitizeList(snap.data())); note('Your saved songs.'); }
+    else note('Built-in song. Songs you save here appear on any device.');
+  }, () => { clearTimeout(slow); note('Saved songs are unavailable right now.', true); });
+}
+
+/* ---------- audio ---------- */
+let ctx = null, master, melBus, talaBus, droneBus, noiseBuf, session = null, synth = null;
+const BEND_CENTS = 25600 / 127;
+function ensureAudio(){
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  if (typeof WebAudioTinySynth !== 'undefined'){
+    try { synth = new WebAudioTinySynth({voices:32, useReverb:1}); ctx = synth.getAudioContext(); synth.setReverbLev(.12); synth.send([0xC0, Number(S.voice)]); $('synth-state').textContent = 'General MIDI synth ready'; }
+    catch(e) { synth = null; ctx = null; }
+  }
+  if (!ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); $('synth-state').textContent = 'MIDI synth did not load, using a simple built-in tone'; }
+  if (ctx.state === 'suspended') ctx.resume();
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  master = ctx.createGain(); master.gain.value = .9; master.connect(comp); comp.connect(ctx.destination);
+  melBus = ctx.createGain(); talaBus = ctx.createGain(); droneBus = ctx.createGain();
+  [melBus, talaBus, droneBus].forEach(b => b.connect(master));
+  applyVolumes();
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  setInterval(tick, 25);
+}
+function applyVolumes(){
+  if (!ctx) return;
+  const v = x => Math.pow(x / 100, 1.6);
+  if (synth) synth.setMasterVol(v(S.vmel) * .9);
+  melBus.gain.value = v(S.vmel) * 1.1; talaBus.gain.value = v(S.vtala) * 1.2; droneBus.gain.value = v(S.vdrone) * 1.1;
+}
+function newSession(){ const mel = ctx.createGain(), tal = ctx.createGain(); mel.connect(melBus); tal.connect(talaBus); return {mel, tal}; }
+function killSession(sess){
+  if (!sess) return;
+  if (synth) synth.send([0xB0, 120, 0]);
+  const t = ctx.currentTime;
+  [sess.mel, sess.tal].forEach(g => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .06); });
+  setTimeout(() => { sess.mel.disconnect(); sess.tal.disconnect(); }, 200);
+}
+function saMidi(){ return 12 * (Number(S.oct) + 1) + KATTAI[S.kattai][2]; }
+function saHz(){ return 440 * Math.pow(2, (saMidi() - 69) / 12 + S.cents / 1200); }
+function freqOf(u){ const semi = SEMI(u.sw); return saHz() * (S.tuning === 'just' ? JUST[semi] : Math.pow(2, semi / 12)) * Math.pow(2, u.o); }
+function playNote(u, t, dur, out){
+  dur = Math.max(dur, .05);
+  if (synth){
+    const semi = SEMI(u.sw); let cents = S.cents;
+    if (S.tuning === 'just') cents += 1200 * Math.log2(JUST[semi]) - 100 * semi;
+    const midi = saMidi() + semi + 12 * u.o;
+    const bend = Math.max(0, Math.min(16383, 8192 + Math.round(cents / BEND_CENTS * 8192)));
+    synth.send([0xE0, bend & 127, bend >> 7], t); synth.send([0x90, midi, 100], t); synth.send([0x80, midi, 0], t + dur);
+    return;
+  }
+  const f = freqOf(u), g = ctx.createGain(); g.connect(out);
+  const end = t + dur, o = ctx.createOscillator(), o2 = ctx.createOscillator();
+  o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2;
+  const g2 = ctx.createGain(); g2.gain.value = .12; o2.connect(g2); g2.connect(g); o.connect(g);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4, t + .02); g.gain.setValueAtTime(.4, Math.max(t + .02, end - .03)); g.gain.linearRampToValueAtTime(0, end);
+  [o, o2].forEach(x => { x.start(t); x.stop(end + .05); });
+}
+function click(kind, t, out, accent){
+  if (kind === 'k' || kind === 'f'){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = kind === 'k' ? 1250 : 1900;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(kind === 'k' ? .13 : .32, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + .04);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + .06); return;
+  }
+  const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+  const fl = ctx.createBiquadFilter(), g = ctx.createGain();
+  if (kind === 'clap'){ fl.type = 'bandpass'; fl.frequency.value = accent ? 1100 : 1400; fl.Q.value = 1.2;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(accent ? 1.4 : 1, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .09); }
+  else { fl.type = 'lowpass'; fl.frequency.value = 650;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .16); }
+  src.connect(fl); fl.connect(g); g.connect(out); src.start(t); src.stop(t + .2);
+}
+function pluck(f, t){
+  const g = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 1.5;
+  lp.connect(g); g.connect(droneBus);
+  [-4, 4, 1200].forEach((c, i) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c;
+    const og = ctx.createGain(); og.gain.value = i === 2 ? .25 : .5; o.connect(og); og.connect(lp); o.start(t); o.stop(t + 5); });
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .015); g.gain.setTargetAtTime(.0001, t + .03, 1.1);
+}
+
+/* ---------- scheduler ---------- */
+const P = {playing:false, si:0, ui:0, pass:0, countIn:0, nextTime:0, ending:false};
+const D = {next:0, idx:0};
+let vq = [];
+function start(i, withCountIn){
+  ensureAudio();
+  if (!SEQ.length) return;
+  if (P.playing) killSession(session);
+  i = Math.max(0, Math.min(i, SEQ.length - 1));
+  Object.assign(P, {playing:true, si:i, ui:0, pass:0, ending:false, countIn: withCountIn && S.countin ? CYC() : 0});
+  P.nextTime = ctx.currentTime + .12; vq = []; shownKey = '';
+  session = newSession(); S.sel = i; save();
+  $('play').textContent = 'Stop'; $('play').setAttribute('aria-pressed', 'true');
+  if (P.countIn) $('now-sub').textContent = 'Count-in…';
+  renderGrid(SEQ[i]); markSeq(); $('now-title').textContent = SEQ[i].name;
+  requestWake();
+}
+function stop(msg){
+  if (!P.playing) return;
+  P.playing = false; killSession(session); session = null; vq = [];
+  $('play').textContent = 'Play'; $('play').setAttribute('aria-pressed', 'false');
+  clearHighlights(); markSeq(); showIdle(msg || 'Stopped'); releaseWake();
+}
+function scheduleStep(){
+  const t = P.nextTime, n = NADAI();
+  if (P.countIn > 0){
+    const c = CYC() - P.countIn, kr = kriyaAt(c);
+    click(kr.snd, t, session.tal, c === 0); vq.push({t, type:'beat', beat:kr.a, sub:kr.sub, ci:true});
+    P.countIn--; P.nextTime += 60 / S.bpm; return;
+  }
+  const e = SEQ[P.si];
+  if (!e){ P.ending = true; vq.push({t, type:'end'}); return; }
+  const ud = 60 / S.bpm / n, u = e.units[P.ui];
+  if (P.ui % n === 0){ const ab = P.ui / n, c = ab % CYC(), kr = kriyaAt(c); if (S.tala) click(kr.snd, t, session.tal, c === 0); vq.push({t, type:'beat', beat:kr.a, sub:kr.sub, ab}); }
+  if (u.kind === 'note'){
+    let len = 1;
+    if (S.karvai === 'hold'){ let j = P.ui + 1; while (j < e.units.length && e.units[j].kind === 'hold') { len++; j++; } }
+    playNote(u, t, len * ud - .012, session.mel);
+  }
+  vq.push({t, type:'unit', si:P.si, ui:P.ui, pass:P.pass});
+  P.nextTime += ud; P.ui++;
+  if (P.ui >= e.units.length){
+    P.ui = 0;
+    if (S.loop === 'one') P.pass++;
+    else { P.pass = 0; P.si++; if (P.si >= SEQ.length){ if (S.loop === 'all') P.si = 0; else { P.ending = true; vq.push({t:P.nextTime, type:'end'}); } } }
+  }
+}
+function tick(){
+  if (!ctx) return;
+  const ahead = ctx.currentTime + .15;
+  if (P.playing) while (!P.ending && P.nextTime < ahead) scheduleStep();
+  if (S.drone){
+    if (D.next < ctx.currentTime) D.next = ctx.currentTime + .05;
+    while (D.next < ahead){ const sa = saHz(), notes = [sa * .75, sa, sa, sa / 2]; pluck(notes[D.idx], D.next); D.next += D.idx === 3 ? 1.5 : .75; D.idx = (D.idx + 1) % 4; }
+  }
+}
+
+/* ---------- visuals ---------- */
+let shownKey = '', lastCell = null, lastBeat = null;
+function clearHighlights(){
+  if (lastCell) lastCell.classList.remove('now'); lastCell = null;
+  if (lastBeat) lastBeat.classList.remove('on'); lastBeat = null;
+  document.querySelectorAll('.kr.on,.kr.ci').forEach(k => k.classList.remove('on', 'ci', 'sub'));
+}
+function showIdle(msg){
+  const e = SEQ[S.sel];
+  $('now-title').textContent = e ? e.name : 'Nothing to play';
+  if (!P.playing) $('now-sub').textContent = msg || (e ? `${S.sel + 1} of ${SEQ.length} · press Play or the space bar` : '');
+}
+function frame(){
+  if (ctx && P.playing){
+    const now = ctx.currentTime;
+    while (vq.length && vq[0].t <= now){
+      const ev = vq.shift();
+      if (ev.type === 'beat'){
+        document.querySelectorAll('.kr.on,.kr.ci').forEach(k => k.classList.remove('on', 'ci', 'sub'));
+        const k = document.querySelector(`.kr[data-b="${ev.beat}"]`); if (k) { k.classList.add('on'); if (ev.ci) k.classList.add('ci'); if (ev.sub) k.classList.add('sub'); }
+        if (lastBeat) lastBeat.classList.remove('on'); lastBeat = null;
+        if (!ev.ci && beatEls[ev.ab]) { lastBeat = beatEls[ev.ab]; lastBeat.classList.add('on'); }
+      } else if (ev.type === 'unit'){
+        const key = ev.si + ':' + ev.pass;
+        if (key !== shownKey){
+          const e = SEQ[ev.si];
+          if (!e) continue;
+          if (!shownKey.startsWith(ev.si + ':')) { renderGrid(e); lastCell = null; lastBeat = null; S.sel = ev.si; save(); markSeq(); }
+          shownKey = key;
+          $('now-title').textContent = e.name;
+          $('now-sub').textContent = `${ev.si + 1} of ${SEQ.length}${S.loop === 'one' ? ' · looping · pass ' + (ev.pass + 1) : ''}`;
+        }
+        if (lastCell) lastCell.classList.remove('now');
+        lastCell = cellEls[ev.ui]; if (lastCell) lastCell.classList.add('now');
+      } else if (ev.type === 'end'){ stop('Finished'); }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+let wake = null;
+async function requestWake(){ try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch(e) { wake = null; } }
+function releaseWake(){ try { wake && wake.release(); } catch(e) {} wake = null; }
+
+/* ---------- print sheet ---------- */
+let DL = null;
+const PRINT_CSS = `
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#152033;margin:0;padding:24px;font-size:12px;line-height:1.4;--cs:72%;--cl:89%;--cl2:82%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-family:"Space Grotesk",Inter,sans-serif;font-size:22px;margin:0 0 4px}
+.meta{color:#5a6479;margin:0 0 14px}
+h2{font-family:"Space Grotesk",Inter,sans-serif;font-size:16px;margin:16px 0 6px;padding:4px 10px;border-radius:6px;background:hsl(var(--h) 60% 93%);border-left:5px solid hsl(var(--h) 60% 45%)}
+h2.free{background:#eef1f6;border-left-color:#8a93a6}
+.blk{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}
+.krow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;margin:2px 0}
+.krow i{width:11px;height:11px;border-radius:3px;background:hsl(var(--h) var(--cs) var(--cl));border:1px solid #c9d0de}
+.nt{font-family:"Noto Sans Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.hd{color:#8a93a6}.bar{color:#8a93a6;padding:0 3px}
+.pos{color:#5a6479;white-space:nowrap}.tot{font-weight:600}
+.free-note{color:#5a6479}
+.kanakku{margin:0 0 6px}
+.avart{margin:4px 0}.avart-lbl{font-size:10px;color:#5a6479;font-weight:600}
+.angas{display:flex;flex-wrap:wrap;gap:5px}
+.anga{flex:var(--b) 1 calc(var(--b) * var(--n) * 1.3em);border:1px solid #d3d9e6;border-radius:6px;padding:3px}
+.anga-name{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#5a6479;font-weight:600}
+.beats{display:flex;flex-wrap:wrap;gap:2px}
+.beat{flex:1 1 calc(var(--n) * 1.3em);min-width:calc(var(--n) * 1.2em)}
+.beat-n{font-size:8.5px;color:#5a6479;text-align:center;white-space:nowrap;overflow:hidden}
+.cells{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1px;background:#c9d0de;border:1px solid #c9d0de;border-radius:4px;overflow:hidden}
+.c{font-family:"Noto Sans Mono",ui-monospace,Menlo,monospace;font-size:12px;height:1.9em;display:flex;align-items:center;justify-content:center;position:relative;background:hsl(var(--h,215) var(--cs) var(--cl))}
+.c.alt{background:hsl(var(--h,215) var(--cs) var(--cl2))}
+.c.free,.c.pad,.c.empty{background:#fff}
+.c.hold{color:#8a93a6}.c.span2{grid-column:span 2}
+.c.g::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:2px;background:#1f6feb;opacity:.5}
+.c.sec::before{opacity:1;width:3px}
+@page{size:A4;margin:12mm}
+@media print{body{padding:0}}
+`;
+function printDoc(){
+  const k = KATTAI[S.kattai];
+  let body = `<h1>${esc(DRAFT.name)}</h1><p class="meta">Raga ${esc(DRAFT.raga.name)} · ${esc(TALA().name)}, ${KAL()}-kalai · ${NADAI()} swaras per akshara (${PER()} units per avartanam) · tempo ${S.bpm} counts per minute · Sa = ${k[1]}${S.oct} (${k[0]} kattai)</p>`;
+  for (const e of SEQ){
+    const av = e.units.length / PER();
+    if (e.kind === 'free'){ body += `<div class="blk"><h2 class="free">${e.i + 1}. Free style · ${av} avartanam${av === 1 ? '' : 's'}</h2><p class="free-note">Tala and tanpura only. Bring your swaras to samam.</p></div>`; continue; }
+    body += `<div class="blk"><h2 style="--h:${SEC_HUES[e.bi % SEC_HUES.length]}">${e.i + 1}. ${esc(e.name)} · ${av} avartanam${av === 1 ? '' : 's'}${e.d ? ' <small style="font-weight:400">· ' + esc(e.d) + '</small>' : ''}</h2><div class="kanakku">${kanakkuHTML(e)}</div>${gridHTML(e)}</div>`;
+  }
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(DRAFT.name)} · Korvai</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Mono:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>${PRINT_CSS}</style></head><body>${body}</body></html>`;
+}
+function pnote(msg, err){ const el = $('print-note'); el.textContent = msg; el.classList.toggle('err', !!err); }
+$('print').addEventListener('click', async () => {
+  const filename = DRAFT.name.replace(/[^\p{L}\p{N} _-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) + ' - korvai.html';
+  const html = printDoc();
+  if (DL){
+    try { await DL.save({filename, data:html}); pnote('Print sheet saved. Open it in your browser and print (Ctrl+P / ⌘P).'); }
+    catch(e){ const c = e && e.code; pnote(c === 'declined' ? 'Download cancelled.' : c === 'host_unavailable' ? 'This app can’t save files. Open the page in a browser to download the print sheet.' : 'Could not download the print sheet just now.', c !== 'declined'); }
+    return;
+  }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type:'text/html'})); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); pnote('Print sheet downloaded. Open it in your browser and print.'); }
+  catch(e){ pnote('Downloads aren’t available here.', true); }
+});
+(async () => { try { DL = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch(e) { DL = null; } })();
+
+/* ---------- controls ---------- */
+$('kattai').innerHTML = KATTAI.map((k, i) => `<option value="${i}">${k[0]} · ${k[1]}</option>`).join('');
+$('ed-tala').innerHTML = Object.entries(TALAS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+$('ed-raga').innerHTML = ragaOptions() + '<option value="-1">Other swaras (not a melakarta)</option>';
+$('raga-top').innerHTML = ragaOptions() + '<option value="-1" disabled>Other swaras (set in Edit song)</option>';
+const swOpts = {r:['R1','R2','R3'], g:['G1','G2','G3'], m:['M1','M2'], d:['D1','D2','D3'], n:['N1','N2','N3']};
+for (const k in swOpts) $('sw-' + k).innerHTML = swOpts[k].map(v => `<option>${v}</option>`).join('');
+function segInit(id, key, onChange){
+  const el = $(id);
+  const sync = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S[key])));
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; sync(); save(); onChange && onChange(); });
+  sync();
+}
+function updateHz(){ const k = KATTAI[S.kattai]; $('hz').textContent = `Sa = ${k[1]}${S.oct} · ${saHz().toFixed(1)} Hz`; }
+function syncInputs(){
+  $('free').value = S.free; $('free-r').value = S.free; $('bpm').value = S.bpm; $('bpm-r').value = S.bpm;
+  $('kattai').value = S.kattai; $('oct').value = S.oct; $('voice').value = S.voice; $('scheme').value = S.scheme;
+  $('cents').value = S.cents; $('cents-v').textContent = (S.cents > 0 ? '+' : '') + S.cents;
+  $('tala').checked = S.tala; $('countin').checked = S.countin; $('drone').checked = S.drone;
+  $('v-mel').value = S.vmel; $('v-tala').value = S.vtala; $('v-drone').value = S.vdrone; updateHz();
+}
+$('play').addEventListener('click', () => P.playing ? stop() : start(S.sel, true));
+const step = d => { const i = (P.playing ? P.si : S.sel) + d; if (i < 0 || i >= SEQ.length) return; P.playing ? start(i, false) : select(i); };
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (['input','select','textarea'].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Space' && !e.repeat && tag !== 'button'){ e.preventDefault(); P.playing ? stop() : start(S.sel, true); }
+  else if (e.key === 'ArrowRight'){ e.preventDefault(); step(1); }
+  else if (e.key === 'ArrowLeft'){ e.preventDefault(); step(-1); }
+});
+const setFree = v => {
+  v = Math.max(0, Math.min(16, Math.round(Number(v) || 0))); S.free = v; $('free').value = v; $('free-r').value = v; save();
+  const keepBlock = SEQ[P.playing ? P.si : S.sel];
+  buildSeq(); renderSeq();
+  const idx = keepBlock ? SEQ.findIndex(x => x.kind === keepBlock.kind && x.bi === keepBlock.bi) : 0;
+  if (P.playing) start(Math.max(0, idx), false); else select(Math.max(0, idx));
+};
+$('free-r').addEventListener('input', e => setFree(e.target.value));
+$('free').addEventListener('change', e => setFree(e.target.value));
+const setBpm = v => { v = Math.max(20, Math.min(180, Math.round(Number(v) || 70))); S.bpm = v; $('bpm').value = v; $('bpm-r').value = v; save(); };
+$('bpm-r').addEventListener('input', e => setBpm(e.target.value));
+$('bpm').addEventListener('change', e => setBpm(e.target.value));
+$('kattai').addEventListener('change', e => { S.kattai = Number(e.target.value); save(); updateHz(); });
+$('oct').addEventListener('change', e => { S.oct = e.target.value; save(); updateHz(); });
+$('voice').addEventListener('change', e => { S.voice = e.target.value; save(); if (synth) synth.send([0xC0, Number(S.voice)]); });
+$('scheme').addEventListener('change', e => { S.scheme = e.target.value; save(); renderGrid(P.playing ? SEQ[P.si] : SEQ[S.sel]); lastCell = null; lastBeat = null; });
+$('cents').addEventListener('input', e => { S.cents = Number(e.target.value); $('cents-v').textContent = (S.cents > 0 ? '+' : '') + S.cents; save(); updateHz(); });
+$('tala').addEventListener('change', e => { S.tala = e.target.checked; save(); });
+$('countin').addEventListener('change', e => { S.countin = e.target.checked; save(); });
+$('drone').addEventListener('change', e => { S.drone = e.target.checked; if (S.drone) { ensureAudio(); D.next = ctx.currentTime + .05; D.idx = 0; } });
+[['v-mel','vmel'],['v-tala','vtala'],['v-drone','vdrone']].forEach(([id, key]) => $(id).addEventListener('input', e => { S[key] = Number(e.target.value); save(); applyVolumes(); }));
+segInit('loop', 'loop', () => { if (P.playing && P.ending && S.loop !== 'off') { P.ending = false; vq = vq.filter(v => v.type !== 'end'); if (P.si >= SEQ.length) P.si = 0; } });
+segInit('karvai', 'karvai');
+segInit('tuning', 'tuning');
+
+syncInputs();
+DRAFT = clone(songById(S.song) || SONGS[0]);
+renderSongPick(); renderEditor(); renderKriya(); renderFacts(); buildSeq(); renderSeq(); renderGrid(SEQ[S.sel]); showIdle();
+initStore();
+})();
+</script>
+
+</html>

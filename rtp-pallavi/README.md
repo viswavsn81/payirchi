@@ -33,6 +33,39 @@ The pallavi is 72 swara units: a 40-unit first half and a 32-unit second half.
   - Looping and navigation: loop off, loop this permutation, or loop the whole sequence; repeat each permutation 1–4×; move with ‹ › or the arrow keys.
 - **Tala grid:** shows the current Full pallavi and highlights the swara and beat being played.
 
+## Live script
+
+A **Live player** button opens a full-screen view of the whole RTP run as one continuous script. It plays at your tempo, shows every āvartanam on the tala grid, and auto-scrolls to follow the playhead. The composed script, in 2-kalai:
+
+| Section | What plays | Āvartanams |
+|---|---|---|
+| 1 | Your arrangement's Fulls in 2nd kalam | one each |
+| 2 | The arrangement's 1st-kalam Full | 2 |
+| 3 | The arrangement's 3rd-kalam Full (played twice to fill the cycle) | 1 |
+| 4 | Fx in 2nd kalam in the laghu; drutham free for your kalpanaswaram | 1 |
+| 5 | F1 + S0, then a Shanmukhapriya sequence (20 + 24 + 28 = 72) | 2 |
+| 6–17 | For Mohanam, Abheri, Kalyani and Madhyamavathi in turn: F1 in the previous raga with that raga's chayal in the drutham; one āvartanam free style in that raga; then that raga's 72-unit sequence | 3 per raga |
+| 18 | Ragamalika laghu (two counts each of Mohanam, Abheri, Kalyani, Madhyamavathi, Shanmukhapriya) and a gopuccham in the drutham | 1 |
+| 19 | Srotovaha going up | 1 |
+| 20 | Korvai (54 + 27 + 54 + 27 + 54 = 216 units) | 3 |
+
+Every note plays in its own raga's swaras. Free parts sound only the tala and tanpura. Each raga chayal has a suggested guide phrase on screen; it plays only when **Play chayal guides** is on.
+
+The **Live script** panel lets you:
+- **Arrange sections:** move them up and down, duplicate, delete, or switch them off.
+- **Choose the kalam:** play any section in 1st, 2nd or 3rd kalam. A section shorter than an āvartanam repeats to fill the cycle.
+- **Add sections:**
+  - a Full (Fx + Sx)
+  - Fx followed by kalpanaswaram or raga chayal
+  - free style
+  - a 72-unit sequence
+  - your arrangement's Fulls
+  - ragamalika, srotovaha or korvai
+- **Edit parts:** change any part's raga, second half, free length or notation. Each part is checked for its unit count and flags swaras outside its raga, and a section only saves when it fills whole āvartanams.
+- **Choose the Fx:** pick which Fx the script uses.
+
+The script is saved separately from patterns and arrangements.
+
 ## Running it
 
 Open `index.html` in a browser. It loads the synth from jsDelivr and fonts from Google Fonts.

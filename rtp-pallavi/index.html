@@ -198,6 +198,52 @@ details.more[open] summary{margin-bottom:14px}
   .ed-grid{grid-template-columns:1fr}
   .srow{grid-template-columns:2em 5.6em 1fr}
 }
+/* live player */
+.live{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.lv-bar{flex:none;background:var(--surface);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top, 0px) + 10px) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;box-shadow:0 6px 18px -14px rgba(10,20,40,.4)}
+.lv-opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.85rem}
+.lv-opt{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.lv-opt select{width:auto;max-width:min(18em,70vw);min-height:32px;padding:4px 6px}
+.lv-opt input[type=number]{width:5em;min-height:32px;padding:4px 6px}
+.lv-body{flex:1;overflow:auto;padding:12px max(16px, env(safe-area-inset-right, 0px)) 45vh max(16px, env(safe-area-inset-left, 0px))}
+.lv-step{display:flex;gap:10px;align-items:baseline;font-size:1.05rem;margin:20px 0 8px}
+.lv-step span{font-size:.78rem;min-width:1.9em;text-align:center;padding:1px 6px;border-radius:6px;background:var(--ink);color:#fff;font-variant-numeric:tabular-nums}
+.lv-entry{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;display:flex;flex-direction:column;gap:8px}
+.lv-entry.cur{border-color:var(--now);box-shadow:0 0 0 2px var(--now-soft)}
+.lv-entry .angas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lv-entry .anga:first-child{grid-column:1/-1}
+.lv-entry .anga .beats{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px}
+.lv-entry .beat{min-width:0}
+.lv-entry .c{font-size:clamp(.72rem, 1.6vw, 1rem);height:1.9em}
+@media (max-width:700px){ .lv-entry .angas{grid-template-columns:1fr} .lv-entry .anga .beats{grid-template-columns:repeat(min(var(--cols),5),minmax(0,1fr))} }
+.lv-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;cursor:pointer}
+.lv-segs{display:flex;flex-wrap:wrap;gap:6px}
+.lv-seg{display:inline-block;font-size:.76rem;padding:2px 9px;border-radius:99px;background:hsl(var(--h,215) var(--cs) var(--cl));color:var(--fg);border:1px solid var(--line)}
+.lv-seg.free{background:var(--surface-2);border-style:dashed}
+.lv-seg.guide{border-style:dashed}
+.avart.cur .avart-lbl{color:var(--fg)}
+.avart.cur{box-shadow:-4px 0 0 var(--now);border-radius:2px}
+.c.free{background:var(--surface-2);background-image:repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--fg) 7%, transparent) 6px 7px)}
+.c.pad{background:var(--surface)}
+.c.guide{color:var(--muted);font-style:italic}
+.c.alt{filter:saturate(1.3) brightness(.96)}
+body.live-open{overflow:hidden}
+.sc-steps{display:flex;flex-direction:column;gap:6px}
+.sc-step{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.sc-step summary{cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.sc-step.off summary{opacity:.55}
+.sc-num{font-size:.78rem;font-weight:600;min-width:1.9em;text-align:center;padding:1px 6px;border-radius:6px;background:var(--ink);color:#fff;font-variant-numeric:tabular-nums}
+.sc-step.off .sc-num{background:var(--muted)}
+.sc-title{font-weight:600;min-width:0}
+.sc-body{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.sc-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sc-tools select{width:auto;min-height:34px;padding:4px 8px}
+.sc-tools input[type=text]{flex:1 1 14em;width:auto;min-height:34px;padding:4px 8px}
+.sc-on{display:flex;gap:6px;align-items:center;font-size:.9rem;cursor:pointer}
+.sc-seg-top select{width:auto;min-height:32px;padding:3px 6px;font-size:.85rem}
+.sc-step summary label{display:flex;gap:6px;align-items:baseline;cursor:pointer;min-width:0}
+.sc-seg{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sc-seg-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 </style>
 
@@ -216,6 +262,7 @@ details.more[open] summary{margin-bottom:14px}
       <button class="btn" id="prev" aria-label="Previous permutation">‹</button>
       <button class="btn play" id="play" aria-pressed="false">Play</button>
       <button class="btn" id="next" aria-label="Next permutation">›</button>
+      <button class="btn" id="open-live" title="Play the whole live script full screen">Live player</button>
     </div>
     <div class="now-info">
       <span class="now-title" id="now-title">–</span>
@@ -332,6 +379,23 @@ details.more[open] summary{margin-bottom:14px}
     <p class="muted" style="font-size:.85rem">A dot above a swara means upper octave (ṡ ṙ ġ ṁ). Each swara or <span class="sw">,</span> is one unit, and <span class="sw">;</span> is two. Blue ticks mark your phrase groupings. Keys: space plays or stops, ← → move between permutations.</p>
   </section>
 
+  <section class="panel" aria-labelledby="sc-h">
+    <div class="head-row">
+      <h2 id="sc-h">Live script</h2>
+      <div class="ed-actions"><span class="tag" id="sc-dirty" hidden>Unsaved changes</span><button class="btn primary" id="open-live-2">Open live player</button></div>
+    </div>
+    <p class="hint">The whole RTP run in one go, section by section. Free parts play only the tala and tanpura; raga chayal guides play only if you switch them on in the player. Composed for 2-kalai.</p>
+    <div class="controls" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="field"><label for="sc-fx">Fx used in the script</label><select id="sc-fx"></select></div>
+      <div class="field"><label for="sc-add">Add a section</label><select id="sc-add"></select></div>
+      <div class="field"><span class="lbl">Length</span><span id="sc-total"></span></div>
+    </div>
+    <p class="hint">Open a section to move it ↑ ↓, duplicate ⧉ or delete ✕ it, switch it off, choose its kalam, and edit its parts. In 3rd kalam a section shorter than an avartanam repeats to fill the cycle.</p>
+    <div class="sc-steps" id="sc-steps"></div>
+    <div class="ed-actions"><button class="btn primary" id="sc-save">Save script</button><button class="btn danger" id="sc-reset">Restore the composed script</button></div>
+    <p class="store-note" id="sc-note"></p>
+  </section>
+
   <div class="cols">
     <section class="panel" aria-labelledby="seq-h">
       <div class="head-row"><h2 id="seq-h">Arrangement</h2><span class="hz" id="seq-count"></span></div>
@@ -376,6 +440,23 @@ details.more[open] summary{margin-bottom:14px}
       </div>
     </section>
   </div>
+</div>
+
+<div class="live" id="live" hidden role="dialog" aria-modal="true" aria-label="Live player">
+  <div class="lv-bar">
+    <button class="btn" id="lv-close" aria-label="Close live player">✕</button>
+    <button class="btn play" id="lv-play" aria-pressed="false">Play</button>
+    <div class="now-info"><span class="now-title" id="lv-now">–</span><span class="now-sub"><span id="lv-av">Ready</span> · <span id="lv-total"></span></span></div>
+    <div class="kriya" id="lv-kriya" aria-label="Tala counts"></div>
+    <div class="lv-opts">
+      <label class="lv-opt">Jump to <select id="lv-jump"></select></label>
+      <label class="lv-opt">Tempo <input type="number" id="lv-bpm" min="20" max="180" step="1"></label>
+      <label class="lv-opt"><input type="checkbox" id="lv-guides"> Play chayal guides</label>
+      <label class="lv-opt"><input type="checkbox" id="lv-follow" checked> Auto-scroll</label>
+      <button class="btn sm" id="lv-full">Full screen</button>
+    </div>
+  </div>
+  <div class="lv-body" id="lv-body"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/webaudio-tinysynth@1.1.3/webaudio-tinysynth.min.js"></script>
@@ -514,7 +595,7 @@ const ragaScale = () => { const r = RAGA(); return `S ${r[1][0]}${SUB[r[1][1]]} 
 const JUST = [1,16/15,9/8,6/5,5/4,4/3,45/32,3/2,8/5,5/3,9/5,15/8];
 
 /* ---------- settings (this browser only) ---------- */
-const DEF = {sel:0, loop:'off', rep:'1', kalai:'2', raga:55, scheme:'halves', arr:null, arrId:null, arrName:'', bpm:60, kattai:0, oct:'3',
+const DEF = {sel:0, loop:'off', rep:'1', kalai:'2', raga:55, guides:false, follow:true, scheme:'halves', arr:null, arrId:null, arrName:'', bpm:60, kattai:0, oct:'3',
   voice:'40', karvai:'hold', cents:0, tuning:'equal', tala:true, countin:true, drone:false, vmel:75, vtala:55, vdrone:35};
 const KEY = 'pallavi-practice-v3';
 let S = clone(DEF);
@@ -623,7 +704,7 @@ function renderSeq(){
   markSeq();
 }
 function markSeq(){
-  const playingI = P.playing ? P.si : -1;
+  const playingI = PA() ? P.si : -1;
   $('seq').querySelectorAll('.arow').forEach(r => {
     const i = Number(r.dataset.si);
     r.classList.toggle('sel', i >= 0 && i === S.sel);
@@ -648,10 +729,11 @@ function focusRow(r){
 }
 function arrChanged(){
   freshDraft = false;
-  const curKey = P.playing ? entryKey(SEQ[P.si]) : entryKey(SEQ[S.sel]);
-  const curI = P.playing ? P.si : S.sel;
-  buildSeq(); save(); renderSeq(); updateDirty();
-  if (P.playing){
+  const curKey = PA() ? entryKey(SEQ[P.si]) : entryKey(SEQ[S.sel]);
+  const curI = PA() ? P.si : S.sel;
+  buildSeq(); save(); renderSeq(); updateDirty(); if (typeof renderScript === 'function') renderScript();
+  if (P.playing && P.mode === 'live') return;
+  if (PA()){
     if (!SEQ.length) { stop(); return; }
     if (P.si >= SEQ.length || entryKey(SEQ[P.si]) !== curKey) start(Math.min(curI, SEQ.length - 1), false);
   } else { renderGrid(SEQ[S.sel]); showIdle(); }
@@ -666,7 +748,7 @@ $('seq').addEventListener('click', e => {
   if (!row) return;
   const r = Number(row.dataset.row), list = S.arr.second;
   if (act === 'ins'){ list.splice(r + 1, 0, {...list[r]}); arrChanged(); focusRow(r + 1); return; }
-  if (act === 'go'){ const i = Number(row.dataset.si); if (i >= 0) { P.playing ? start(i, false) : select(i); } }
+  if (act === 'go'){ const i = Number(row.dataset.si); if (i >= 0) { PA() ? start(i, false) : select(i); } }
   else if (act === 'up' && r > 0){ [list[r - 1], list[r]] = [list[r], list[r - 1]]; arrChanged(); }
   else if (act === 'down' && r < list.length - 1){ [list[r + 1], list[r]] = [list[r], list[r + 1]]; arrChanged(); }
   else if (act === 'del'){ list.splice(r, 1); arrChanged(); }
@@ -986,9 +1068,9 @@ function applyLib(next){
   buildSeq();
   const keep = SEQ.findIndex(e => entryKey(e) === curKey);
   if (keep >= 0) S.sel = keep;
-  syncDraft(); renderPatterns(); renderSeq();
-  if (P.playing && changed) start(Math.min(P.si, SEQ.length - 1), false);
-  else if (!P.playing) { renderGrid(SEQ[S.sel]); showIdle(); }
+  syncDraft(); renderPatterns(); renderSeq(); if (typeof renderScript === 'function') renderScript();
+  if (PA() && changed) start(Math.min(P.si, SEQ.length - 1), false);
+  else if (!PA()) { renderGrid(SEQ[S.sel]); showIdle(); }
 }
 
 /* ---------- saving patterns and arrangements ---------- */
@@ -1080,9 +1162,9 @@ function killSession(sess){
   setTimeout(() => { sess.mel.disconnect(); sess.tal.disconnect(); }, 200);
 }
 function saHz(){ const midi = 12 * (Number(S.oct) + 1) + KATTAI[S.kattai][2]; return 440 * Math.pow(2, (midi - 69) / 12 + S.cents / 1200); }
-function freqOf(u){ const semi = semiOf(u.sw); return saHz() * (S.tuning === 'just' ? JUST[semi] : Math.pow(2, semi / 12)) * Math.pow(2, u.o); }
+function freqOf(u){ const semi = semiU(u); return saHz() * (S.tuning === 'just' ? JUST[semi] : Math.pow(2, semi / 12)) * Math.pow(2, u.o); }
 function midiOf(u){
-  const semi = semiOf(u.sw), saMidi = 12 * (Number(S.oct) + 1) + KATTAI[S.kattai][2];
+  const semi = semiU(u), saMidi = 12 * (Number(S.oct) + 1) + KATTAI[S.kattai][2];
   let cents = S.cents;
   if (S.tuning === 'just') cents += 1200 * Math.log2(JUST[semi]) - 100 * semi;
   return {midi: saMidi + semi + 12 * u.o, cents};
@@ -1135,26 +1217,43 @@ function pluck(f, t){
 const P = {playing:false, si:0, ui:0, rep:0, pass:0, countIn:0, nextTime:0, ending:false};
 const D = {next:0, idx:0};
 let vq = [];
-function start(i, withCountIn){
+const Q = () => P.mode === 'live' ? LIVE : SEQ;
+const PA = () => P.playing && P.mode !== 'live';
+function setPlayButtons(){
+  const on = P.playing;
+  $('play').textContent = on && P.mode !== 'live' ? 'Stop' : 'Play'; $('play').setAttribute('aria-pressed', String(on && P.mode !== 'live'));
+  $('lv-play').textContent = on && P.mode === 'live' ? 'Stop' : 'Play'; $('lv-play').setAttribute('aria-pressed', String(on && P.mode === 'live'));
+}
+function start(i, withCountIn, mode){
   ensureAudio();
-  if (!SEQ.length) return;
   if (P.playing) killSession(session);
-  i = Math.max(0, Math.min(i, SEQ.length - 1));
+  P.mode = mode || 'arr';
+  const L = Q();
+  if (!L.length) { P.playing = false; setPlayButtons(); return; }
+  i = Math.max(0, Math.min(i, L.length - 1));
   Object.assign(P, {playing:true, si:i, ui:0, rep:0, pass:0, ending:false, countIn: withCountIn && S.countin ? CYC() : 0});
   P.nextTime = ctx.currentTime + .12; vq = []; shownKey = '';
   session = newSession();
-  S.sel = i; save();
-  $('play').textContent = 'Stop'; $('play').setAttribute('aria-pressed', 'true');
-  if (P.countIn) $('now-sub').textContent = 'Count-in…';
-  renderGrid(SEQ[i]); markSeq(); scrollSeqTo(i);
-  $('now-title').textContent = `${entryTitle(SEQ[i])} · ${SEQ[i].K.name}`;
+  setPlayButtons();
+  if (P.mode === 'live'){
+    liveClear(); liveFocus(i);
+    $('lv-av').textContent = P.countIn ? 'Count-in…' : `Āvartanam ${L[i].av0 + 1} of ${LIVE.totalAv}`;
+    const sec = $('lv-body').querySelector(`.lv-entry[data-li="${i}"]`); if (sec) liveScrollTo(sec);
+  } else {
+    S.sel = i; save();
+    if (P.countIn) $('now-sub').textContent = 'Count-in…';
+    renderGrid(SEQ[i]); markSeq(); scrollSeqTo(i);
+    $('now-title').textContent = `${entryTitle(SEQ[i])} · ${SEQ[i].K.name}`;
+  }
   requestWake();
 }
 function stop(msg){
   if (!P.playing) return;
+  const wasLive = P.mode === 'live';
   P.playing = false; killSession(session); session = null; vq = [];
-  $('play').textContent = 'Play'; $('play').setAttribute('aria-pressed', 'false');
-  clearHighlights(); markSeq(); showIdle(msg || 'Stopped'); releaseWake();
+  setPlayButtons();
+  clearHighlights(); markSeq(); releaseWake();
+  if (wasLive) { liveClear(); $('lv-av').textContent = msg || 'Stopped'; } else showIdle(msg || 'Stopped');
 }
 function scheduleStep(){
   const t = P.nextTime;
@@ -1163,11 +1262,11 @@ function scheduleStep(){
     click(kr.snd, t, session.tal, c === 0); vq.push({t, type:'beat', beat:kr.a, sub:kr.sub, ci:true});
     P.countIn--; P.nextTime += 60 / S.bpm; return;
   }
-  const e = SEQ[P.si];
+  const L = Q(), e = L[P.si];
   if (!e){ P.ending = true; vq.push({t, type:'end'}); return; }
   const n = e.K.n, ud = 60 / S.bpm / n, u = e.units[P.ui];
   if (P.ui % n === 0){ const ab = P.ui / n, c = ab % CYC(), kr = kriyaAt(c); if (S.tala) click(kr.snd, t, session.tal, c === 0); vq.push({t, type:'beat', beat:kr.a, sub:kr.sub, ab}); }
-  if (u.kind === 'note'){
+  if (u.kind === 'note' && !(u.guide && !S.guides)){
     let len = 1;
     if (S.karvai === 'hold'){ let j = P.ui + 1; while (j < e.units.length && e.units[j].kind === 'hold') { len++; j++; } }
     playNote(u, t, len * ud - .012, session.mel);
@@ -1177,10 +1276,10 @@ function scheduleStep(){
   if (P.ui >= e.units.length){
     P.ui = 0;
     if (S.loop === 'one') { P.pass++; }
-    else if (P.rep + 1 < Number(S.rep)) { P.rep++; }
+    else if (P.mode !== 'live' && P.rep + 1 < Number(S.rep)) { P.rep++; }
     else {
       P.rep = 0; P.pass = 0; P.si++;
-      if (P.si >= SEQ.length){ if (S.loop === 'all') P.si = 0; else { P.ending = true; vq.push({t:P.nextTime, type:'end'}); } }
+      if (P.si >= L.length){ if (S.loop === 'all') P.si = 0; else { P.ending = true; vq.push({t:P.nextTime, type:'end'}); } }
     }
   }
 }
@@ -1216,9 +1315,12 @@ function frame(){
       const ev = vq.shift();
       if (ev.type === 'beat'){
         document.querySelectorAll('.kr.on,.kr.ci').forEach(k => k.classList.remove('on', 'ci', 'sub'));
-        const k = document.querySelector(`.kr[data-b="${ev.beat}"]`); if (k) { k.classList.add('on'); if (ev.ci) k.classList.add('ci'); if (ev.sub) k.classList.add('sub'); }
+        document.querySelectorAll(`.kr[data-b="${ev.beat}"]`).forEach(k => { k.classList.add('on'); if (ev.ci) k.classList.add('ci'); if (ev.sub) k.classList.add('sub'); });
+        if (P.mode === 'live') { liveBeatEv(ev); continue; }
         if (lastBeat) lastBeat.classList.remove('on'); lastBeat = null;
         if (!ev.ci && beatEls[ev.ab]) { lastBeat = beatEls[ev.ab]; lastBeat.classList.add('on'); }
+      } else if (ev.type === 'unit' && P.mode === 'live'){
+        liveUnit(ev);
       } else if (ev.type === 'unit'){
         const key = ev.si + ':' + ev.rep + ':' + ev.pass;
         if (key !== shownKey){
@@ -1231,7 +1333,7 @@ function frame(){
         }
         if (lastCell) lastCell.classList.remove('now');
         lastCell = cellEls[ev.ui]; if (lastCell) lastCell.classList.add('now');
-      } else if (ev.type === 'end'){ stop('Finished the sequence'); }
+      } else if (ev.type === 'end'){ stop(P.mode === 'live' ? 'Finished the script' : 'Finished the sequence'); }
     }
   }
   requestAnimationFrame(frame);
@@ -1242,9 +1344,478 @@ let wake = null;
 async function requestWake(){ try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch(e) { wake = null; } }
 function releaseWake(){ try { wake && wake.release(); } catch(e) {} wake = null; }
 
+/* ---------- live script: the whole RTP run, played back to back ---------- */
+// Ragas used by the script. "base" is the page's raga (Shanmukhapriya by default).
+const LRAGA = {
+  base:{name:() => RAGA()[0].replace(/ \(\d+\)$/, ''), t:() => RAGA().slice(1, 6), allowed:'srgmpdn', hue:215},
+  mohanam:{name:() => 'Mohanam', t:() => ['R2','G3','M1','D2','N2'], allowed:'srgpd', hue:28},
+  abheri:{name:() => 'Abheri', t:() => ['R2','G2','M1','D2','N2'], allowed:'srgmpdn', hue:330},
+  kalyani:{name:() => 'Kalyani', t:() => ['R2','G3','M2','D2','N3'], allowed:'srgmpdn', hue:150},
+  madhyamavathi:{name:() => 'Madhyamavathi', t:() => ['R2','G2','M1','D2','N2'], allowed:'srmpn', hue:270},
+};
+const LRAGA_KEYS = Object.keys(LRAGA);
+const semiFor = (t, sw) => sw === 's' ? 0 : sw === 'p' ? 7 : SW[t[{r:0, g:1, m:2, d:3, n:4}[sw]]];
+const semiU = u => u.rgk && u.rgk !== 'base' && LRAGA[u.rgk] ? semiFor(LRAGA[u.rgk].t(), u.sw) : semiOf(u.sw);
+const LSRC = {
+  // Fx recomposed in each raga, keeping F1's shape: 5 down, 4 down, 4 up, karvai (12 + 10 + 10 + 8 = 40)
+  'fx.mohanam':"s',d,p,g,r,; d,p,g,r,; s,r,g,p,; ;;;;",
+  'fx.abheri':"s',n,d,p,m,; n,d,p,m,; g,m,p,n,; ;;;;",
+  'fx.kalyani':"s',n,d,p,m,; n,d,p,m,; r,g,m,p,; ;;;;",
+  'fx.madhyamavathi':"s',n,p,m,r,; n,p,m,r,; s,r,m,p,; ;;;;",
+  // raga chayal guides for one drutham (32 units)
+  'ch.base':"s',ndp,m, gmpdn,s', r's'ndpm,g, mgrs,,,,",
+  'ch.mohanam':"g,,pd,s', dpg,r,s, gpds'r',g', r's'dpg,r,",
+  'ch.abheri':"g,mpn,s', ndp,mgr, sgmpns'g', r's'ndpm,,",
+  'ch.kalyani':"n.rgmd,n, s',ndp,m, gmdns'r'g', r's'ndpmg,",
+  'ch.madhyamavathi':"r,mpn,s', npm,r,s, rmpns'r'm', r's'npmr,,",
+  // one-avartanam sequences: four descending 5-swara groups, then with one and two karvais (20 + 24 + 28 = 72)
+  'seq.mohanam':"g'r's'dp r's'dpg s'dpgr dpgrs\ng'r',s'dp r's',dpg s'd,pgr dp,grs\ng',r',s'dp r',s',dpg s',d,pgr d,p,grs",
+  'seq.base':"s'ndpm ndpmg dpmgr pmgrs\ns'n,dpm nd,pmg dp,mgr pm,grs\ns',n,dpm n,d,pmg d,p,mgr p,m,grs",
+  'seq.abheri':"s'ndpm ndpmg dpmgr pmgrs\ns'n,dpm nd,pmg dp,mgr pm,grs\ns',n,dpm n,d,pmg d,p,mgr p,m,grs",
+  'seq.kalyani':"s'ndpm ndpmg dpmgr pmgrs\ns'n,dpm nd,pmg dp,mgr pm,grs\ns',n,dpm n,d,pmg d,p,mgr p,m,grs",
+  'seq.madhyamavathi':"m'r's'np r's'npm s'npmr npmrs\nm'r',s'np r's',npm s'n,pmr np,mrs\nm',r',s'np r',s',npm s',n,pmr n,p,mrs",
+  // ragamalika laghu (two counts per raga), gopuccham, srotovaha, korvai
+  'rm.mohanam':"srgprgpd", 'rm.abheri':"gmpnmpns'", 'rm.kalyani':"srgmrgmp", 'rm.madhyamavathi':"rmpnmpns'", 'rm.base':"srgmpdns'",
+  'gop':"g'r's'ndpmgrs ,\ns'ndpmgrs ,\ndpmgrs ,\nmgrs ,",
+  'sro':"srgm ,,\nsrgm rgmp ,,\nsrgm rgmp gmpd ,,\nsrgm rgmp gmpd mpdn ,,\nsrgm rgmp gmpd mpdn pdns' ,,,,",
+  'korvai':"g'r's'nd r's'ndp s'ndpm\ng'r',s'nd r's',ndp s'n,dpm\ng',r',s'nd r',s',ndp s',n,dpm\ns,r,g,mpd r,g,m,pdn g,m,p,dns'\nsrgmp rgmpd gmpdn\nsr,gmp rg,mpd gm,pdn\ns,r,gmp r,g,mpd g,m,pdn\ng',r',s',ndp r',s',n,dpm s',n,d,pmg\ng'r's'nd r's'ndp s'ndpm\ng'r',s'nd r's',ndp s'n,dpm\ng',r',s'nd r',s',ndp s',n,dpm",
+};
+const LK2 = KALAMS[0];
+const kalamOf = k => KALAMS.find(x => x.k === Number(k)) || LK2;
+// segment builders
+const sARR = which => ({type:'arr', which});
+const sFX = raga => raga === 'base' ? {type:'fx', raga} : {type:'fx', raga, src:LSRC['fx.' + raga]};
+const sSX = key => ({type:'sx', key});
+const sGUIDE = raga => ({type:'guide', raga, src:LSRC['ch.' + raga]});
+const sFREE = (units, name, raga) => ({type:'free', units, name, raga:raga || 'base'});
+const sNOTES = (raga, src, name) => ({type:'notes', raga, src, name:name || ''});
+let secSeq = 0;
+const newSecId = () => 'x' + Date.now().toString(36) + (secSeq++).toString(36);
+const SEC = (kalam, segs, title) => ({id:newSecId(), title:title || '', kalam, on:true, segs});
+const TEMPLATES = {
+  arr2:{name:'Your arrangement’s Fulls', make:() => SEC(2, [sARR('second')])},
+  arr1:{name:'Full from the arrangement’s 1st-kalam row', make:() => SEC(1, [sARR('first')])},
+  arr3:{name:'Full from the arrangement’s 3rd-kalam row', make:() => SEC(3, [sARR('third')])},
+  full:{name:'Full · Fx + Sx', make:() => SEC(2, [sFX('base'), sSX(LIB.second[0].key)])},
+  fxkal:{name:'Fx, then your kalpanaswaram in the drutham', make:() => SEC(2, [sFX('base'), sFREE(32, 'your kalpanaswaram')])},
+  fxchayal:{name:'Fx, then raga chayal in the drutham', make:() => SEC(2, [sFX('base'), sGUIDE('mohanam')])},
+  free:{name:'Free style · one avartanam', make:() => SEC(2, [sFREE(72, 'free style')])},
+  seq:{name:'Sequence · one avartanam (20 + 24 + 28)', make:() => SEC(2, [sNOTES('base', LSRC['seq.base'], 'Sequence')])},
+  rm:{name:'Ragamalika laghu + gopuccham', make:() => SEC(2, [sNOTES('mohanam', LSRC['rm.mohanam']), sNOTES('abheri', LSRC['rm.abheri']), sNOTES('kalyani', LSRC['rm.kalyani']), sNOTES('madhyamavathi', LSRC['rm.madhyamavathi']), sNOTES('base', LSRC['rm.base']), sNOTES('base', LSRC['gop'], 'Gopuccham')])},
+  sro:{name:'Srotovaha · going up', make:() => SEC(2, [sNOTES('base', LSRC['sro'], 'Srotovaha')])},
+  korvai:{name:'Korvai · three avartanams', make:() => SEC(2, [sNOTES('base', LSRC['korvai'], 'Korvai')])},
+};
+function defaultSections(){
+  const out = [
+    TEMPLATES.arr2.make(), TEMPLATES.arr1.make(), TEMPLATES.arr3.make(),
+    SEC(2, [sFX('base'), sFREE(32, 'your kalpanaswaram')]),
+    SEC(2, [sFX('base'), sSX('S0'), sNOTES('base', LSRC['seq.base'], 'Sequence')]),
+  ];
+  [['base','mohanam'], ['mohanam','abheri'], ['abheri','kalyani'], ['kalyani','madhyamavathi']].forEach(([from, to]) => {
+    out.push(SEC(2, [sFX(from), sGUIDE(to)]));
+    out.push(SEC(2, [sFREE(72, 'free style', to)]));
+    out.push(SEC(2, [sNOTES(to, LSRC['seq.' + to], 'Sequence')]));
+  });
+  out.push(TEMPLATES.rm.make(), TEMPLATES.sro.make(), TEMPLATES.korvai.make());
+  return out;
+}
+let SCRIPT = {v:2, fx:'F1', sections:defaultSections()};
+const fxPat = () => LIB.first.find(p => p.key === SCRIPT.fx) || LIB.first[0];
+const PER2 = () => CYC() * 4;   // units in one avartanam at 2nd kalam
+function segSrc(sg){
+  if (sg.type === 'fx') return sg.raga === 'base' ? fxPat().src : (sg.src != null ? sg.src : LSRC['fx.' + sg.raga] || '');
+  if (sg.type === 'sx') return (LIB.second.find(p => p.key === sg.key) || LIB.second[0]).src;
+  return sg.src || '';
+}
+function segUnits(sg){
+  if (sg.type === 'free') return Array.from({length:sg.units}, () => ({kind:'free', txt:''}));
+  return parse(segSrc(sg)).units.map(u => ({...u, rgk:sg.raga || 'base', guide:sg.type === 'guide'}));
+}
+function segLabel(sg){
+  const R = LRAGA[sg.raga || 'base'].name();
+  switch (sg.type){
+    case 'fx': return `${fxPat().id} in ${R}`;
+    case 'sx': return (LIB.second.find(p => p.key === sg.key) || {id:'?'}).id + ` in ${LRAGA.base.name()}`;
+    case 'guide': return `raga chayal of ${R}`;
+    case 'free': return `${sg.name || 'free'}${sg.raga && sg.raga !== 'base' ? ' in ' + R : ''}`;
+    case 'arr': return sg.which === 'second' ? 'your arrangement’s Fulls' : `Full from the ${sg.which === 'first' ? '1st' : '3rd'}-kalam row`;
+    default: return sg.name ? `${sg.name} in ${R}` : R;
+  }
+}
+function posPrefix(start, len){
+  const per = PER2(), lag = 10 * 4 * (KALAI() / 2), dr = per - lag;
+  if (start % per === 0 && len === lag) return 'Laghu · ';
+  if (start % per === lag && len === dr) return 'Drutham · ';
+  if (start % per === 0 && len % per === 0) return len === per ? 'Avartanam · ' : `${len / per} avartanams · `;
+  return '';
+}
+function autoTitle(sec){
+  if (sec.segs[0] && sec.segs[0].type === 'arr') return segLabel(sec.segs[0]).replace(/^./, c => c.toUpperCase());
+  let parts = sec.segs.map(segLabel);
+  if (sec.segs.length >= 2 && sec.segs[0].type === 'fx' && sec.segs[0].raga === 'base' && sec.segs[1].type === 'sx')
+    parts = [`${fxPat().id} + ${segLabel(sec.segs[1]).replace(/ in .*$/, '')}`, ...parts.slice(2)];
+  if (sec.segs.length >= 5 && sec.segs.slice(0, 5).every(s => s.type === 'notes' && !s.name)) return 'Ragamalika laghu, then ' + parts.slice(5).join(', then ');
+  const t = parts.join(', then '); return t.charAt(0).toUpperCase() + t.slice(1);
+}
+const secTitle = sec => sec.title && sec.title.trim() ? sec.title.trim() : autoTitle(sec);
+function secUnits2(sec){ return sec.segs.reduce((a, sg) => a + (sg.type === 'free' ? sg.units : parse(segSrc(sg)).units.length), 0); }
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function secCheck(sec){
+  if (sec.segs[0] && sec.segs[0].type === 'arr') return {ok:true};
+  const U = secUnits2(sec), per = PER2();
+  if (!U) return {ok:false, msg:'Empty'};
+  if (U % per) return {ok:false, msg:`${U} units · ${per - U % per} short of ${Math.ceil(U / per)} avartanam${Math.ceil(U / per) === 1 ? '' : 's'}`};
+  return {ok:true, msg:`${U} units = ${U / per} avartanam${U / per === 1 ? '' : 's'} in 2nd kalam ✓`};
+}
+function fillTimes(U, n){ const counts = U / n, cyc = CYC(); return Number.isInteger(counts) ? cyc / gcd(counts, cyc) : 1; }
+let LIVE = [];
+function buildLive(){
+  LIVE = [];
+  const add = e => { e.i = LIVE.length; LIVE.push(e); };
+  SCRIPT.sections.forEach((sec, sn) => {
+    if (!sec.on) return;
+    const K = kalamOf(sec.kalam), title = secTitle(sec), step = {type: sec.segs[0] && sec.segs[0].type === 'arr' ? 'arr' : 'sec', title};
+    if (step.type === 'arr'){
+      const which = sec.segs[0].which;
+      const list = which === 'second' ? S.arr.second : (S.arr[which].on ? [S.arr[which]] : []);
+      list.forEach((pr, r) => {
+        const fi = fIndex(pr.f), sj = sIndex(pr.s); if (fi < 0 || sj < 0) return;
+        const base = unitsFor(fi, sj), k = fillTimes(base.length, K.n), t = `${LIB.first[fi].id} + ${LIB.second[sj].id}`;
+        let units = []; for (let c = 0; c < k; c++) units = units.concat(base.map((u, j) => ({...u, rgk:'base', seg:0, ...(c && j === 0 ? {g:true, sec:true} : {})})));
+        add({K, step, sec, sn, title:t, sub: list.length > 1 ? `${r + 1} of ${list.length}` : '', fill:k, units,
+          segs:[{label: t + (k > 1 ? ` · played ${k}×` : ''), raga:'base', type:'notes', start:0, len:units.length}]});
+      });
+      return;
+    }
+    if (!secCheck(sec).ok) return;
+    const one = [], segs1 = [];
+    sec.segs.forEach((sg, k) => {
+      const us = segUnits(sg).map((u, j) => ({...u, seg:k, ...(j === 0 && one.length ? {g:true, sec:true} : {})}));
+      segs1.push({...sg, label: posPrefix(one.length, us.length) + segLabel(sg), start:one.length, len:us.length});
+      one.push(...us);
+    });
+    const times = fillTimes(one.length, K.n), units = [], segs = [];
+    for (let c = 0; c < times; c++){
+      const off = units.length;
+      segs1.forEach(sg => segs.push({...sg, start:sg.start + off, label: sg.label + (c ? ' (again)' : '')}));
+      units.push(...one.map((u, j) => ({...u, seg:u.seg + c * segs1.length, ...(c && j === 0 ? {g:true, sec:true} : {})})));
+    }
+    add({K, step, sec, sn, title, sub: times > 1 ? `played ${times}× to fill the cycle` : '', fill:times, units, segs});
+  });
+  let av = 0; LIVE.forEach(e => { e.av0 = av; e.avs = e.units.length / (CYC() * e.K.n); av += e.avs; }); LIVE.totalAv = av;
+}
+
+/* live view */
+let liveCells = [], liveBeats = [], liveRows = [], liveCur = -1, liveRow = -1, liveCell = null, liveBeat = null;
+const segHue = sg => LRAGA[sg.raga] ? LRAGA[sg.raga].hue : 215;
+function liveGridHTML(e){
+  const units = e.units, n = e.K.n, kal = KALAI(), cyc = CYC(), per = cyc * n, rows = Math.ceil(units.length / per);
+  let h = '';
+  for (let r = 0; r < rows; r++){
+    const startsHere = e.segs.filter(sg => sg.start >= r * per && sg.start < (r + 1) * per && sg.start > 0);
+    h += `<div class="avart" data-r="${r}"><div class="avart-lbl">Āvartanam ${e.av0 + r + 1} of ${LIVE.totalAv}${startsHere.length ? ' · then ' + startsHere.map(s => esc(s.label)).join(', ') : ''}</div><div class="angas">`;
+    for (const A of ANGAS){
+      h += `<div class="anga" style="--n:${n};--cols:${A.n === 5 ? 5 : A.n * kal}"><div class="anga-name">${A.name}</div><div class="beats">`;
+      for (let cc = A.from * kal; cc < (A.from + A.n) * kal; cc++){
+        const ak = Math.floor(cc / kal), sub = cc % kal;
+        h += `<div class="beat${sub ? ' sub' : ''}" data-ab="${r * cyc + cc}" style="--n:${n}"><div class="beat-n">${sub ? '·' : KRIYA[ak][0] + ' · ' + KRIYA[ak][1]}</div><div class="cells">`;
+        for (let k = 0; k < n; k++){
+          const idx = r * per + cc * n + k, u = units[idx];
+          if (!u) { h += '<div class="c empty"></div>'; continue; }
+          if (u.semi === 2 && k > 0) continue;
+          const sg = e.segs[u.seg || 0];
+          let cls = 'c' + (u.kind === 'free' ? ' free' : u.kind === 'pad' ? ' pad' : '') + (u.guide ? ' guide' : '') + ((u.seg || 0) % 2 ? ' alt' : '') + (u.kind === 'hold' ? ' hold' : '') + (u.g && idx > 0 ? ' g' : '') + (u.sec && idx > 0 ? ' sec' : '');
+          let txt = u.txt;
+          if (u.semi === 1 && k < n - 1) { cls += ' span2'; txt = ';'; } else if (u.semi) txt = ',';
+          h += `<div class="${cls}" data-i="${idx}" style="--h:${segHue(sg)}">${esc(txt)}</div>`;
+        }
+        h += '</div></div>';
+      }
+      h += '</div></div>';
+    }
+    h += '</div></div>';
+  }
+  return h;
+}
+function segChips(e){
+  return e.segs.map(sg => `<span class="lv-seg${sg.type === 'free' ? ' free' : ''}${sg.type === 'guide' ? ' guide' : ''}" style="--h:${segHue(sg)}">${esc(sg.label)}${sg.type === 'free' || sg.label.includes(LRAGA[sg.raga || 'base'].name()) ? '' : ' · ' + esc(LRAGA[sg.raga || 'base'].name())}</span>`).join('');
+}
+function renderLive(){
+  buildLive();
+  let h = '', lastSn = -1, num = 0;
+  LIVE.forEach(e => {
+    if (e.sn !== lastSn){ lastSn = e.sn; num++; h += `<h2 class="lv-step"><span>${num}</span>${esc(e.step.type === 'arr' ? e.step.title : e.title)}</h2>`; }
+    h += `<section class="lv-entry" data-li="${e.i}"><div class="lv-head"><b>${esc(e.title)}</b>${e.sub ? `<span class="hz">${e.sub}</span>` : ''}<span class="hz">${e.K.name} · ${e.K.n} per count</span></div><div class="lv-segs">${segChips(e)}</div>${liveGridHTML(e)}</section>`;
+  });
+  $('lv-body').innerHTML = h || '<p class="muted">Every step of the script is switched off. Turn some on in the Live script panel.</p>';
+  liveCells = LIVE.map(() => []); liveBeats = LIVE.map(() => []); liveRows = LIVE.map(() => []);
+  $('lv-body').querySelectorAll('.lv-entry').forEach(sec => {
+    const i = Number(sec.dataset.li);
+    sec.querySelectorAll('.c[data-i]').forEach(el => { const k = Number(el.dataset.i); liveCells[i][k] = el; if (el.classList.contains('span2')) liveCells[i][k + 1] = el; });
+    sec.querySelectorAll('.beat[data-ab]').forEach(el => { liveBeats[i][Number(el.dataset.ab)] = el; });
+    sec.querySelectorAll('.avart[data-r]').forEach(el => { liveRows[i][Number(el.dataset.r)] = el; });
+  });
+  $('lv-jump').innerHTML = LIVE.map(e => `<option value="${e.i}">${e.i + 1}. ${esc(e.title)}${e.step.type === 'arr' || e.K.k !== 2 ? ' · ' + e.K.name : ''}</option>`).join('');
+  liveCur = -1; liveRow = -1; liveCell = null; liveBeat = null;
+  $('lv-total').textContent = `${LIVE.length} parts · ${LIVE.totalAv} avartanams · about ${Math.round(LIVE.totalAv * CYC() * 60 / S.bpm / 60)} min at ${S.bpm}`;
+}
+const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function liveScrollTo(el){
+  if (!el || !$('lv-follow').checked) return;
+  const body = $('lv-body'), r = el.getBoundingClientRect(), b = body.getBoundingClientRect();
+  body.scrollTo({top: body.scrollTop + (r.top - b.top) - body.clientHeight * 0.22, behavior: reducedMotion() ? 'auto' : 'smooth'});
+}
+function liveFocus(i){
+  if (liveCur >= 0) { const old = $('lv-body').querySelector(`.lv-entry[data-li="${liveCur}"]`); if (old) old.classList.remove('cur'); }
+  liveCur = i; const sec = $('lv-body').querySelector(`.lv-entry[data-li="${i}"]`);
+  if (sec) sec.classList.add('cur');
+  $('lv-jump').value = String(i);
+  const e = LIVE[i]; if (e) $('lv-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title}${e.step.type === 'arr' || e.K.k !== 2 ? ' · ' + e.K.name : ''}`;
+}
+function liveUnit(ev){
+  const e = LIVE[ev.si]; if (!e) return;
+  if (ev.si !== liveCur) { liveFocus(ev.si); liveRow = -1; }
+  const per = CYC() * e.K.n, row = Math.floor(ev.ui / per);
+  if (row !== liveRow) {
+    if (liveRow >= 0 && liveRows[ev.si][liveRow]) liveRows[ev.si][liveRow].classList.remove('cur');
+    liveRow = row; const el = liveRows[ev.si][row]; if (el) { el.classList.add('cur'); liveScrollTo(el); }
+    $('lv-av').textContent = `Āvartanam ${e.av0 + row + 1} of ${LIVE.totalAv}`;
+  }
+  if (liveCell) liveCell.classList.remove('now');
+  liveCell = (liveCells[ev.si] || [])[ev.ui]; if (liveCell) liveCell.classList.add('now');
+}
+function liveBeatEv(ev){
+  if (liveBeat) liveBeat.classList.remove('on'); liveBeat = null;
+  if (!ev.ci && liveBeats[P.si] && liveBeats[P.si][ev.ab]) { liveBeat = liveBeats[P.si][ev.ab]; liveBeat.classList.add('on'); }
+}
+function liveClear(){
+  if (liveCell) liveCell.classList.remove('now'); liveCell = null;
+  if (liveBeat) liveBeat.classList.remove('on'); liveBeat = null;
+  $('lv-body').querySelectorAll('.avart.cur').forEach(x => x.classList.remove('cur'));
+  liveRow = -1;
+}
+function openLive(){
+  if (P.playing && P.mode !== 'live') stop();
+  renderLive();
+  $('live').hidden = false; document.body.classList.add('live-open');
+  $('lv-bpm').value = S.bpm; $('lv-guides').checked = !!S.guides;
+  liveFocus(Math.min(Math.max(0, liveCur), LIVE.length - 1));
+  $('lv-play').focus();
+}
+function closeLive(){
+  if (P.playing && P.mode === 'live') stop();
+  if (document.fullscreenElement) { try { document.exitFullscreen(); } catch(e) {} }
+  $('live').hidden = true; document.body.classList.remove('live-open');
+}
+$('open-live').addEventListener('click', openLive);
+$('open-live-2').addEventListener('click', openLive);
+$('lv-close').addEventListener('click', closeLive);
+$('lv-play').addEventListener('click', () => {
+  if (P.playing && P.mode === 'live') { stop(); return; }
+  if (!LIVE.length) return;
+  start(Number($('lv-jump').value) || 0, true, 'live');
+});
+$('lv-jump').addEventListener('change', e => {
+  const i = Number(e.target.value);
+  if (P.playing && P.mode === 'live') start(i, false, 'live');
+  else { liveClear(); liveFocus(i); const sec = $('lv-body').querySelector(`.lv-entry[data-li="${i}"]`); if (sec) { const f = $('lv-follow').checked; $('lv-follow').checked = true; liveScrollTo(sec); $('lv-follow').checked = f; } }
+});
+$('lv-body').addEventListener('click', e => {
+  const sec = e.target.closest('.lv-entry'); if (!sec || !e.target.closest('.lv-head')) return;
+  $('lv-jump').value = sec.dataset.li; $('lv-jump').dispatchEvent(new Event('change'));
+});
+$('lv-bpm').addEventListener('change', e => { setBpm(e.target.value); e.target.value = S.bpm; $('lv-total').textContent = `${LIVE.length} parts · ${LIVE.totalAv} avartanams · about ${Math.round(LIVE.totalAv * CYC() * 60 / S.bpm / 60)} min at ${S.bpm}`; });
+$('lv-guides').addEventListener('change', e => { S.guides = e.target.checked; save(); });
+$('lv-follow').addEventListener('change', e => { S.follow = e.target.checked; save(); if (e.target.checked && liveRow >= 0 && liveRows[liveCur]) liveScrollTo(liveRows[liveCur][liveRow]); });
+$('lv-full').addEventListener('click', async () => {
+  try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('live').requestFullscreen(); }
+  catch(e) { $('lv-full').disabled = true; $('lv-full').title = 'Full screen is not available here'; }
+});
+document.addEventListener('keydown', e => {
+  if ($('live').hidden) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (e.key === 'Escape' && !document.fullscreenElement) { e.preventDefault(); closeLive(); return; }
+  if (['input','select','textarea'].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Space' && !e.repeat && tag !== 'button') { e.preventDefault(); e.stopImmediatePropagation(); $('lv-play').click(); }
+}, true);
+
+/* live script editor */
+const TYPE_NAME = {fx:'Fx', sx:'Sx', guide:'Raga chayal (guide)', free:'Free (you play)', notes:'Composed', arr:'From your arrangement'};
+function secAvs(sec){
+  const K = kalamOf(sec.kalam);
+  if (sec.segs[0] && sec.segs[0].type === 'arr'){
+    const which = sec.segs[0].which, list = which === 'second' ? S.arr.second : (S.arr[which].on ? [S.arr[which]] : []);
+    const U = CYC() * 4; return list.length * U * fillTimes(U, K.n) / (CYC() * K.n);
+  }
+  const U = secUnits2(sec); if (!U || U % PER2()) return 0;
+  return U * fillTimes(U, K.n) / (CYC() * K.n);
+}
+function segCheck(sg){
+  if (sg.type === 'free') return {ok:true, msg:`${sg.units} units · you play`};
+  if (sg.type === 'arr') return {ok:true, msg:''};
+  const p = parse(segSrc(sg));
+  if (p.bad.length) return {ok:false, msg:`Unknown: ${[...new Set(p.bad)].join(' ')}`};
+  if (!p.units.length) return {ok:false, msg:'Empty'};
+  const off = [...new Set(p.units.filter(u => u.kind === 'note' && !LRAGA[sg.raga || 'base'].allowed.includes(u.sw)).map(u => u.sw))];
+  return {ok:true, msg:`${p.units.length} units${off.length ? ` · ${off.join(' ')} is outside ${LRAGA[sg.raga || 'base'].name()}` : ''}`};
+}
+const ragaSel = (cur, attrs) => `<select ${attrs}>${LRAGA_KEYS.map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(LRAGA[k].name())}</option>`).join('')}</select>`;
+const FREE_LENS = [[32, 'one drutham (8 counts)'], [40, 'one laghu (10 counts)'], [72, 'one avartanam'], [144, 'two avartanams']];
+let scriptStore = null, scriptChain = Promise.resolve(), SCRIPT_SAVED = '', openSecs = new Set();
+const scriptDirty = () => JSON.stringify(SCRIPT) !== SCRIPT_SAVED;
+function scriptValid(){ return SCRIPT.sections.every(sec => secCheck(sec).ok && sec.segs.every(sg => segCheck(sg).ok)); }
+function updateScriptState(){
+  let total = 0; SCRIPT.sections.forEach(sec => { if (sec.on) total += secAvs(sec); });
+  $('sc-total').textContent = `${SCRIPT.sections.length} sections · ${total} avartanams · about ${Math.round(total * CYC() * 60 / S.bpm / 60)} min at ${S.bpm} counts per minute`;
+  $('sc-save').disabled = !scriptValid() || !scriptDirty(); $('sc-dirty').hidden = !scriptDirty();
+}
+function segEditorHTML(sec, si, sg, k){
+  const chk = segCheck(sg), h = LRAGA[sg.raga || 'base'] ? LRAGA[sg.raga || 'base'].hue : 215;
+  let ctl = '';
+  if (sg.type === 'fx' || sg.type === 'guide' || sg.type === 'notes' || sg.type === 'free') ctl += ragaSel(sg.raga || 'base', `data-f="raga" data-s="${si}" data-k="${k}" aria-label="Raga"`);
+  if (sg.type === 'sx') ctl += `<select data-f="key" data-s="${si}" data-k="${k}" aria-label="Second half">${LIB.second.map(p => `<option value="${esc(p.key)}"${p.key === sg.key ? ' selected' : ''}>${esc(p.id)}${p.d ? ' · ' + esc(p.d) : ''}</option>`).join('')}</select>`;
+  if (sg.type === 'free') ctl += `<select data-f="units" data-s="${si}" data-k="${k}" aria-label="Length">${FREE_LENS.map(([u, t]) => `<option value="${u}"${u === sg.units ? ' selected' : ''}>${t}</option>`).join('')}${FREE_LENS.some(x => x[0] === sg.units) ? '' : `<option value="${sg.units}" selected>${sg.units} units</option>`}</select>`;
+  const editable = sg.type === 'guide' || sg.type === 'notes' || (sg.type === 'fx' && sg.raga !== 'base');
+  const body = editable ? `<textarea rows="${Math.max(1, String(segSrc(sg)).split('\n').length)}" spellcheck="false" data-f="src" data-s="${si}" data-k="${k}" aria-label="${esc(segLabel(sg))}"></textarea>`
+    : sg.type === 'fx' ? `<p class="hint">Uses ${esc(fxPat().id)} from your patterns: <span class="sw">${prettyHTML(segSrc(sg))}</span></p>`
+    : sg.type === 'sx' ? `<p class="hint"><span class="sw">${prettyHTML(segSrc(sg))}</span></p>` : '';
+  return `<div class="sc-seg"><div class="sc-seg-top"><span class="lv-seg${sg.type === 'free' ? ' free' : ''}" style="--h:${h}">${esc(TYPE_NAME[sg.type])}</span>${ctl}<span class="pill ${chk.ok ? 'ok' : 'bad'}">${esc(chk.msg)}</span></div>${body}</div>`;
+}
+function renderScript(){
+  $('sc-fx').innerHTML = LIB.first.map(p => `<option value="${esc(p.key)}">${esc(p.id)}${p.d ? ' · ' + esc(p.d) : ''}</option>`).join('');
+  $('sc-fx').value = fxPat().key;
+  const N = SCRIPT.sections.length;
+  $('sc-steps').innerHTML = SCRIPT.sections.map((sec, si) => {
+    const chk = secCheck(sec), avs = secAvs(sec), arr = sec.segs[0] && sec.segs[0].type === 'arr';
+    const kal = `<select data-f="kalam" data-s="${si}" aria-label="Kalam">${[[1,'1st kalam'],[2,'2nd kalam'],[3,'3rd kalam']].map(([v, t]) => `<option value="${v}"${v === sec.kalam ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    const segs = arr ? `<p class="hint">${sec.segs[0].which === 'second' ? `Plays the ${S.arr.second.length} Fulls in your arrangement’s 2nd-kalam list.` : `Plays the arrangement’s ${sec.segs[0].which === 'first' ? '1st' : '3rd'}-kalam row${S.arr[sec.segs[0].which].on ? '' : ' (switched off there)'}.`} Kalam is set here.</p>`
+      : sec.segs.map((sg, k) => segEditorHTML(sec, si, sg, k)).join('');
+    return `<details class="sc-step${sec.on ? '' : ' off'}" data-s="${si}"${openSecs.has(sec.id) ? ' open' : ''}>
+      <summary><span class="sc-num">${si + 1}</span><span class="sc-title">${esc(secTitle(sec))}</span><span class="hz">${esc(kalamOf(sec.kalam).name)} · ${chk.ok ? avs + ' avartanam' + (avs === 1 ? '' : 's') : '⚠ ' + esc(chk.msg)}</span></summary>
+      <div class="sc-body">
+        <div class="sc-tools">
+          <label class="sc-on"><input type="checkbox" data-f="on" data-s="${si}" ${sec.on ? 'checked' : ''}> Play this section</label>
+          ${kal}
+          <input type="text" data-f="title" data-s="${si}" maxlength="80" placeholder="${esc(autoTitle(sec))}" aria-label="Section name">
+          <div class="aops"><button data-op="up" data-s="${si}" aria-label="Move up" ${si === 0 ? 'disabled' : ''}>↑</button><button data-op="down" data-s="${si}" aria-label="Move down" ${si === N - 1 ? 'disabled' : ''}>↓</button><button data-op="dup" data-s="${si}" aria-label="Duplicate" title="Duplicate">⧉</button><button data-op="del" data-s="${si}" aria-label="Delete section">✕</button></div>
+        </div>
+        ${chk.ok || arr ? '' : `<p class="pill bad" style="align-self:flex-start">${esc(chk.msg)}</p>`}
+        ${segs}
+      </div></details>`;
+  }).join('');
+  $('sc-steps').querySelectorAll('[data-f="title"]').forEach(inp => { inp.value = SCRIPT.sections[Number(inp.dataset.s)].title || ''; });
+  $('sc-steps').querySelectorAll('textarea[data-f="src"]').forEach(t => { t.value = segSrc(SCRIPT.sections[Number(t.dataset.s)].segs[Number(t.dataset.k)]); });
+  updateScriptState();
+}
+$('sc-steps').addEventListener('toggle', e => {
+  const d = e.target.closest && e.target.closest('details.sc-step'); if (!d) return;
+  const sec = SCRIPT.sections[Number(d.dataset.s)]; if (!sec) return;
+  if (d.open) openSecs.add(sec.id); else openSecs.delete(sec.id);
+}, true);
+$('sc-steps').addEventListener('click', e => {
+  const b = e.target.closest('button[data-op]'); if (!b) return;
+  const i = Number(b.dataset.s), L = SCRIPT.sections;
+  if (b.dataset.op === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+  else if (b.dataset.op === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+  else if (b.dataset.op === 'dup') { const c = clone(L[i]); c.id = newSecId(); L.splice(i + 1, 0, c); openSecs.add(c.id); }
+  else if (b.dataset.op === 'del') {
+    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = '?'; b.title = 'Click again to delete'; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.textContent = '✕'; } }, 3000); return; }
+    L.splice(i, 1);
+  } else return;
+  renderScript();
+});
+$('sc-steps').addEventListener('change', e => {
+  const t = e.target, f = t.dataset.f; if (!f || f === 'src' || f === 'title') return;
+  const sec = SCRIPT.sections[Number(t.dataset.s)]; if (!sec) return;
+  if (f === 'on') sec.on = t.checked;
+  else if (f === 'kalam') sec.kalam = Number(t.value);
+  else {
+    const sg = sec.segs[Number(t.dataset.k)]; if (!sg) return;
+    if (f === 'raga'){
+      const old = sg.raga || 'base', nw = t.value, pre = {fx:'fx.', guide:'ch.', notes:'seq.'}[sg.type];
+      // swap in the new raga's composition if the old one was untouched
+      if (pre && sg.type !== 'fx' ? (sg.src === LSRC[pre + old] && LSRC[pre + nw]) : false) sg.src = LSRC[pre + nw];
+      if (sg.type === 'fx') { if (nw === 'base') delete sg.src; else if (sg.src == null || sg.src === LSRC['fx.' + old]) sg.src = LSRC['fx.' + nw] || fxPat().src; }
+      sg.raga = nw;
+    }
+    else if (f === 'key') sg.key = t.value;
+    else if (f === 'units') sg.units = Number(t.value);
+  }
+  renderScript();
+});
+$('sc-steps').addEventListener('input', e => {
+  const t = e.target, f = t.dataset.f, sec = SCRIPT.sections[Number(t.dataset.s)]; if (!sec) return;
+  if (f === 'title') { sec.title = t.value; const d = t.closest('details'); d.querySelector('.sc-title').textContent = secTitle(sec); updateScriptState(); return; }
+  if (f !== 'src') return;
+  const sg = sec.segs[Number(t.dataset.k)]; sg.src = t.value;
+  const chk = segCheck(sg), pill = t.closest('.sc-seg').querySelector('.pill'); pill.className = 'pill ' + (chk.ok ? 'ok' : 'bad'); pill.textContent = chk.msg;
+  const sc = secCheck(sec), d = t.closest('details');
+  d.querySelector('summary .hz').textContent = `${kalamOf(sec.kalam).name} · ${sc.ok ? secAvs(sec) + ' avartanam' + (secAvs(sec) === 1 ? '' : 's') : '⚠ ' + sc.msg}`;
+  updateScriptState();
+});
+$('sc-add').innerHTML = '<option value="">Add a section…</option>' + Object.entries(TEMPLATES).map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join('');
+$('sc-add').addEventListener('change', e => {
+  const t = TEMPLATES[e.target.value]; e.target.value = ''; if (!t) return;
+  const sec = t.make(); SCRIPT.sections.push(sec); openSecs.add(sec.id); renderScript();
+  const d = $('sc-steps').querySelector(`details[data-s="${SCRIPT.sections.length - 1}"]`); if (d) d.scrollIntoView({block:'nearest'});
+  scNote(`Added “${secTitle(sec)}” at the end. Move it with ↑ ↓.`);
+});
+$('sc-fx').addEventListener('change', e => { SCRIPT.fx = e.target.value; renderScript(); });
+function scNote(msg, err){ const el = $('sc-note'); el.textContent = msg; el.classList.toggle('err', !!err); }
+function sanitizeScript(d){
+  if (!d || typeof d !== 'object' || d.v !== 2 || !Array.isArray(d.sections)) return null;
+  const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : undefined;
+  const sections = d.sections.slice(0, 80).map(s => {
+    if (!s || !Array.isArray(s.segs) || !s.segs.length) return null;
+    const segs = s.segs.slice(0, 16).map(g => {
+      if (!g || !['arr','fx','sx','guide','free','notes'].includes(g.type)) return null;
+      const out = {type:g.type};
+      if (g.type === 'arr') { out.which = ['second','first','third'].includes(g.which) ? g.which : 'second'; return out; }
+      if (g.type !== 'sx') out.raga = LRAGA_KEYS.includes(g.raga) ? g.raga : 'base';
+      if (g.type === 'sx') out.key = str(g.key, 40) || 'S0';
+      if (g.type === 'free') { out.units = Math.max(4, Math.min(1152, Math.round(Number(g.units) || 72))); out.name = str(g.name, 60) || 'free style'; }
+      if (g.type === 'notes') out.name = str(g.name, 60) || '';
+      if (g.src != null && g.type !== 'sx' && !(g.type === 'fx' && out.raga === 'base')) out.src = str(g.src, 3000) || '';
+      return out;
+    }).filter(Boolean);
+    if (!segs.length) return null;
+    return {id:str(s.id, 40) || newSecId(), title:str(s.title, 80) || '', kalam:[1,2,3].includes(Number(s.kalam)) ? Number(s.kalam) : 2, on:s.on !== false, segs};
+  }).filter(Boolean);
+  return {v:2, fx:str(d.fx, 40) || 'F1', sections};
+}
+$('sc-save').addEventListener('click', () => {
+  if (!scriptValid()) return;
+  const body = {...clone(SCRIPT), savedAt:new Date().toISOString()};
+  SCRIPT_SAVED = JSON.stringify(SCRIPT);
+  try { localStorage.setItem('pallavi-script-v2', JSON.stringify(body)); } catch(e) {}
+  updateScriptState();
+  if (!scriptStore) { scNote('Saved in this browser.'); return; }
+  scNote('Saving…');
+  scriptChain = scriptChain.then(() => scriptStore.set(body)).then(() => scNote('Saved. The script opens the same way on any device.'),
+    e => scNote(e && e.code === 'invalid_argument' ? 'You can play this script but not save changes here. Kept in this browser.' : 'Could not save just now. Kept in this browser; save again later.', true));
+});
+$('sc-reset').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Replace the whole script?'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Restore the composed script'; }, 4000); return; }
+  b.dataset.armed = ''; b.textContent = 'Restore the composed script';
+  SCRIPT = {v:2, fx:SCRIPT.fx, sections:defaultSections()}; openSecs.clear(); renderScript(); scNote('Composed script restored. Press Save script to keep it.');
+});
+async function initScriptStore(){
+  let db = null;
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch(e) { db = null; }
+  const local = () => { try { const d = sanitizeScript(JSON.parse(localStorage.getItem('pallavi-script-v2') || 'null')); if (d) { SCRIPT = d; SCRIPT_SAVED = JSON.stringify(d); } } catch(e) {} renderScript(); };
+  if (!db) { local(); scNote('Script edits are saved in this browser only.'); return; }
+  try { scriptStore = db.doc('library/script2'); } catch(e) { scriptStore = null; local(); return; }
+  scriptStore.onSnapshot(snap => {
+    if (snap.exists) { const d = sanitizeScript(snap.data()); if (d && !scriptDirty()) { SCRIPT = d; SCRIPT_SAVED = JSON.stringify(d); renderScript(); } }
+    else renderScript();
+  }, () => scNote('The saved script is unavailable right now.', true));
+}
+SCRIPT_SAVED = JSON.stringify(SCRIPT);
+
 /* ---------- controls ---------- */
 $('kattai').innerHTML = KATTAI.map((k,i) => `<option value="${i}">${k[0]} · ${k[1]}</option>`).join('');
-$('kriya').innerHTML = KRIYA.map((k,i) => `<div class="kr${i===5||i===7?' gap':''}" data-b="${i}"><b>${k[0]}</b>${k[1]}</div>`).join('');
+$('kriya').innerHTML = $('lv-kriya').innerHTML = KRIYA.map((k,i) => `<div class="kr${i===5||i===7?' gap':''}" data-b="${i}"><b>${k[0]}</b>${k[1]}</div>`).join('');
 function segInit(id, key, onChange){
   const el = $(id);
   const sync = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S[key])));
@@ -1262,7 +1833,7 @@ function syncInputs(){
   updateHz();
 }
 $('play').addEventListener('click', () => P.playing ? stop() : start(S.sel, true));
-const step = d => { const i = (P.playing ? P.si : S.sel) + d; if (i < 0 || i >= SEQ.length) return; P.playing ? start(i, false) : select(i); };
+const step = d => { const i = (PA() ? P.si : S.sel) + d; if (i < 0 || i >= SEQ.length) return; PA() ? start(i, false) : select(i); };
 $('prev').addEventListener('click', () => step(-1));
 $('next').addEventListener('click', () => step(1));
 document.addEventListener('keydown', e => {
@@ -1284,7 +1855,7 @@ $('tala').addEventListener('change', e => { S.tala = e.target.checked; save(); }
 $('countin').addEventListener('change', e => { S.countin = e.target.checked; save(); });
 $('drone').addEventListener('change', e => { S.drone = e.target.checked; if (S.drone) { ensureAudio(); D.next = ctx.currentTime + .05; D.idx = 0; } });
 [['v-mel','vmel'],['v-tala','vtala'],['v-drone','vdrone']].forEach(([id, key]) => $(id).addEventListener('input', e => { S[key] = Number(e.target.value); save(); applyVolumes(); }));
-segInit('loop', 'loop', () => { if (P.playing && P.ending && S.loop !== 'off') { P.ending = false; vq = vq.filter(v => v.type !== 'end'); if (P.si >= SEQ.length) P.si = 0; } });
+segInit('loop', 'loop', () => { if (P.playing && P.ending && S.loop !== 'off') { P.ending = false; vq = vq.filter(v => v.type !== 'end'); if (P.si >= Q().length) P.si = 0; } });
 segInit('karvai', 'karvai');
 segInit('tuning', 'tuning');
 function renderRagaFact(){ $('raga-fact').innerHTML = `Raga <b>${esc(RAGA()[0].replace(/ \(\d+\)$/, ''))}</b> (${RAGA()[6]}) · <span class="sw">${ragaScale()}</span>`; }
@@ -1292,18 +1863,21 @@ $('raga').innerHTML = ragaOptions();
 $('raga').addEventListener('change', e => { S.raga = Number(e.target.value); save(); renderRagaFact(); });
 $('scheme').addEventListener('change', e => {
   S.scheme = e.target.value; save(); renderSeq();
-  renderGrid(P.playing ? SEQ[P.si] : SEQ[S.sel]); lastCell = null; lastBeat = null;
+  renderGrid(PA() ? SEQ[P.si] : SEQ[S.sel]); lastCell = null; lastBeat = null; if (!$('live').hidden) renderLive();
 });
 segInit('kalai', 'kalai', () => {
-  const cur = P.playing ? P.si : S.sel;
-  buildSeq(); renderSeq();
-  if (P.playing) start(Math.min(cur, SEQ.length - 1), false); else { renderGrid(SEQ[S.sel]); showIdle(); }
+  const cur = PA() ? P.si : S.sel;
+  buildSeq(); renderSeq(); if (typeof renderScript === 'function') renderScript();
+  if (P.playing && P.mode === 'live') { stop(); renderLive(); }
+  if (PA()) start(Math.min(cur, SEQ.length - 1), false); else { renderGrid(SEQ[S.sel]); showIdle(); }
 });
 
 syncInputs();
 buildSeq(); renderSeq(); renderPatterns(); renderGrid(SEQ[S.sel]); showIdle(); scrollSeqTo(S.sel);
 renderArrPick();
 initStore();
+$('lv-follow').checked = S.follow !== false;
+initScriptStore();
 })();
 </script>
 

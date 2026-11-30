@@ -230,7 +230,17 @@ details.more[open] summary{margin-bottom:14px}
 body.live-open{overflow:hidden}
 .sc-steps{display:flex;flex-direction:column;gap:6px}
 .sc-step{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.sc-step summary{cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.sc-step summary{cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.sc-step.off summary{opacity:.55}
+.sc-num{font-size:.78rem;font-weight:600;min-width:1.9em;text-align:center;padding:1px 6px;border-radius:6px;background:var(--ink);color:#fff;font-variant-numeric:tabular-nums}
+.sc-step.off .sc-num{background:var(--muted)}
+.sc-title{font-weight:600;min-width:0}
+.sc-body{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.sc-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sc-tools select{width:auto;min-height:34px;padding:4px 8px}
+.sc-tools input[type=text]{flex:1 1 14em;width:auto;min-height:34px;padding:4px 8px}
+.sc-on{display:flex;gap:6px;align-items:center;font-size:.9rem;cursor:pointer}
+.sc-seg-top select{width:auto;min-height:32px;padding:3px 6px;font-size:.85rem}
 .sc-step summary label{display:flex;gap:6px;align-items:baseline;cursor:pointer;min-width:0}
 .sc-seg{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .sc-seg-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
@@ -374,11 +384,13 @@ body.live-open{overflow:hidden}
       <h2 id="sc-h">Live script</h2>
       <div class="ed-actions"><span class="tag" id="sc-dirty" hidden>Unsaved changes</span><button class="btn primary" id="open-live-2">Open live player</button></div>
     </div>
-    <p class="hint">The whole RTP run in one go: your arrangement's Fulls in 2nd kalam, then 3rd and 1st kalam, then the kalpanaswaram, raga chayal and ragamalika steps, the gopuccham, the climb up and the korvai. Free parts play only the tala and tanpura; the chayal guides play only if you switch them on in the player. Composed for 2-kalai.</p>
+    <p class="hint">The whole RTP run in one go, section by section. Free parts play only the tala and tanpura; raga chayal guides play only if you switch them on in the player. Composed for 2-kalai.</p>
     <div class="controls" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <div class="field"><label for="sc-fx">Fx used in the script</label><select id="sc-fx"></select></div>
+      <div class="field"><label for="sc-add">Add a section</label><select id="sc-add"></select></div>
       <div class="field"><span class="lbl">Length</span><span id="sc-total"></span></div>
     </div>
+    <p class="hint">Open a section to move it ↑ ↓, duplicate ⧉ or delete ✕ it, switch it off, choose its kalam, and edit its parts. In 3rd kalam a section shorter than an avartanam repeats to fill the cycle.</p>
     <div class="sc-steps" id="sc-steps"></div>
     <div class="ed-actions"><button class="btn primary" id="sc-save">Save script</button><button class="btn danger" id="sc-reset">Restore the composed script</button></div>
     <p class="store-note" id="sc-note"></p>
@@ -1341,6 +1353,7 @@ const LRAGA = {
   kalyani:{name:() => 'Kalyani', t:() => ['R2','G3','M2','D2','N3'], allowed:'srgmpdn', hue:150},
   madhyamavathi:{name:() => 'Madhyamavathi', t:() => ['R2','G2','M1','D2','N2'], allowed:'srmpn', hue:270},
 };
+const LRAGA_KEYS = Object.keys(LRAGA);
 const semiFor = (t, sw) => sw === 's' ? 0 : sw === 'p' ? 7 : SW[t[{r:0, g:1, m:2, d:3, n:4}[sw]]];
 const semiU = u => u.rgk && u.rgk !== 'base' && LRAGA[u.rgk] ? semiFor(LRAGA[u.rgk].t(), u.sw) : semiOf(u.sw);
 const LSRC = {
@@ -1349,88 +1362,145 @@ const LSRC = {
   'fx.abheri':"s',n,d,p,m,; n,d,p,m,; g,m,p,n,; ;;;;",
   'fx.kalyani':"s',n,d,p,m,; n,d,p,m,; r,g,m,p,; ;;;;",
   'fx.madhyamavathi':"s',n,p,m,r,; n,p,m,r,; s,r,m,p,; ;;;;",
-  // raga chayal guides for the drutham (32 units)
+  // raga chayal guides for one drutham (32 units)
+  'ch.base':"s',ndp,m, gmpdn,s', r's'ndpm,g, mgrs,,,,",
   'ch.mohanam':"g,,pd,s', dpg,r,s, gpds'r',g', r's'dpg,r,",
   'ch.abheri':"g,mpn,s', ndp,mgr, sgmpns'g', r's'ndpm,,",
   'ch.kalyani':"n.rgmd,n, s',ndp,m, gmdns'r'g', r's'ndpmg,",
   'ch.madhyamavathi':"r,mpn,s', npm,r,s, rmpns'r'm', r's'npmr,,",
-  // kalpanaswaram: drutham (4 + 4 + 4 + 5 + 5 + 5 + 5 = 32) and one avartanam (15 + 18 + 21 + 18 = 72)
-  'kd.mohanam':"srgp rgpd gpds' srgpd rgpds' gpds'r' pds'r'g'",
-  'ka.mohanam':"g'r's'dp r's'dpg s'dpgr\ng'r',s'dp r's',dpg s'd,pgr\ng',r',s'dp r',s',dpg s',d,pgr\ng'r's'dp r's',dpg s',d,pgr",
-  'kd.abheri':"sgmp gmpn mpns' sgmpn gmpns' mpns'g' pns'g'm'",
-  'ka.abheri':"s'ndpm ndpmg dpmgr\ns'n,dpm nd,pmg dp,mgr\ns',n,dpm n,d,pmg d,p,mgr\ns'ndpm nd,pmg d,p,mgr",
-  'kd.kalyani':"srgm rgmp gmpd mpdns' pdns'r' dns'r'g' ns'r'g'm'",
-  'ka.kalyani':"m'g'r's'n g'r's'nd r's'ndp\nm'g',r's'n g'r',s'nd r's',ndp\nm',g',r's'n g',r',s'nd r',s',ndp\nm'g'r's'n g'r',s'nd r',s',ndp",
-  'kd.madhyamavathi':"srmp rmpn mpns' srmpn rmpns' mpns'r' pns'r'm'",
-  'ka.madhyamavathi':"m'r's'np r's'npm s'npmr\nm'r',s'np r's',npm s'n,pmr\nm',r',s'np r',s',npm s',n,pmr\nm'r's'np r's',npm s',n,pmr",
-  // ragamalika laghu: two counts per raga
+  // one-avartanam sequences: four descending 5-swara groups, then with one and two karvais (20 + 24 + 28 = 72)
+  'seq.mohanam':"g'r's'dp r's'dpg s'dpgr dpgrs\ng'r',s'dp r's',dpg s'd,pgr dp,grs\ng',r',s'dp r',s',dpg s',d,pgr d,p,grs",
+  'seq.base':"s'ndpm ndpmg dpmgr pmgrs\ns'n,dpm nd,pmg dp,mgr pm,grs\ns',n,dpm n,d,pmg d,p,mgr p,m,grs",
+  'seq.abheri':"s'ndpm ndpmg dpmgr pmgrs\ns'n,dpm nd,pmg dp,mgr pm,grs\ns',n,dpm n,d,pmg d,p,mgr p,m,grs",
+  'seq.kalyani':"s'ndpm ndpmg dpmgr pmgrs\ns'n,dpm nd,pmg dp,mgr pm,grs\ns',n,dpm n,d,pmg d,p,mgr p,m,grs",
+  'seq.madhyamavathi':"m'r's'np r's'npm s'npmr npmrs\nm'r',s'np r's',npm s'n,pmr np,mrs\nm',r',s'np r',s',npm s',n,pmr n,p,mrs",
+  // ragamalika laghu (two counts per raga), gopuccham, srotovaha, korvai
   'rm.mohanam':"srgprgpd", 'rm.abheri':"gmpnmpns'", 'rm.kalyani':"srgmrgmp", 'rm.madhyamavathi':"rmpnmpns'", 'rm.base':"srgmpdns'",
   'gop':"g'r's'ndpmgrs ,\ns'ndpmgrs ,\ndpmgrs ,\nmgrs ,",
   'sro':"srgm ,,\nsrgm rgmp ,,\nsrgm rgmp gmpd ,,\nsrgm rgmp gmpd mpdn ,,\nsrgm rgmp gmpd mpdn pdns' ,,,,",
   'korvai':"g'r's'nd r's'ndp s'ndpm\ng'r',s'nd r's',ndp s'n,dpm\ng',r',s'nd r',s',ndp s',n,dpm\ns,r,g,mpd r,g,m,pdn g,m,p,dns'\nsrgmp rgmpd gmpdn\nsr,gmp rg,mpd gm,pdn\ns,r,gmp r,g,mpd g,m,pdn\ng',r',s',ndp r',s',n,dpm s',n,d,pmg\ng'r's'nd r's'ndp s'ndpm\ng'r',s'nd r's',ndp s'n,dpm\ng',r',s'nd r',s',ndp s',n,dpm",
 };
-let SCRIPT = {fx:'F1', on:{}, src:{}};
-const LK2 = KALAMS[0], LK1 = KALAMS[1], LK3 = KALAMS[2];
-const FX = (raga, label, reps) => ({type:'fx', raga, key: raga === 'base' ? null : 'fx.' + raga, counts:10, reps:reps || 1, label});
-const NOTES = (key, raga, counts, label) => ({type:'notes', key, raga, counts, label});
-const GUIDE = (key, raga, counts, label) => ({type:'guide', key, raga, counts, label});
-const FREE = (counts, label) => ({type:'free', counts, label});
-function scriptSteps(){
-  const fxName = (LIB.first.find(p => p.key === SCRIPT.fx) || LIB.first[0]).id, B = LRAGA.base.name();
-  const kalpana = (r, nm) => ({id:r, title:`${nm} · ${fxName} and kalpanaswaram`, K:LK2, segs:[FX(r, `Laghu · ${fxName} in ${nm}`), NOTES('kd.' + r, r, 8, `Drutham · kalpanaswaram in ${nm}`), NOTES('ka.' + r, r, 18, `Avartanam · kalpanaswaram in ${nm}`)]});
-  const chayal = (from, fromNm, to, toNm) => ({id:'ch-' + to, title:`${fxName} in ${fromNm}, then raga chayal of ${toNm}`, K:LK2, segs:[FX(from, `Laghu · ${fxName} in ${fromNm}`), GUIDE('ch.' + to, to, 8, `Drutham · your raga chayal of ${toNm}`)]});
-  return [
-    {id:'arr2', type:'arr', which:'second', title:'2nd kalam · the Fulls in your arrangement', K:LK2},
-    {id:'arr3', type:'arr', which:'third', title:'3rd kalam · Full', K:LK3},
-    {id:'arr1', type:'arr', which:'first', title:'1st kalam · Full', K:LK1},
-    {id:'k3', title:`3rd kalam ${fxName} in the laghu, your kalpanaswaram in the drutham`, K:LK3, segs:[FX('base', `Laghu · ${fxName} twice in 3rd kalam`, 2), FREE(8, 'Drutham · your kalpanaswaram in 3rd kalam')]},
-    {id:'kal', title:`${fxName}, then your kalpanaswaram in ${B}`, K:LK2, segs:[FX('base', `Laghu · ${fxName} in ${B}`), FREE(8, 'Drutham · your kalpanaswaram'), FREE(18, 'Full avartanam · your kalpanaswaram')]},
-    chayal('base', B, 'mohanam', 'Mohanam'), kalpana('mohanam', 'Mohanam'),
-    chayal('mohanam', 'Mohanam', 'abheri', 'Abheri'), kalpana('abheri', 'Abheri'),
-    chayal('abheri', 'Abheri', 'kalyani', 'Kalyani'), kalpana('kalyani', 'Kalyani'),
-    chayal('kalyani', 'Kalyani', 'madhyamavathi', 'Madhyamavathi'), kalpana('madhyamavathi', 'Madhyamavathi'),
-    {id:'rm', title:`Ragamalika laghu, gopuccham in ${B} for the drutham`, K:LK2, segs:[
-      NOTES('rm.mohanam', 'mohanam', 2, 'Mohanam'), NOTES('rm.abheri', 'abheri', 2, 'Abheri'), NOTES('rm.kalyani', 'kalyani', 2, 'Kalyani'),
-      NOTES('rm.madhyamavathi', 'madhyamavathi', 2, 'Madhyamavathi'), NOTES('rm.base', 'base', 2, B), NOTES('gop', 'base', 8, 'Drutham · gopuccham')]},
-    {id:'sro', title:'Going up · srotovaha', K:LK2, segs:[NOTES('sro', 'base', 18, 'Srotovaha · one avartanam')]},
-    {id:'korvai', title:'Korvai', K:LK2, segs:[NOTES('korvai', 'base', 54, 'Korvai · three avartanams')]},
+const LK2 = KALAMS[0];
+const kalamOf = k => KALAMS.find(x => x.k === Number(k)) || LK2;
+// segment builders
+const sARR = which => ({type:'arr', which});
+const sFX = raga => raga === 'base' ? {type:'fx', raga} : {type:'fx', raga, src:LSRC['fx.' + raga]};
+const sSX = key => ({type:'sx', key});
+const sGUIDE = raga => ({type:'guide', raga, src:LSRC['ch.' + raga]});
+const sFREE = (units, name, raga) => ({type:'free', units, name, raga:raga || 'base'});
+const sNOTES = (raga, src, name) => ({type:'notes', raga, src, name:name || ''});
+let secSeq = 0;
+const newSecId = () => 'x' + Date.now().toString(36) + (secSeq++).toString(36);
+const SEC = (kalam, segs, title) => ({id:newSecId(), title:title || '', kalam, on:true, segs});
+const TEMPLATES = {
+  arr2:{name:'Your arrangement’s Fulls', make:() => SEC(2, [sARR('second')])},
+  arr1:{name:'Full from the arrangement’s 1st-kalam row', make:() => SEC(1, [sARR('first')])},
+  arr3:{name:'Full from the arrangement’s 3rd-kalam row', make:() => SEC(3, [sARR('third')])},
+  full:{name:'Full · Fx + Sx', make:() => SEC(2, [sFX('base'), sSX(LIB.second[0].key)])},
+  fxkal:{name:'Fx, then your kalpanaswaram in the drutham', make:() => SEC(2, [sFX('base'), sFREE(32, 'your kalpanaswaram')])},
+  fxchayal:{name:'Fx, then raga chayal in the drutham', make:() => SEC(2, [sFX('base'), sGUIDE('mohanam')])},
+  free:{name:'Free style · one avartanam', make:() => SEC(2, [sFREE(72, 'free style')])},
+  seq:{name:'Sequence · one avartanam (20 + 24 + 28)', make:() => SEC(2, [sNOTES('base', LSRC['seq.base'], 'Sequence')])},
+  rm:{name:'Ragamalika laghu + gopuccham', make:() => SEC(2, [sNOTES('mohanam', LSRC['rm.mohanam']), sNOTES('abheri', LSRC['rm.abheri']), sNOTES('kalyani', LSRC['rm.kalyani']), sNOTES('madhyamavathi', LSRC['rm.madhyamavathi']), sNOTES('base', LSRC['rm.base']), sNOTES('base', LSRC['gop'], 'Gopuccham')])},
+  sro:{name:'Srotovaha · going up', make:() => SEC(2, [sNOTES('base', LSRC['sro'], 'Srotovaha')])},
+  korvai:{name:'Korvai · three avartanams', make:() => SEC(2, [sNOTES('base', LSRC['korvai'], 'Korvai')])},
+};
+function defaultSections(){
+  const out = [
+    TEMPLATES.arr2.make(), TEMPLATES.arr1.make(), TEMPLATES.arr3.make(),
+    SEC(2, [sFX('base'), sFREE(32, 'your kalpanaswaram')]),
+    SEC(2, [sFX('base'), sSX('S0'), sNOTES('base', LSRC['seq.base'], 'Sequence')]),
   ];
+  [['base','mohanam'], ['mohanam','abheri'], ['abheri','kalyani'], ['kalyani','madhyamavathi']].forEach(([from, to]) => {
+    out.push(SEC(2, [sFX(from), sGUIDE(to)]));
+    out.push(SEC(2, [sFREE(72, 'free style', to)]));
+    out.push(SEC(2, [sNOTES(to, LSRC['seq.' + to], 'Sequence')]));
+  });
+  out.push(TEMPLATES.rm.make(), TEMPLATES.sro.make(), TEMPLATES.korvai.make());
+  return out;
 }
-const segSrc = sg => sg.type === 'free' ? '' : sg.raga === 'base' && sg.type === 'fx'
-  ? (LIB.first.find(p => p.key === SCRIPT.fx) || LIB.first[0]).src
-  : (SCRIPT.src[sg.key] != null ? SCRIPT.src[sg.key] : LSRC[sg.key]);
+let SCRIPT = {v:2, fx:'F1', sections:defaultSections()};
+const fxPat = () => LIB.first.find(p => p.key === SCRIPT.fx) || LIB.first[0];
+const PER2 = () => CYC() * 4;   // units in one avartanam at 2nd kalam
+function segSrc(sg){
+  if (sg.type === 'fx') return sg.raga === 'base' ? fxPat().src : (sg.src != null ? sg.src : LSRC['fx.' + sg.raga] || '');
+  if (sg.type === 'sx') return (LIB.second.find(p => p.key === sg.key) || LIB.second[0]).src;
+  return sg.src || '';
+}
+function segUnits(sg){
+  if (sg.type === 'free') return Array.from({length:sg.units}, () => ({kind:'free', txt:''}));
+  return parse(segSrc(sg)).units.map(u => ({...u, rgk:sg.raga || 'base', guide:sg.type === 'guide'}));
+}
+function segLabel(sg){
+  const R = LRAGA[sg.raga || 'base'].name();
+  switch (sg.type){
+    case 'fx': return `${fxPat().id} in ${R}`;
+    case 'sx': return (LIB.second.find(p => p.key === sg.key) || {id:'?'}).id + ` in ${LRAGA.base.name()}`;
+    case 'guide': return `raga chayal of ${R}`;
+    case 'free': return `${sg.name || 'free'}${sg.raga && sg.raga !== 'base' ? ' in ' + R : ''}`;
+    case 'arr': return sg.which === 'second' ? 'your arrangement’s Fulls' : `Full from the ${sg.which === 'first' ? '1st' : '3rd'}-kalam row`;
+    default: return sg.name ? `${sg.name} in ${R}` : R;
+  }
+}
+function posPrefix(start, len){
+  const per = PER2(), lag = 10 * 4 * (KALAI() / 2), dr = per - lag;
+  if (start % per === 0 && len === lag) return 'Laghu · ';
+  if (start % per === lag && len === dr) return 'Drutham · ';
+  if (start % per === 0 && len % per === 0) return len === per ? 'Avartanam · ' : `${len / per} avartanams · `;
+  return '';
+}
+function autoTitle(sec){
+  if (sec.segs[0] && sec.segs[0].type === 'arr') return segLabel(sec.segs[0]).replace(/^./, c => c.toUpperCase());
+  let parts = sec.segs.map(segLabel);
+  if (sec.segs.length >= 2 && sec.segs[0].type === 'fx' && sec.segs[0].raga === 'base' && sec.segs[1].type === 'sx')
+    parts = [`${fxPat().id} + ${segLabel(sec.segs[1]).replace(/ in .*$/, '')}`, ...parts.slice(2)];
+  if (sec.segs.length >= 5 && sec.segs.slice(0, 5).every(s => s.type === 'notes' && !s.name)) return 'Ragamalika laghu, then ' + parts.slice(5).join(', then ');
+  const t = parts.join(', then '); return t.charAt(0).toUpperCase() + t.slice(1);
+}
+const secTitle = sec => sec.title && sec.title.trim() ? sec.title.trim() : autoTitle(sec);
+function secUnits2(sec){ return sec.segs.reduce((a, sg) => a + (sg.type === 'free' ? sg.units : parse(segSrc(sg)).units.length), 0); }
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function secCheck(sec){
+  if (sec.segs[0] && sec.segs[0].type === 'arr') return {ok:true};
+  const U = secUnits2(sec), per = PER2();
+  if (!U) return {ok:false, msg:'Empty'};
+  if (U % per) return {ok:false, msg:`${U} units · ${per - U % per} short of ${Math.ceil(U / per)} avartanam${Math.ceil(U / per) === 1 ? '' : 's'}`};
+  return {ok:true, msg:`${U} units = ${U / per} avartanam${U / per === 1 ? '' : 's'} in 2nd kalam ✓`};
+}
+function fillTimes(U, n){ const counts = U / n, cyc = CYC(); return Number.isInteger(counts) ? cyc / gcd(counts, cyc) : 1; }
 let LIVE = [];
 function buildLive(){
   LIVE = [];
   const add = e => { e.i = LIVE.length; LIVE.push(e); };
-  scriptSteps().forEach((st, sn) => {
-    if (SCRIPT.on[st.id] === false) return;
-    if (st.type === 'arr'){
-      const list = st.which === 'second' ? S.arr.second : (S.arr[st.which].on ? [S.arr[st.which]] : []);
+  SCRIPT.sections.forEach((sec, sn) => {
+    if (!sec.on) return;
+    const K = kalamOf(sec.kalam), title = secTitle(sec), step = {type: sec.segs[0] && sec.segs[0].type === 'arr' ? 'arr' : 'sec', title};
+    if (step.type === 'arr'){
+      const which = sec.segs[0].which;
+      const list = which === 'second' ? S.arr.second : (S.arr[which].on ? [S.arr[which]] : []);
       list.forEach((pr, r) => {
         const fi = fIndex(pr.f), sj = sIndex(pr.s); if (fi < 0 || sj < 0) return;
-        const fc = fillCycle(unitsFor(fi, sj), st.K.n), t = `${LIB.first[fi].id} + ${LIB.second[sj].id}`;
-        add({K:st.K, step:st, sn, title:t, sub: list.length > 1 ? `${r + 1} of ${list.length}` : '', fill:fc.fill,
-          units:fc.units.map(u => ({...u, rgk:'base', seg:0})),
-          segs:[{label: t + (fc.fill > 1 ? ` · played ${fc.fill}×` : ''), raga:'base', type:'notes', start:0, len:fc.units.length}]});
+        const base = unitsFor(fi, sj), k = fillTimes(base.length, K.n), t = `${LIB.first[fi].id} + ${LIB.second[sj].id}`;
+        let units = []; for (let c = 0; c < k; c++) units = units.concat(base.map((u, j) => ({...u, rgk:'base', seg:0, ...(c && j === 0 ? {g:true, sec:true} : {})})));
+        add({K, step, sec, sn, title:t, sub: list.length > 1 ? `${r + 1} of ${list.length}` : '', fill:k, units,
+          segs:[{label: t + (k > 1 ? ` · played ${k}×` : ''), raga:'base', type:'notes', start:0, len:units.length}]});
       });
       return;
     }
-    const units = [], segs = [];
-    st.segs.forEach((sg, k) => {
-      const len = sg.counts * st.K.n; let us;
-      if (sg.type === 'free') us = Array.from({length:len}, () => ({kind:'free', txt:''}));
-      else {
-        let p = parse(segSrc(sg)).units;
-        if (sg.reps > 1) p = [].concat(...Array.from({length:sg.reps}, (_, r) => r ? p.map((u, j) => j === 0 ? {...u, g:true, sec:true} : u) : p));
-        us = p.map(u => ({...u, rgk:sg.raga, guide:sg.type === 'guide'}));
-        if (us.length < len) us = us.concat(Array.from({length:len - us.length}, () => ({kind:'pad', txt:''})));
-        else if (us.length > len) us = us.slice(0, len);
-      }
-      us = us.map((u, j) => ({...u, seg:k, ...(j === 0 && units.length ? {g:true, sec:true} : {})}));
-      segs.push({...sg, start:units.length, len}); units.push(...us);
+    if (!secCheck(sec).ok) return;
+    const one = [], segs1 = [];
+    sec.segs.forEach((sg, k) => {
+      const us = segUnits(sg).map((u, j) => ({...u, seg:k, ...(j === 0 && one.length ? {g:true, sec:true} : {})}));
+      segs1.push({...sg, label: posPrefix(one.length, us.length) + segLabel(sg), start:one.length, len:us.length});
+      one.push(...us);
     });
-    add({K:st.K, step:st, sn, title:st.title, sub:'', fill:1, units, segs});
+    const times = fillTimes(one.length, K.n), units = [], segs = [];
+    for (let c = 0; c < times; c++){
+      const off = units.length;
+      segs1.forEach(sg => segs.push({...sg, start:sg.start + off, label: sg.label + (c ? ' (again)' : '')}));
+      units.push(...one.map((u, j) => ({...u, seg:u.seg + c * segs1.length, ...(c && j === 0 ? {g:true, sec:true} : {})})));
+    }
+    add({K, step, sec, sn, title, sub: times > 1 ? `played ${times}× to fill the cycle` : '', fill:times, units, segs});
   });
   let av = 0; LIVE.forEach(e => { e.av0 = av; e.avs = e.units.length / (CYC() * e.K.n); av += e.avs; }); LIVE.totalAv = av;
 }
@@ -1468,7 +1538,7 @@ function liveGridHTML(e){
   return h;
 }
 function segChips(e){
-  return e.segs.map(sg => `<span class="lv-seg${sg.type === 'free' ? ' free' : ''}${sg.type === 'guide' ? ' guide' : ''}" style="--h:${segHue(sg)}">${esc(sg.label)}${sg.type === 'free' || sg.label.includes(LRAGA[sg.raga].name()) ? '' : ' · ' + esc(LRAGA[sg.raga].name())}</span>`).join('');
+  return e.segs.map(sg => `<span class="lv-seg${sg.type === 'free' ? ' free' : ''}${sg.type === 'guide' ? ' guide' : ''}" style="--h:${segHue(sg)}">${esc(sg.label)}${sg.type === 'free' || sg.label.includes(LRAGA[sg.raga || 'base'].name()) ? '' : ' · ' + esc(LRAGA[sg.raga || 'base'].name())}</span>`).join('');
 }
 function renderLive(){
   buildLive();
@@ -1485,7 +1555,7 @@ function renderLive(){
     sec.querySelectorAll('.beat[data-ab]').forEach(el => { liveBeats[i][Number(el.dataset.ab)] = el; });
     sec.querySelectorAll('.avart[data-r]').forEach(el => { liveRows[i][Number(el.dataset.r)] = el; });
   });
-  $('lv-jump').innerHTML = LIVE.map(e => `<option value="${e.i}">${e.i + 1}. ${esc(e.title)}${e.step.type === 'arr' ? ' · ' + e.K.name : ''}</option>`).join('');
+  $('lv-jump').innerHTML = LIVE.map(e => `<option value="${e.i}">${e.i + 1}. ${esc(e.title)}${e.step.type === 'arr' || e.K.k !== 2 ? ' · ' + e.K.name : ''}</option>`).join('');
   liveCur = -1; liveRow = -1; liveCell = null; liveBeat = null;
   $('lv-total').textContent = `${LIVE.length} parts · ${LIVE.totalAv} avartanams · about ${Math.round(LIVE.totalAv * CYC() * 60 / S.bpm / 60)} min at ${S.bpm}`;
 }
@@ -1500,7 +1570,7 @@ function liveFocus(i){
   liveCur = i; const sec = $('lv-body').querySelector(`.lv-entry[data-li="${i}"]`);
   if (sec) sec.classList.add('cur');
   $('lv-jump').value = String(i);
-  const e = LIVE[i]; if (e) $('lv-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title}${e.step.type === 'arr' ? ' · ' + e.K.name : ''}`;
+  const e = LIVE[i]; if (e) $('lv-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title}${e.step.type === 'arr' || e.K.k !== 2 ? ' · ' + e.K.name : ''}`;
 }
 function liveUnit(ev){
   const e = LIVE[ev.si]; if (!e) return;
@@ -1570,74 +1640,155 @@ document.addEventListener('keydown', e => {
 }, true);
 
 /* live script editor */
-function stepAvs(st){
-  if (st.type === 'arr'){
-    const list = st.which === 'second' ? S.arr.second : (S.arr[st.which].on ? [S.arr[st.which]] : []);
-    const beats = 72 / st.K.n, fill = Math.max(1, Math.ceil(CYC() / beats));
-    return list.length * beats * fill / CYC();
+const TYPE_NAME = {fx:'Fx', sx:'Sx', guide:'Raga chayal (guide)', free:'Free (you play)', notes:'Composed', arr:'From your arrangement'};
+function secAvs(sec){
+  const K = kalamOf(sec.kalam);
+  if (sec.segs[0] && sec.segs[0].type === 'arr'){
+    const which = sec.segs[0].which, list = which === 'second' ? S.arr.second : (S.arr[which].on ? [S.arr[which]] : []);
+    const U = CYC() * 4; return list.length * U * fillTimes(U, K.n) / (CYC() * K.n);
   }
-  return st.segs.reduce((a, s) => a + s.counts, 0) / CYC();
+  const U = secUnits2(sec); if (!U || U % PER2()) return 0;
+  return U * fillTimes(U, K.n) / (CYC() * K.n);
 }
-function segCheck(sg, src, n){
-  if (sg.type === 'free') return {ok:true, msg:`${sg.counts} counts · you play`};
-  const p = parse(src), need = sg.counts * n * (sg.reps || 1) / (sg.reps || 1), len = p.units.length * (sg.reps || 1);
-  const want = sg.counts * n;
-  const bad = p.bad.length ? `Unknown: ${[...new Set(p.bad)].join(' ')}` : '';
-  const off = [...new Set(p.units.filter(u => u.kind === 'note' && !LRAGA[sg.raga].allowed.includes(u.sw)).map(u => u.sw))];
-  if (bad) return {ok:false, msg:bad};
-  if (len !== want) return {ok:false, msg:`${len} of ${want} units`};
-  return {ok:true, msg:`${want} units ✓${off.length ? ` · note: ${off.join(' ')} is outside ${LRAGA[sg.raga].name()}` : ''}`};
+function segCheck(sg){
+  if (sg.type === 'free') return {ok:true, msg:`${sg.units} units · you play`};
+  if (sg.type === 'arr') return {ok:true, msg:''};
+  const p = parse(segSrc(sg));
+  if (p.bad.length) return {ok:false, msg:`Unknown: ${[...new Set(p.bad)].join(' ')}`};
+  if (!p.units.length) return {ok:false, msg:'Empty'};
+  const off = [...new Set(p.units.filter(u => u.kind === 'note' && !LRAGA[sg.raga || 'base'].allowed.includes(u.sw)).map(u => u.sw))];
+  return {ok:true, msg:`${p.units.length} units${off.length ? ` · ${off.join(' ')} is outside ${LRAGA[sg.raga || 'base'].name()}` : ''}`};
 }
-let scriptStore = null, scriptChain = Promise.resolve(), SCRIPT_SAVED = '';
-function scriptDirty(){ return JSON.stringify(SCRIPT) !== SCRIPT_SAVED; }
+const ragaSel = (cur, attrs) => `<select ${attrs}>${LRAGA_KEYS.map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(LRAGA[k].name())}</option>`).join('')}</select>`;
+const FREE_LENS = [[32, 'one drutham (8 counts)'], [40, 'one laghu (10 counts)'], [72, 'one avartanam'], [144, 'two avartanams']];
+let scriptStore = null, scriptChain = Promise.resolve(), SCRIPT_SAVED = '', openSecs = new Set();
+const scriptDirty = () => JSON.stringify(SCRIPT) !== SCRIPT_SAVED;
+function scriptValid(){ return SCRIPT.sections.every(sec => secCheck(sec).ok && sec.segs.every(sg => segCheck(sg).ok)); }
+function updateScriptState(){
+  let total = 0; SCRIPT.sections.forEach(sec => { if (sec.on) total += secAvs(sec); });
+  $('sc-total').textContent = `${SCRIPT.sections.length} sections · ${total} avartanams · about ${Math.round(total * CYC() * 60 / S.bpm / 60)} min at ${S.bpm} counts per minute`;
+  $('sc-save').disabled = !scriptValid() || !scriptDirty(); $('sc-dirty').hidden = !scriptDirty();
+}
+function segEditorHTML(sec, si, sg, k){
+  const chk = segCheck(sg), h = LRAGA[sg.raga || 'base'] ? LRAGA[sg.raga || 'base'].hue : 215;
+  let ctl = '';
+  if (sg.type === 'fx' || sg.type === 'guide' || sg.type === 'notes' || sg.type === 'free') ctl += ragaSel(sg.raga || 'base', `data-f="raga" data-s="${si}" data-k="${k}" aria-label="Raga"`);
+  if (sg.type === 'sx') ctl += `<select data-f="key" data-s="${si}" data-k="${k}" aria-label="Second half">${LIB.second.map(p => `<option value="${esc(p.key)}"${p.key === sg.key ? ' selected' : ''}>${esc(p.id)}${p.d ? ' · ' + esc(p.d) : ''}</option>`).join('')}</select>`;
+  if (sg.type === 'free') ctl += `<select data-f="units" data-s="${si}" data-k="${k}" aria-label="Length">${FREE_LENS.map(([u, t]) => `<option value="${u}"${u === sg.units ? ' selected' : ''}>${t}</option>`).join('')}${FREE_LENS.some(x => x[0] === sg.units) ? '' : `<option value="${sg.units}" selected>${sg.units} units</option>`}</select>`;
+  const editable = sg.type === 'guide' || sg.type === 'notes' || (sg.type === 'fx' && sg.raga !== 'base');
+  const body = editable ? `<textarea rows="${Math.max(1, String(segSrc(sg)).split('\n').length)}" spellcheck="false" data-f="src" data-s="${si}" data-k="${k}" aria-label="${esc(segLabel(sg))}"></textarea>`
+    : sg.type === 'fx' ? `<p class="hint">Uses ${esc(fxPat().id)} from your patterns: <span class="sw">${prettyHTML(segSrc(sg))}</span></p>`
+    : sg.type === 'sx' ? `<p class="hint"><span class="sw">${prettyHTML(segSrc(sg))}</span></p>` : '';
+  return `<div class="sc-seg"><div class="sc-seg-top"><span class="lv-seg${sg.type === 'free' ? ' free' : ''}" style="--h:${h}">${esc(TYPE_NAME[sg.type])}</span>${ctl}<span class="pill ${chk.ok ? 'ok' : 'bad'}">${esc(chk.msg)}</span></div>${body}</div>`;
+}
 function renderScript(){
   $('sc-fx').innerHTML = LIB.first.map(p => `<option value="${esc(p.key)}">${esc(p.id)}${p.d ? ' · ' + esc(p.d) : ''}</option>`).join('');
-  $('sc-fx').value = LIB.first.some(p => p.key === SCRIPT.fx) ? SCRIPT.fx : LIB.first[0].key;
-  const steps = scriptSteps(); let total = 0, allOk = true;
-  $('sc-steps').innerHTML = steps.map((st, sn) => {
-    const on = SCRIPT.on[st.id] !== false, avs = stepAvs(st); if (on) total += avs;
-    let body = '';
-    if (st.type === 'arr') body = `<p class="hint">Taken from your arrangement above (${st.which === 'second' ? S.arr.second.length + ' Fulls' : (S.arr[st.which].on ? esc((LIB.first.find(p => p.key === S.arr[st.which].f) || {id:'?'}).id + ' + ' + (LIB.second.find(p => p.key === S.arr[st.which].s) || {id:'?'}).id) : 'switched off there')}).</p>`;
-    else body = st.segs.map((sg, k) => {
-      const editable = sg.type !== 'free' && !(sg.type === 'fx' && sg.raga === 'base');
-      const src = segSrc(sg), chk = segCheck(sg, src, st.K.n); if (!chk.ok) allOk = false;
-      return `<div class="sc-seg"><div class="sc-seg-top"><span class="lv-seg${sg.type === 'free' ? ' free' : ''}" style="--h:${segHue(sg)}">${esc(sg.label)}${sg.type === 'free' ? '' : ' · ' + esc(LRAGA[sg.raga].name())}</span><span class="pill ${chk.ok ? 'ok' : 'bad'}">${esc(chk.msg)}</span></div>${
-        editable ? `<textarea rows="${Math.max(1, String(src).split('\n').length)}" spellcheck="false" data-key="${esc(sg.key)}" data-st="${sn}" data-k="${k}" aria-label="${esc(sg.label)}"></textarea>`
-        : sg.type === 'fx' ? `<p class="hint">Uses ${esc((LIB.first.find(p => p.key === SCRIPT.fx) || LIB.first[0]).id)} from your patterns${sg.reps > 1 ? `, played ${sg.reps}×` : ''}: <span class="sw">${prettyHTML(src)}</span></p>` : ''}</div>`;
-    }).join('');
-    return `<details class="sc-step"${sn > 2 && sn < 5 ? ' open' : ''}><summary><label onclick="event.stopPropagation()"><input type="checkbox" data-on="${st.id}" ${on ? 'checked' : ''}> <b>${sn + 1}.</b> ${esc(st.title)}</label><span class="hz">${st.K.name} · ${avs} avartanam${avs === 1 ? '' : 's'}</span></summary>${body}</details>`;
+  $('sc-fx').value = fxPat().key;
+  const N = SCRIPT.sections.length;
+  $('sc-steps').innerHTML = SCRIPT.sections.map((sec, si) => {
+    const chk = secCheck(sec), avs = secAvs(sec), arr = sec.segs[0] && sec.segs[0].type === 'arr';
+    const kal = `<select data-f="kalam" data-s="${si}" aria-label="Kalam">${[[1,'1st kalam'],[2,'2nd kalam'],[3,'3rd kalam']].map(([v, t]) => `<option value="${v}"${v === sec.kalam ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    const segs = arr ? `<p class="hint">${sec.segs[0].which === 'second' ? `Plays the ${S.arr.second.length} Fulls in your arrangement’s 2nd-kalam list.` : `Plays the arrangement’s ${sec.segs[0].which === 'first' ? '1st' : '3rd'}-kalam row${S.arr[sec.segs[0].which].on ? '' : ' (switched off there)'}.`} Kalam is set here.</p>`
+      : sec.segs.map((sg, k) => segEditorHTML(sec, si, sg, k)).join('');
+    return `<details class="sc-step${sec.on ? '' : ' off'}" data-s="${si}"${openSecs.has(sec.id) ? ' open' : ''}>
+      <summary><span class="sc-num">${si + 1}</span><span class="sc-title">${esc(secTitle(sec))}</span><span class="hz">${esc(kalamOf(sec.kalam).name)} · ${chk.ok ? avs + ' avartanam' + (avs === 1 ? '' : 's') : '⚠ ' + esc(chk.msg)}</span></summary>
+      <div class="sc-body">
+        <div class="sc-tools">
+          <label class="sc-on"><input type="checkbox" data-f="on" data-s="${si}" ${sec.on ? 'checked' : ''}> Play this section</label>
+          ${kal}
+          <input type="text" data-f="title" data-s="${si}" maxlength="80" placeholder="${esc(autoTitle(sec))}" aria-label="Section name">
+          <div class="aops"><button data-op="up" data-s="${si}" aria-label="Move up" ${si === 0 ? 'disabled' : ''}>↑</button><button data-op="down" data-s="${si}" aria-label="Move down" ${si === N - 1 ? 'disabled' : ''}>↓</button><button data-op="dup" data-s="${si}" aria-label="Duplicate" title="Duplicate">⧉</button><button data-op="del" data-s="${si}" aria-label="Delete section">✕</button></div>
+        </div>
+        ${chk.ok || arr ? '' : `<p class="pill bad" style="align-self:flex-start">${esc(chk.msg)}</p>`}
+        ${segs}
+      </div></details>`;
   }).join('');
-  $('sc-steps').querySelectorAll('textarea[data-key]').forEach(t => { t.value = segSrc(scriptSteps()[Number(t.dataset.st)].segs[Number(t.dataset.k)]); });
-  $('sc-total').textContent = `${total} avartanams · about ${Math.round(total * CYC() * 60 / S.bpm / 60)} min at ${S.bpm} counts per minute`;
-  $('sc-save').disabled = !allOk || !scriptDirty();
-  $('sc-dirty').hidden = !scriptDirty();
+  $('sc-steps').querySelectorAll('[data-f="title"]').forEach(inp => { inp.value = SCRIPT.sections[Number(inp.dataset.s)].title || ''; });
+  $('sc-steps').querySelectorAll('textarea[data-f="src"]').forEach(t => { t.value = segSrc(SCRIPT.sections[Number(t.dataset.s)].segs[Number(t.dataset.k)]); });
+  updateScriptState();
 }
+$('sc-steps').addEventListener('toggle', e => {
+  const d = e.target.closest && e.target.closest('details.sc-step'); if (!d) return;
+  const sec = SCRIPT.sections[Number(d.dataset.s)]; if (!sec) return;
+  if (d.open) openSecs.add(sec.id); else openSecs.delete(sec.id);
+}, true);
+$('sc-steps').addEventListener('click', e => {
+  const b = e.target.closest('button[data-op]'); if (!b) return;
+  const i = Number(b.dataset.s), L = SCRIPT.sections;
+  if (b.dataset.op === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+  else if (b.dataset.op === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+  else if (b.dataset.op === 'dup') { const c = clone(L[i]); c.id = newSecId(); L.splice(i + 1, 0, c); openSecs.add(c.id); }
+  else if (b.dataset.op === 'del') {
+    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = '?'; b.title = 'Click again to delete'; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.textContent = '✕'; } }, 3000); return; }
+    L.splice(i, 1);
+  } else return;
+  renderScript();
+});
 $('sc-steps').addEventListener('change', e => {
-  const c = e.target.closest('input[data-on]'); if (!c) return;
-  SCRIPT.on[c.dataset.on] = c.checked; renderScript();
+  const t = e.target, f = t.dataset.f; if (!f || f === 'src' || f === 'title') return;
+  const sec = SCRIPT.sections[Number(t.dataset.s)]; if (!sec) return;
+  if (f === 'on') sec.on = t.checked;
+  else if (f === 'kalam') sec.kalam = Number(t.value);
+  else {
+    const sg = sec.segs[Number(t.dataset.k)]; if (!sg) return;
+    if (f === 'raga'){
+      const old = sg.raga || 'base', nw = t.value, pre = {fx:'fx.', guide:'ch.', notes:'seq.'}[sg.type];
+      // swap in the new raga's composition if the old one was untouched
+      if (pre && sg.type !== 'fx' ? (sg.src === LSRC[pre + old] && LSRC[pre + nw]) : false) sg.src = LSRC[pre + nw];
+      if (sg.type === 'fx') { if (nw === 'base') delete sg.src; else if (sg.src == null || sg.src === LSRC['fx.' + old]) sg.src = LSRC['fx.' + nw] || fxPat().src; }
+      sg.raga = nw;
+    }
+    else if (f === 'key') sg.key = t.value;
+    else if (f === 'units') sg.units = Number(t.value);
+  }
+  renderScript();
 });
 $('sc-steps').addEventListener('input', e => {
-  const t = e.target.closest('textarea[data-key]'); if (!t) return;
-  SCRIPT.src[t.dataset.key] = t.value;
-  const st = scriptSteps()[Number(t.dataset.st)], sg = st.segs[Number(t.dataset.k)], chk = segCheck(sg, t.value, st.K.n);
-  const pill = t.closest('.sc-seg').querySelector('.pill'); pill.className = 'pill ' + (chk.ok ? 'ok' : 'bad'); pill.textContent = chk.msg;
-  const allOk = scriptSteps().every(s => !s.segs || s.segs.every(g => segCheck(g, segSrc(g), s.K.n).ok));
-  $('sc-save').disabled = !allOk || !scriptDirty(); $('sc-dirty').hidden = !scriptDirty();
+  const t = e.target, f = t.dataset.f, sec = SCRIPT.sections[Number(t.dataset.s)]; if (!sec) return;
+  if (f === 'title') { sec.title = t.value; const d = t.closest('details'); d.querySelector('.sc-title').textContent = secTitle(sec); updateScriptState(); return; }
+  if (f !== 'src') return;
+  const sg = sec.segs[Number(t.dataset.k)]; sg.src = t.value;
+  const chk = segCheck(sg), pill = t.closest('.sc-seg').querySelector('.pill'); pill.className = 'pill ' + (chk.ok ? 'ok' : 'bad'); pill.textContent = chk.msg;
+  const sc = secCheck(sec), d = t.closest('details');
+  d.querySelector('summary .hz').textContent = `${kalamOf(sec.kalam).name} · ${sc.ok ? secAvs(sec) + ' avartanam' + (secAvs(sec) === 1 ? '' : 's') : '⚠ ' + sc.msg}`;
+  updateScriptState();
+});
+$('sc-add').innerHTML = '<option value="">Add a section…</option>' + Object.entries(TEMPLATES).map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join('');
+$('sc-add').addEventListener('change', e => {
+  const t = TEMPLATES[e.target.value]; e.target.value = ''; if (!t) return;
+  const sec = t.make(); SCRIPT.sections.push(sec); openSecs.add(sec.id); renderScript();
+  const d = $('sc-steps').querySelector(`details[data-s="${SCRIPT.sections.length - 1}"]`); if (d) d.scrollIntoView({block:'nearest'});
+  scNote(`Added “${secTitle(sec)}” at the end. Move it with ↑ ↓.`);
 });
 $('sc-fx').addEventListener('change', e => { SCRIPT.fx = e.target.value; renderScript(); });
 function scNote(msg, err){ const el = $('sc-note'); el.textContent = msg; el.classList.toggle('err', !!err); }
 function sanitizeScript(d){
-  if (!d || typeof d !== 'object') return null;
-  const out = {fx:String(d.fx || 'F1').slice(0, 40), on:{}, src:{}};
-  if (d.on && typeof d.on === 'object') for (const k in d.on) out.on[k] = d.on[k] !== false;
-  if (d.src && typeof d.src === 'object') for (const k in d.src) if (k in LSRC && typeof d.src[k] === 'string') out.src[k] = d.src[k].slice(0, 2000);
-  return out;
+  if (!d || typeof d !== 'object' || d.v !== 2 || !Array.isArray(d.sections)) return null;
+  const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : undefined;
+  const sections = d.sections.slice(0, 80).map(s => {
+    if (!s || !Array.isArray(s.segs) || !s.segs.length) return null;
+    const segs = s.segs.slice(0, 16).map(g => {
+      if (!g || !['arr','fx','sx','guide','free','notes'].includes(g.type)) return null;
+      const out = {type:g.type};
+      if (g.type === 'arr') { out.which = ['second','first','third'].includes(g.which) ? g.which : 'second'; return out; }
+      if (g.type !== 'sx') out.raga = LRAGA_KEYS.includes(g.raga) ? g.raga : 'base';
+      if (g.type === 'sx') out.key = str(g.key, 40) || 'S0';
+      if (g.type === 'free') { out.units = Math.max(4, Math.min(1152, Math.round(Number(g.units) || 72))); out.name = str(g.name, 60) || 'free style'; }
+      if (g.type === 'notes') out.name = str(g.name, 60) || '';
+      if (g.src != null && g.type !== 'sx' && !(g.type === 'fx' && out.raga === 'base')) out.src = str(g.src, 3000) || '';
+      return out;
+    }).filter(Boolean);
+    if (!segs.length) return null;
+    return {id:str(s.id, 40) || newSecId(), title:str(s.title, 80) || '', kalam:[1,2,3].includes(Number(s.kalam)) ? Number(s.kalam) : 2, on:s.on !== false, segs};
+  }).filter(Boolean);
+  return {v:2, fx:str(d.fx, 40) || 'F1', sections};
 }
 $('sc-save').addEventListener('click', () => {
+  if (!scriptValid()) return;
   const body = {...clone(SCRIPT), savedAt:new Date().toISOString()};
   SCRIPT_SAVED = JSON.stringify(SCRIPT);
-  try { localStorage.setItem('pallavi-script-v1', JSON.stringify(body)); } catch(e) {}
-  renderScript();
+  try { localStorage.setItem('pallavi-script-v2', JSON.stringify(body)); } catch(e) {}
+  updateScriptState();
   if (!scriptStore) { scNote('Saved in this browser.'); return; }
   scNote('Saving…');
   scriptChain = scriptChain.then(() => scriptStore.set(body)).then(() => scNote('Saved. The script opens the same way on any device.'),
@@ -1645,16 +1796,16 @@ $('sc-save').addEventListener('click', () => {
 });
 $('sc-reset').addEventListener('click', e => {
   const b = e.currentTarget;
-  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Replace all script edits?'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Restore the composed script'; }, 4000); return; }
+  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Replace the whole script?'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Restore the composed script'; }, 4000); return; }
   b.dataset.armed = ''; b.textContent = 'Restore the composed script';
-  SCRIPT = {fx:SCRIPT.fx, on:{}, src:{}}; renderScript(); scNote('Composed script restored. Press Save script to keep it.');
+  SCRIPT = {v:2, fx:SCRIPT.fx, sections:defaultSections()}; openSecs.clear(); renderScript(); scNote('Composed script restored. Press Save script to keep it.');
 });
 async function initScriptStore(){
   let db = null;
   try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch(e) { db = null; }
-  const local = () => { try { const d = sanitizeScript(JSON.parse(localStorage.getItem('pallavi-script-v1') || 'null')); if (d) { SCRIPT = d; SCRIPT_SAVED = JSON.stringify(d); } } catch(e) {} renderScript(); };
+  const local = () => { try { const d = sanitizeScript(JSON.parse(localStorage.getItem('pallavi-script-v2') || 'null')); if (d) { SCRIPT = d; SCRIPT_SAVED = JSON.stringify(d); } } catch(e) {} renderScript(); };
   if (!db) { local(); scNote('Script edits are saved in this browser only.'); return; }
-  try { scriptStore = db.doc('library/script'); } catch(e) { scriptStore = null; local(); return; }
+  try { scriptStore = db.doc('library/script2'); } catch(e) { scriptStore = null; local(); return; }
   scriptStore.onSnapshot(snap => {
     if (snap.exists) { const d = sanitizeScript(snap.data()); if (d && !scriptDirty()) { SCRIPT = d; SCRIPT_SAVED = JSON.stringify(d); renderScript(); } }
     else renderScript();

@@ -1434,7 +1434,7 @@ function defaultSections(){
   const out = [
     TEMPLATES.arr2.make(), TEMPLATES.arr1.make(), TEMPLATES.arr3.make(),
     SEC(2, [sFX('base'), sFREE(32, 'your kalpanaswaram')]),
-    SEC(2, [sFX('base'), sSX('S0'), sNOTES('base', LSRC['seq.base'], 'Sequence')]),
+    SEC(2, [sFREE(72, 'free style'), sNOTES('base', LSRC['seq.base'], 'Sequence')]),
   ];
   [['base','mohanam'], ['mohanam','abheri'], ['abheri','kalyani'], ['kalyani','madhyamavathi']].forEach(([from, to]) => {
     out.push(SEC(2, [sFX(from), sSX('S0', from)]));

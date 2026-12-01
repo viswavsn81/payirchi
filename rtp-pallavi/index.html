@@ -1439,6 +1439,7 @@ function defaultSections(){
   [['base','mohanam'], ['mohanam','abheri'], ['abheri','kalyani'], ['kalyani','madhyamavathi']].forEach(([from, to]) => {
     out.push(SEC(2, [sFX(from), sSX('S0', from)]));
     out.push(SEC(2, [sGUIDE72(to)]));
+    out.push(SEC(2, [sFREE(72, 'free style', to)]));
     out.push(SEC(2, [sNOTES(to, LSRC['pat.' + to], 'Pattern')]));
     out.push(SEC(2, [sNOTES(to, LSRC['seq.' + to], 'Sequence')]));
   });

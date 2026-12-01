@@ -1395,6 +1395,7 @@ const LSRC = {
   'sro.mohanam':"srgp ,,", 'sro.abheri':"sgmp gmpn ,,", 'sro.kalyani':"srgm rgmp gmpd ,,",
   'sro.madhyamavathi':"srmp rmpn mpns' pns'r' ,,", 'sro.base':"srgm rgmp gmpd mpdn pdns' ,,,,",
   // ragamalika laghu (two counts per raga), gopuccham, srotovaha, korvai
+  'lag.base':"srgprgpd gmpnmpns' srgmrgmp rmpnmpns' srgmpdns'",
   'rm.mohanam':"srgprgpd", 'rm.abheri':"gmpnmpns'", 'rm.kalyani':"srgmrgmp", 'rm.madhyamavathi':"rmpnmpns'", 'rm.base':"srgmpdns'",
   'gop':"g'r's'ndpmgrs ,\ns'ndpmgrs ,\ndpmgrs ,\nmgrs ,",
   'sro':"srgm ,,\nsrgm rgmp ,,\nsrgm rgmp gmpd ,,\nsrgm rgmp gmpd mpdn ,,\nsrgm rgmp gmpd mpdn pdns' ,,,,",
@@ -1424,6 +1425,8 @@ const TEMPLATES = {
   free:{name:'Free style · one avartanam', make:() => SEC(2, [sFREE(72, 'free style')])},
   seq:{name:'Sequence · one avartanam (20 + 24 + 28)', make:() => SEC(2, [sNOTES('base', LSRC['seq.base'], 'Sequence')])},
   rm:{name:'Ragamalika laghu + gopuccham', make:() => SEC(2, [sNOTES('mohanam', LSRC['rm.mohanam']), sNOTES('abheri', LSRC['rm.abheri']), sNOTES('kalyani', LSRC['rm.kalyani']), sNOTES('madhyamavathi', LSRC['rm.madhyamavathi']), sNOTES('base', LSRC['rm.base']), sNOTES('base', LSRC['gop'], 'Gopuccham')])},
+  lag:{name:'Laghu phrases + gopuccham (one raga)', make:() => SEC(2, [sNOTES('base', LSRC['lag.base'], 'Laghu phrases'), sNOTES('base', LSRC['gop'], 'Gopuccham')])},
+  sro1:{name:'Srotovaha · going up (one raga)', make:() => SEC(2, [sNOTES('base', LSRC['sro'], 'Srotovaha')])},
   sro:{name:'Srotovaha · going up, one raga per phrase', make:() => SEC(2, SRO())},
   fullraga:{name:'Full in a raga · Fx + Sx', make:() => SEC(2, [sFX('mohanam'), sSX('S0', 'mohanam')])},
   chayal72:{name:'Raga chayal · one avartanam', make:() => SEC(2, [sGUIDE72('mohanam')])},
@@ -1443,7 +1446,7 @@ function defaultSections(){
     out.push(SEC(2, [sNOTES(to, LSRC['pat.' + to], 'Pattern')]));
     out.push(SEC(2, [sNOTES(to, LSRC['seq.' + to], 'Sequence')]));
   });
-  out.push(TEMPLATES.rm.make(), TEMPLATES.sro.make(), TEMPLATES.korvai.make());
+  out.push(TEMPLATES.lag.make(), TEMPLATES.sro1.make(), TEMPLATES.korvai.make());
   return out;
 }
 let SCRIPT = {v:2, fx:'F1', sections:defaultSections()};

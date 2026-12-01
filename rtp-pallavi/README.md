@@ -45,8 +45,8 @@ A **Live player** button opens a full-screen view of the whole RTP run as one co
 | 4 | Fx in 2nd kalam in the laghu; drutham free for your kalpanaswaram | 1 |
 | 5 | One āvartanam free style (you play; tala and tanpura only), then a Shanmukhapriya sequence (20 + 24 + 28 = 72) | 2 |
 | 6–25 | For Mohanam, Abheri, Kalyani and Madhyamavathi in turn: F1 + S0 in the previous raga; raga chayal of the new raga for one āvartanam; one āvartanam free style in that raga (you play; tala and tanpura only); the melakarta pattern adapted to the raga (14 + 14 + 14 + 10 + 10 + 10 = 72); then the 72-unit sequence (20 + 24 + 28) | 5 per raga |
-| 26 | Ragamalika laghu (two counts each of Mohanam, Abheri, Kalyani, Madhyamavathi, Shanmukhapriya) and a gopuccham in the drutham | 1 |
-| 27 | Srotovaha going up, one raga per phrase: Mohanam → Abheri → Kalyani → Madhyamavathi → Shanmukhapriya | 1 |
+| 26 | Laghu phrases in Shanmukhapriya (`srgprgpd gmpnmpnṡ srgmrgmp rmpnmpnṡ srgmpdnṡ`) and a gopuccham in the drutham | 1 |
+| 27 | Srotovaha going up, in Shanmukhapriya | 1 |
 | 28 | Korvai (54 + 27 + 54 + 27 + 54 = 216 units) | 3 |
 
 Every note plays in its own raga's swaras. Free parts sound only the tala and tanpura. Each raga chayal has a suggested guide phrase on screen; it plays only when **Play chayal guides** is on.

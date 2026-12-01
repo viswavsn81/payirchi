@@ -1374,6 +1374,26 @@ const LSRC = {
   'seq.abheri':"s'ndpm ndpmg dpmgr pmgrs\ns'n,dpm nd,pmg dp,mgr pm,grs\ns',n,dpm n,d,pmg d,p,mgr p,m,grs",
   'seq.kalyani':"s'ndpm ndpmg dpmgr pmgrs\ns'n,dpm nd,pmg dp,mgr pm,grs\ns',n,dpm n,d,pmg d,p,mgr p,m,grs",
   'seq.madhyamavathi':"m'r's'np r's'npm s'npmr npmrs\nm'r',s'np r's',npm s'n,pmr np,mrs\nm',r',s'np r',s',npm s',n,pmr n,p,mrs",
+  // second half in each raga, keeping S0's shape: four rising 3-swara steps (8 + 8 + 8 + 8 = 32)
+  'sx.mohanam':"g,p,d,; p,d,s',; d,s',r',; s',r',g',;",
+  'sx.abheri':"g,m,p,; m,p,n,; p,n,s',; n,s',g',;",
+  'sx.kalyani':"p,d,n,; d,n,s',; n,s',r',; s',r',g',;",
+  'sx.madhyamavathi':"m,p,n,; p,n,s',; n,s',r',; s',r',m',;",
+  // raga chayal guides for one full avartanam (9 x 8 = 72)
+  'chl.base':"s',ndp,m, gmpdn,s', r's'ndp,m, mgrs,,,, gmpd,n,s', r'g'r's'n,d, pmgmp,d, pmgrs,,, ;;;;",
+  'chl.mohanam':"g,,pd,s', dpg,r,s, gpds'r',g', r's'dpg,r, s,rgp,d, s',dpg,r, g,pds'r'g', r's'dpgrs, s,,,;;",
+  'chl.abheri':"g,mpn,s', ndp,mgr, sgmpns'g', r's'ndpm,, m,pns',n, dp,mg,r, sgm,pmgr g,r,s,,, ;;;;",
+  'chl.kalyani':"n.rgmd,n, s',ndp,m, gmdns'r'g', r's'ndpmg, m,g,r,s, n.rgmp,m, dns'r'ns'nd pmgrs,,, ;;;;",
+  'chl.madhyamavathi':"r,mpn,s', npm,r,s, rmpns'r'm', r's'npmr,, s,rmp,n, s',npm,r, pns'r's'npm rmr,s,,, ;;;;",
+  // the melakarta pattern (14 + 14 + 14 + 10 + 10 + 10 = 72), adapted to each raga's ascent
+  'pat.base':"sr,g, s,rg, m, m,\nrg,m, r,gm, p, p,\ngm,p, g,mp, d, d,\nsrg sr sr g m,\nrgm rg rg m p,\ngmp gm gm p d,",
+  'pat.kalyani':"sr,g, s,rg, m, m,\nrg,m, r,gm, p, p,\ngm,p, g,mp, d, d,\nsrg sr sr g m,\nrgm rg rg m p,\ngmp gm gm p d,",
+  'pat.mohanam':"sr,g, s,rg, p, p,\nrg,p, r,gp, d, d,\ngp,d, g,pd, s', s',\nsrg sr sr g p,\nrgp rg rg p d,\ngpd gp gp d s',",
+  'pat.abheri':"sg,m, s,gm, p, p,\ngm,p, g,mp, n, n,\nmp,n, m,pn, s', s',\nsgm sg sg m p,\ngmp gm gm p n,\nmpn mp mp n s',",
+  'pat.madhyamavathi':"sr,m, s,rm, p, p,\nrm,p, r,mp, n, n,\nmp,n, m,pn, s', s',\nsrm sr sr m p,\nrmp rm rm p n,\nmpn mp mp n s',",
+  // srotovaha phrases, one raga each (6 + 10 + 14 + 18 + 24 = 72)
+  'sro.mohanam':"srgp ,,", 'sro.abheri':"sgmp gmpn ,,", 'sro.kalyani':"srgm rgmp gmpd ,,",
+  'sro.madhyamavathi':"srmp rmpn mpns' pns'r' ,,", 'sro.base':"srgm rgmp gmpd mpdn pdns' ,,,,",
   // ragamalika laghu (two counts per raga), gopuccham, srotovaha, korvai
   'rm.mohanam':"srgprgpd", 'rm.abheri':"gmpnmpns'", 'rm.kalyani':"srgmrgmp", 'rm.madhyamavathi':"rmpnmpns'", 'rm.base':"srgmpdns'",
   'gop':"g'r's'ndpmgrs ,\ns'ndpmgrs ,\ndpmgrs ,\nmgrs ,",
@@ -1385,7 +1405,9 @@ const kalamOf = k => KALAMS.find(x => x.k === Number(k)) || LK2;
 // segment builders
 const sARR = which => ({type:'arr', which});
 const sFX = raga => raga === 'base' ? {type:'fx', raga} : {type:'fx', raga, src:LSRC['fx.' + raga]};
-const sSX = key => ({type:'sx', key});
+const sSX = (key, raga) => raga && raga !== 'base' ? {type:'sx', key, raga, src:LSRC['sx.' + raga]} : {type:'sx', key};
+const sGUIDE72 = raga => ({type:'guide', raga, src:LSRC['chl.' + raga]});
+const SRO = () => [['mohanam'], ['abheri'], ['kalyani'], ['madhyamavathi'], ['base']].map(([r]) => sNOTES(r, LSRC['sro.' + r], 'Srotovaha'));
 const sGUIDE = raga => ({type:'guide', raga, src:LSRC['ch.' + raga]});
 const sFREE = (units, name, raga) => ({type:'free', units, name, raga:raga || 'base'});
 const sNOTES = (raga, src, name) => ({type:'notes', raga, src, name:name || ''});
@@ -1402,18 +1424,22 @@ const TEMPLATES = {
   free:{name:'Free style · one avartanam', make:() => SEC(2, [sFREE(72, 'free style')])},
   seq:{name:'Sequence · one avartanam (20 + 24 + 28)', make:() => SEC(2, [sNOTES('base', LSRC['seq.base'], 'Sequence')])},
   rm:{name:'Ragamalika laghu + gopuccham', make:() => SEC(2, [sNOTES('mohanam', LSRC['rm.mohanam']), sNOTES('abheri', LSRC['rm.abheri']), sNOTES('kalyani', LSRC['rm.kalyani']), sNOTES('madhyamavathi', LSRC['rm.madhyamavathi']), sNOTES('base', LSRC['rm.base']), sNOTES('base', LSRC['gop'], 'Gopuccham')])},
-  sro:{name:'Srotovaha · going up', make:() => SEC(2, [sNOTES('base', LSRC['sro'], 'Srotovaha')])},
+  sro:{name:'Srotovaha · going up, one raga per phrase', make:() => SEC(2, SRO())},
+  fullraga:{name:'Full in a raga · Fx + Sx', make:() => SEC(2, [sFX('mohanam'), sSX('S0', 'mohanam')])},
+  chayal72:{name:'Raga chayal · one avartanam', make:() => SEC(2, [sGUIDE72('mohanam')])},
+  pattern:{name:'Pattern · one avartanam (14 + 14 + 14 + 10 + 10 + 10)', make:() => SEC(2, [sNOTES('mohanam', LSRC['pat.mohanam'], 'Pattern')])},
   korvai:{name:'Korvai · three avartanams', make:() => SEC(2, [sNOTES('base', LSRC['korvai'], 'Korvai')])},
 };
 function defaultSections(){
   const out = [
     TEMPLATES.arr2.make(), TEMPLATES.arr1.make(), TEMPLATES.arr3.make(),
     SEC(2, [sFX('base'), sFREE(32, 'your kalpanaswaram')]),
-    SEC(2, [sFX('base'), sSX('S0'), sNOTES('base', LSRC['seq.base'], 'Sequence')]),
+    SEC(2, [sFREE(72, 'free style'), sNOTES('base', LSRC['seq.base'], 'Sequence')]),
   ];
   [['base','mohanam'], ['mohanam','abheri'], ['abheri','kalyani'], ['kalyani','madhyamavathi']].forEach(([from, to]) => {
-    out.push(SEC(2, [sFX(from), sGUIDE(to)]));
-    out.push(SEC(2, [sFREE(72, 'free style', to)]));
+    out.push(SEC(2, [sFX(from), sSX('S0', from)]));
+    out.push(SEC(2, [sGUIDE72(to)]));
+    out.push(SEC(2, [sNOTES(to, LSRC['pat.' + to], 'Pattern')]));
     out.push(SEC(2, [sNOTES(to, LSRC['seq.' + to], 'Sequence')]));
   });
   out.push(TEMPLATES.rm.make(), TEMPLATES.sro.make(), TEMPLATES.korvai.make());
@@ -1424,7 +1450,7 @@ const fxPat = () => LIB.first.find(p => p.key === SCRIPT.fx) || LIB.first[0];
 const PER2 = () => CYC() * 4;   // units in one avartanam at 2nd kalam
 function segSrc(sg){
   if (sg.type === 'fx') return sg.raga === 'base' ? fxPat().src : (sg.src != null ? sg.src : LSRC['fx.' + sg.raga] || '');
-  if (sg.type === 'sx') return (LIB.second.find(p => p.key === sg.key) || LIB.second[0]).src;
+  if (sg.type === 'sx') { const lib = (LIB.second.find(p => p.key === sg.key) || LIB.second[0]).src; return !sg.raga || sg.raga === 'base' ? lib : (sg.src != null ? sg.src : LSRC['sx.' + sg.raga] || lib); }
   return sg.src || '';
 }
 function segUnits(sg){
@@ -1435,7 +1461,7 @@ function segLabel(sg){
   const R = LRAGA[sg.raga || 'base'].name();
   switch (sg.type){
     case 'fx': return `${fxPat().id} in ${R}`;
-    case 'sx': return (LIB.second.find(p => p.key === sg.key) || {id:'?'}).id + ` in ${LRAGA.base.name()}`;
+    case 'sx': return (LIB.second.find(p => p.key === sg.key) || {id:'Sx'}).id + ` in ${R}`;
     case 'guide': return `raga chayal of ${R}`;
     case 'free': return `${sg.name || 'free'}${sg.raga && sg.raga !== 'base' ? ' in ' + R : ''}`;
     case 'arr': return sg.which === 'second' ? 'your arrangement’s Fulls' : `Full from the ${sg.which === 'first' ? '1st' : '3rd'}-kalam row`;
@@ -1452,8 +1478,10 @@ function posPrefix(start, len){
 function autoTitle(sec){
   if (sec.segs[0] && sec.segs[0].type === 'arr') return segLabel(sec.segs[0]).replace(/^./, c => c.toUpperCase());
   let parts = sec.segs.map(segLabel);
-  if (sec.segs.length >= 2 && sec.segs[0].type === 'fx' && sec.segs[0].raga === 'base' && sec.segs[1].type === 'sx')
-    parts = [`${fxPat().id} + ${segLabel(sec.segs[1]).replace(/ in .*$/, '')}`, ...parts.slice(2)];
+  if (sec.segs.length >= 2 && sec.segs[0].type === 'fx' && sec.segs[1].type === 'sx' && (sec.segs[0].raga || 'base') === (sec.segs[1].raga || 'base'))
+    parts = [`${fxPat().id} + ${segLabel(sec.segs[1])}`, ...parts.slice(2)];
+  if (sec.segs.length > 1 && sec.segs.every(g => g.type === 'notes' && g.name && g.name === sec.segs[0].name))
+    return `${sec.segs[0].name} · ${sec.segs.map(g => LRAGA[g.raga || 'base'].name()).join(' → ')}`;
   if (sec.segs.length >= 5 && sec.segs.slice(0, 5).every(s => s.type === 'notes' && !s.name)) return 'Ragamalika laghu, then ' + parts.slice(5).join(', then ');
   const t = parts.join(', then '); return t.charAt(0).toUpperCase() + t.slice(1);
 }
@@ -1672,10 +1700,10 @@ function updateScriptState(){
 function segEditorHTML(sec, si, sg, k){
   const chk = segCheck(sg), h = LRAGA[sg.raga || 'base'] ? LRAGA[sg.raga || 'base'].hue : 215;
   let ctl = '';
-  if (sg.type === 'fx' || sg.type === 'guide' || sg.type === 'notes' || sg.type === 'free') ctl += ragaSel(sg.raga || 'base', `data-f="raga" data-s="${si}" data-k="${k}" aria-label="Raga"`);
-  if (sg.type === 'sx') ctl += `<select data-f="key" data-s="${si}" data-k="${k}" aria-label="Second half">${LIB.second.map(p => `<option value="${esc(p.key)}"${p.key === sg.key ? ' selected' : ''}>${esc(p.id)}${p.d ? ' · ' + esc(p.d) : ''}</option>`).join('')}</select>`;
+  if (sg.type === 'fx' || sg.type === 'sx' || sg.type === 'guide' || sg.type === 'notes' || sg.type === 'free') ctl += ragaSel(sg.raga || 'base', `data-f="raga" data-s="${si}" data-k="${k}" aria-label="Raga"`);
+  if (sg.type === 'sx' && (!sg.raga || sg.raga === 'base')) ctl += `<select data-f="key" data-s="${si}" data-k="${k}" aria-label="Second half">${LIB.second.map(p => `<option value="${esc(p.key)}"${p.key === sg.key ? ' selected' : ''}>${esc(p.id)}${p.d ? ' · ' + esc(p.d) : ''}</option>`).join('')}</select>`;
   if (sg.type === 'free') ctl += `<select data-f="units" data-s="${si}" data-k="${k}" aria-label="Length">${FREE_LENS.map(([u, t]) => `<option value="${u}"${u === sg.units ? ' selected' : ''}>${t}</option>`).join('')}${FREE_LENS.some(x => x[0] === sg.units) ? '' : `<option value="${sg.units}" selected>${sg.units} units</option>`}</select>`;
-  const editable = sg.type === 'guide' || sg.type === 'notes' || (sg.type === 'fx' && sg.raga !== 'base');
+  const editable = sg.type === 'guide' || sg.type === 'notes' || ((sg.type === 'fx' || sg.type === 'sx') && sg.raga && sg.raga !== 'base');
   const body = editable ? `<textarea rows="${Math.max(1, String(segSrc(sg)).split('\n').length)}" spellcheck="false" data-f="src" data-s="${si}" data-k="${k}" aria-label="${esc(segLabel(sg))}"></textarea>`
     : sg.type === 'fx' ? `<p class="hint">Uses ${esc(fxPat().id)} from your patterns: <span class="sw">${prettyHTML(segSrc(sg))}</span></p>`
     : sg.type === 'sx' ? `<p class="hint"><span class="sw">${prettyHTML(segSrc(sg))}</span></p>` : '';
@@ -1732,10 +1760,11 @@ $('sc-steps').addEventListener('change', e => {
   else {
     const sg = sec.segs[Number(t.dataset.k)]; if (!sg) return;
     if (f === 'raga'){
-      const old = sg.raga || 'base', nw = t.value, pre = {fx:'fx.', guide:'ch.', notes:'seq.'}[sg.type];
+      const old = sg.raga || 'base', nw = t.value;
       // swap in the new raga's composition if the old one was untouched
-      if (pre && sg.type !== 'fx' ? (sg.src === LSRC[pre + old] && LSRC[pre + nw]) : false) sg.src = LSRC[pre + nw];
+      if (sg.type === 'guide' || sg.type === 'notes') { for (const pre of ['ch.', 'chl.', 'seq.', 'pat.', 'sro.', 'rm.']) if (sg.src === LSRC[pre + old] && LSRC[pre + nw]) { sg.src = LSRC[pre + nw]; break; } }
       if (sg.type === 'fx') { if (nw === 'base') delete sg.src; else if (sg.src == null || sg.src === LSRC['fx.' + old]) sg.src = LSRC['fx.' + nw] || fxPat().src; }
+      if (sg.type === 'sx') { if (nw === 'base') delete sg.src; else if (sg.src == null || sg.src === LSRC['sx.' + old]) sg.src = LSRC['sx.' + nw] || segSrc({type:'sx', key:sg.key}); }
       sg.raga = nw;
     }
     else if (f === 'key') sg.key = t.value;
@@ -1771,11 +1800,11 @@ function sanitizeScript(d){
       if (!g || !['arr','fx','sx','guide','free','notes'].includes(g.type)) return null;
       const out = {type:g.type};
       if (g.type === 'arr') { out.which = ['second','first','third'].includes(g.which) ? g.which : 'second'; return out; }
-      if (g.type !== 'sx') out.raga = LRAGA_KEYS.includes(g.raga) ? g.raga : 'base';
+      if (g.type !== 'sx' || g.raga) out.raga = LRAGA_KEYS.includes(g.raga) ? g.raga : 'base';
       if (g.type === 'sx') out.key = str(g.key, 40) || 'S0';
       if (g.type === 'free') { out.units = Math.max(4, Math.min(1152, Math.round(Number(g.units) || 72))); out.name = str(g.name, 60) || 'free style'; }
       if (g.type === 'notes') out.name = str(g.name, 60) || '';
-      if (g.src != null && g.type !== 'sx' && !(g.type === 'fx' && out.raga === 'base')) out.src = str(g.src, 3000) || '';
+      if (g.src != null && !((g.type === 'fx' || g.type === 'sx') && (!out.raga || out.raga === 'base'))) out.src = str(g.src, 3000) || '';
       return out;
     }).filter(Boolean);
     if (!segs.length) return null;

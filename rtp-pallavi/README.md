@@ -72,7 +72,12 @@ The **Cheat sheet** button shows the whole live script on one landscape screen:
 - **Layout:** two columns per screen. A **Screens: 1 · 2 · 3** selector spreads the script over one, two or three full screens, and the text size adjusts so it fills them (about 13 px on one iPad screen, 21 px on two, 25 px on three). Swipe, use ‹ ›, or press the arrow keys to move between screens; during playback the sheet turns to the screen with the current part.
 - **Colours:** each permutation and each section gets its own colour. In each Full, ‖ marks where the first half ends and the second half begins.
 - **Free parts:** marked *you play*.
-- **Playback:** press Play on the sheet, or open it from the live player. The current part is outlined as it plays.
+- **Playback with the MIDI instrument:** the sheet's top bar is a compact player that stays on one row, so the sheet keeps its space:
+  - Play and Stop, and ⏮ ⏭ to move between parts.
+  - The MIDI instrument and the tempo.
+  - A ⋯ menu for chayal guides, tanpura, tala clicks, count-in and Download for print.
+  - Tap any coloured block to play from that part, or to jump there while playing.
+  - The part that's playing is outlined, and the sheet turns to its screen.
 - **Printing:** **Download for print** saves the same number of A4 landscape pages as the screens chosen.
 
 ## Running it

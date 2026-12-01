@@ -230,10 +230,18 @@ details.more[open] summary{margin-bottom:14px}
 body.live-open{overflow:hidden}
 /* cheat sheet */
 .cheat{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
-.ch-bar{flex:none;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:calc(env(safe-area-inset-top, 0px) + 6px) max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.ch-bar{flex:none;position:relative;display:flex;flex-wrap:nowrap;gap:4px 8px;align-items:center;padding:calc(env(safe-area-inset-top, 0px) + 6px) max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px));background:var(--surface);border-bottom:1px solid var(--line)}
 .ch-bar .btn.sm{min-height:30px;padding:3px 10px}
-.ch-title{font-family:var(--font-display);font-weight:600}
-.ch-tools{margin-left:auto;display:flex;gap:10px;align-items:center}
+.ch-info{flex:1 1 auto;min-width:0;display:flex;gap:10px;align-items:baseline;overflow:hidden;white-space:nowrap}
+.ch-info > *{overflow:hidden;text-overflow:ellipsis}
+.ch-title{font-family:var(--font-display);font-weight:600;flex:0 1 auto}
+.ch-info #ch-now{flex:1 1 auto}
+.ch-bar select{width:auto;max-width:9.5em;min-height:30px;padding:2px 6px;font-size:.85rem}
+.ch-menu{position:absolute;top:100%;right:max(10px, env(safe-area-inset-right, 0px));z-index:2;margin-top:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px -12px rgba(10,20,40,.45);font-size:.9rem}
+.ch-menu label{display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
+.ch-blk{cursor:pointer}
+@media (max-width:900px){ .ch-bar{flex-wrap:wrap} .ch-info{flex-basis:100%;order:9} }
+.ch-tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
 .ch-tools input[type=number]{width:4.6em;min-height:30px;padding:3px 6px}
 .sv-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#e9edf5;padding:12px max(10px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(10px, env(safe-area-inset-left, 0px))}
 #sv-host{max-width:1000px;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12);overflow:hidden}
@@ -471,15 +479,26 @@ body.live-open{overflow:hidden}
 <div class="cheat" id="cheat" hidden role="dialog" aria-modal="true" aria-label="Cheat sheet">
   <div class="ch-bar">
     <button class="btn sm" id="ch-close" aria-label="Close cheat sheet">✕</button>
-    <button class="btn sm play" id="ch-play" aria-pressed="false">Play</button>
-    <span class="ch-title" id="ch-title"></span>
-    <span class="hz" id="ch-now"></span>
-    <span class="tag" id="ch-rotate" hidden>Turn to landscape for larger text</span>
+    <button class="btn sm play" id="ch-play" aria-pressed="false" title="Play the script with the MIDI instrument (space)">Play</button>
+    <button class="btn sm" id="ch-back" aria-label="Previous part" title="Previous part">⏮</button>
+    <button class="btn sm" id="ch-fwd" aria-label="Next part" title="Next part">⏭</button>
+    <span class="ch-info"><span class="ch-title" id="ch-title"></span><span class="hz" id="ch-now"></span></span>
+    <span class="tag" id="ch-rotate" hidden>Turn to landscape</span>
     <span class="ch-tools">
-      <span class="lv-opt" id="ch-screens-lbl">Screens</span>
-      <span class="seg ch-seg" id="ch-screens" role="group" aria-labelledby="ch-screens-lbl"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></span>
+      <span class="seg ch-seg" id="ch-screens" role="group" aria-label="Screens"><button data-v="1" title="Fit on one screen">1</button><button data-v="2" title="Spread over two screens">2</button><button data-v="3" title="Spread over three screens">3</button></span>
       <button class="btn sm" id="ch-prev" aria-label="Previous screen" hidden>‹</button><span class="hz" id="ch-page"></span><button class="btn sm" id="ch-next" aria-label="Next screen" hidden>›</button>
-      <label class="lv-opt">Tempo <input type="number" id="ch-bpm" min="20" max="180" step="1"></label><button class="btn sm" id="ch-dl">Download for print</button></span>
+      <select id="ch-voice" aria-label="MIDI instrument" title="MIDI instrument"></select>
+      <label class="lv-opt" title="Counts per minute">♩ <input type="number" id="ch-bpm" min="20" max="180" step="1" aria-label="Tempo"></label>
+      <button class="btn sm" id="ch-more" aria-label="More options" aria-expanded="false">⋯</button>
+    </span>
+    <div class="ch-menu" id="ch-menu" hidden>
+      <label><input type="checkbox" id="ch-guides"> Play chayal guides</label>
+      <label><input type="checkbox" id="ch-drone"> Tanpura</label>
+      <label><input type="checkbox" id="ch-tala"> Tala clicks</label>
+      <label><input type="checkbox" id="ch-countin"> Count-in before Play</label>
+      <p class="hint">Tap any coloured block to play from there.</p>
+      <button class="btn sm" id="ch-dl">Download for print</button>
+    </div>
   </div>
   <div class="ch-body" id="ch-body"><div class="ch-pages" id="ch-pages"></div></div>
 </div>
@@ -2022,11 +2041,12 @@ function cheatMark(i){
     if (n > 0 && n !== cheatPageNow()) cheatGo(n, true);
   }
   $('ch-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title}`;
+  cheatSel = i;
 }
 function openCheat(){
   if (P.playing && P.mode !== 'live') stop();
   $('cheat').hidden = false; document.body.classList.add('live-open');
-  $('ch-bpm').value = S.bpm;
+  syncCheatControls(); chMenu(false);
   renderCheat();
 }
 function closeCheat(){
@@ -2037,11 +2057,38 @@ $('open-cheat').addEventListener('click', openCheat);
 $('open-cheat-2').addEventListener('click', openCheat);
 $('lv-cheat').addEventListener('click', openCheat);
 $('ch-close').addEventListener('click', closeCheat);
+let cheatSel = 0;   // where Play starts when stopped
 $('ch-play').addEventListener('click', () => {
   if (P.playing && P.mode === 'live') { stop(); return; }
   if (!LIVE.length) return;
-  start(0, true, 'live'); cheatMark(0);
+  const i = Math.max(0, Math.min(cheatSel, LIVE.length - 1));
+  start(i, true, 'live'); cheatMark(i);
 });
+function cheatStep(d){
+  const cur = P.playing && P.mode === 'live' ? P.si : cheatSel, i = Math.max(0, Math.min(LIVE.length - 1, cur + d));
+  if (P.playing && P.mode === 'live') start(i, false, 'live');
+  cheatMark(i);
+}
+$('ch-back').addEventListener('click', () => cheatStep(-1));
+$('ch-fwd').addEventListener('click', () => cheatStep(1));
+$('ch-pages').addEventListener('click', e => {
+  const blk = e.target.closest('.ch-blk'); if (!blk) return;
+  const i = LIVE.findIndex(x => x.cid === blk.dataset.cid); if (i < 0) return;
+  if (P.playing && P.mode === 'live') start(i, false, 'live');
+  cheatMark(i);
+});
+$('ch-voice').innerHTML = $('voice').innerHTML;
+$('ch-voice').addEventListener('change', e => { $('voice').value = e.target.value; $('voice').dispatchEvent(new Event('change')); });
+const chMenu = open => { $('ch-menu').hidden = !open; $('ch-more').setAttribute('aria-expanded', String(open)); };
+$('ch-more').addEventListener('click', e => { e.stopPropagation(); chMenu($('ch-menu').hidden); });
+document.addEventListener('click', e => { if (!$('ch-menu').hidden && !e.target.closest('#ch-menu') && !e.target.closest('#ch-more')) chMenu(false); });
+[['ch-guides', 'lv-guides'], ['ch-drone', 'drone'], ['ch-tala', 'tala'], ['ch-countin', 'countin']].forEach(([a, b]) => {
+  $(a).addEventListener('change', e => { $(b).checked = e.target.checked; $(b).dispatchEvent(new Event('change')); });
+});
+function syncCheatControls(){
+  $('ch-voice').value = S.voice; $('ch-bpm').value = S.bpm;
+  $('ch-guides').checked = !!S.guides; $('ch-drone').checked = !!S.drone; $('ch-tala').checked = !!S.tala; $('ch-countin').checked = !!S.countin;
+}
 $('ch-bpm').addEventListener('change', e => { setBpm(e.target.value); e.target.value = S.bpm; $('lv-bpm').value = S.bpm; });
 $('ch-screens').addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
@@ -2058,7 +2105,7 @@ window.addEventListener('resize', () => { if ($('cheat').hidden) return; clearTi
 window.addEventListener('keydown', e => {
   if ($('cheat').hidden) return;
   const tag = (e.target.tagName || '').toLowerCase();
-  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeCheat(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!$('ch-menu').hidden) chMenu(false); else closeCheat(); return; }
   if (['input','select','textarea'].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.code === 'Space' && !e.repeat && tag !== 'button') { e.preventDefault(); e.stopImmediatePropagation(); $('ch-play').click(); }
   else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); e.stopImmediatePropagation(); cheatGo(cheatPageNow() + 1, true); }

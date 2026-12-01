@@ -69,11 +69,11 @@ The script is saved separately from patterns and arrangements.
 ### Cheat sheet
 
 The **Cheat sheet** button shows the whole live script on one landscape screen:
-- **Layout:** two columns. The text size adjusts automatically so everything fits without scrolling.
+- **Layout:** two columns per screen. A **Screens: 1 · 2 · 3** selector spreads the script over one, two or three full screens, and the text size adjusts so it fills them (about 13 px on one iPad screen, 21 px on two, 25 px on three). Swipe, use ‹ ›, or press the arrow keys to move between screens; during playback the sheet turns to the screen with the current part.
 - **Colours:** each permutation and each section gets its own colour. In each Full, ‖ marks where the first half ends and the second half begins.
 - **Free parts:** marked *you play*.
 - **Playback:** press Play on the sheet, or open it from the live player. The current part is outlined as it plays.
-- **Printing:** **Download for print** saves a single A4 landscape page.
+- **Printing:** **Download for print** saves the same number of A4 landscape pages as the screens chosen.
 
 ## Running it
 

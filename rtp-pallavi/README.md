@@ -25,7 +25,7 @@ The pallavi is 72 swara units: a 40-unit first half and a 32-unit second half.
   Arrangements can be named, saved and loaded again.
 - **Tala kalai:** 2-kalai (18 counts per āvartanam, the default) or 1-kalai (9 counts). Any Full shorter than one cycle repeats to fill it.
 - **Colour schemes:** colour the tala grid by halves, kalams, each pattern, laghu and drutams, or swaras (Sa to Ni).
-- **Print sheet:** downloads an HTML file of the whole arrangement, with each Full's notation and coloured tala grid plus a pattern reference. Open it in a browser and print it.
+- **Print sheet:** the whole arrangement, with each Full's notation and coloured tala grid plus a pattern reference. **View print sheet** opens it inside the page (handy on an iPad); **Download print sheet** saves it as an HTML file to print.
 - **Playback:**
   - Sound: a General MIDI instrument ([webaudio-tinysynth](https://www.npmjs.com/package/webaudio-tinysynth)), with Violin as the default.
   - Tempo and pitch: tempo in aksharas per minute, and sruthi in kattai with octave and fine tune.

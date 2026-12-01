@@ -235,6 +235,8 @@ body.live-open{overflow:hidden}
 .ch-title{font-family:var(--font-display);font-weight:600}
 .ch-tools{margin-left:auto;display:flex;gap:10px;align-items:center}
 .ch-tools input[type=number]{width:4.6em;min-height:30px;padding:3px 6px}
+.sv-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#e9edf5;padding:12px max(10px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(10px, env(safe-area-inset-left, 0px))}
+#sv-host{max-width:1000px;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12);overflow:hidden}
 .ch-body{flex:1;min-height:0;overflow:hidden;padding:8px max(10px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 8px) max(10px, env(safe-area-inset-left, 0px))}
 .sc-steps{display:flex;flex-direction:column;gap:6px}
 .sc-step{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
@@ -421,6 +423,7 @@ body.live-open{overflow:hidden}
           <button class="btn sm primary" id="arr-save">Save</button>
           <button class="btn sm" id="arr-new">Save as new</button>
           <button class="btn sm danger" id="arr-del">Delete</button>
+          <button class="btn sm" id="arr-view">View print sheet</button>
           <button class="btn sm" id="arr-print">Download print sheet</button>
           <span class="tag" id="arr-dirty" hidden>Unsaved changes</span>
         </div>
@@ -449,6 +452,16 @@ body.live-open{overflow:hidden}
       </div>
     </section>
   </div>
+</div>
+
+<div class="cheat" id="sheet-view" hidden role="dialog" aria-modal="true" aria-label="Print sheet">
+  <div class="ch-bar">
+    <button class="btn sm" id="sv-close" aria-label="Close print sheet">✕</button>
+    <span class="ch-title">Print sheet</span>
+    <span class="hz" id="sv-sub"></span>
+    <span class="ch-tools"><button class="btn sm" id="sv-dl">Download</button></span>
+  </div>
+  <div class="sv-body" id="sv-body"><div id="sv-host"></div></div>
 </div>
 
 <div class="cheat" id="cheat" hidden role="dialog" aria-modal="true" aria-label="Cheat sheet">
@@ -1004,6 +1017,22 @@ async function downloadPrint(){
   } catch(e){ arrNote('Downloads aren’t available here.', true); }
 }
 $('arr-print').addEventListener('click', downloadPrint);
+// view the print sheet inside the page (shadow DOM keeps its print styles separate from the page's)
+function openSheetView(){
+  if (P.playing) stop();
+  const doc = printDoc();
+  const css = (doc.match(/<style>([\s\S]*?)<\/style>/) || ['', ''])[1].replace(/\bbody\{/g, '.sheet{').replace(/@page\{[^}]*\}/g, '');
+  const body = (doc.match(/<body>([\s\S]*)<\/body>/) || ['', ''])[1];
+  const host = $('sv-host'); const root = host.shadowRoot || host.attachShadow({mode:'open'});
+  root.innerHTML = `<style>${css} .sheet{padding:18px}</style><div class="sheet">${body}</div>`;
+  $('sv-sub').textContent = `${SEQ.length} pallavis · scroll to see them all`;
+  $('sheet-view').hidden = false; document.body.classList.add('live-open'); $('sv-body').scrollTop = 0; $('sv-close').focus();
+}
+function closeSheetView(){ $('sheet-view').hidden = true; if ($('live').hidden && $('cheat').hidden) document.body.classList.remove('live-open'); }
+$('arr-view').addEventListener('click', openSheetView);
+$('sv-close').addEventListener('click', closeSheetView);
+$('sv-dl').addEventListener('click', downloadPrint);
+window.addEventListener('keydown', e => { if (!$('sheet-view').hidden && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeSheetView(); } }, true);
 (async () => { try { DL = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch(e) { DL = null; } })();
 
 /* ---------- pattern editor ---------- */

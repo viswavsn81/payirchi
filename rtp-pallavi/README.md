@@ -66,6 +66,15 @@ The **Live script** panel lets you:
 
 The script is saved separately from patterns and arrangements.
 
+### Cheat sheet
+
+The **Cheat sheet** button shows the whole live script on one landscape screen:
+- **Layout:** two columns. The text size adjusts automatically so everything fits without scrolling.
+- **Colours:** each permutation and each section gets its own colour. In each Full, ‖ marks where the first half ends and the second half begins.
+- **Free parts:** marked *you play*.
+- **Playback:** press Play on the sheet, or open it from the live player. The current part is outlined as it plays.
+- **Printing:** **Download for print** saves a single A4 landscape page.
+
 ## Running it
 
 Open `index.html` in a browser. It loads the synth from jsDelivr and fonts from Google Fonts.

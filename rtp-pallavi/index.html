@@ -228,6 +228,14 @@ details.more[open] summary{margin-bottom:14px}
 .c.guide{color:var(--muted);font-style:italic}
 .c.alt{filter:saturate(1.3) brightness(.96)}
 body.live-open{overflow:hidden}
+/* cheat sheet */
+.cheat{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.ch-bar{flex:none;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:calc(env(safe-area-inset-top, 0px) + 6px) max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.ch-bar .btn.sm{min-height:30px;padding:3px 10px}
+.ch-title{font-family:var(--font-display);font-weight:600}
+.ch-tools{margin-left:auto;display:flex;gap:10px;align-items:center}
+.ch-tools input[type=number]{width:4.6em;min-height:30px;padding:3px 6px}
+.ch-body{flex:1;min-height:0;overflow:hidden;padding:8px max(10px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 8px) max(10px, env(safe-area-inset-left, 0px))}
 .sc-steps{display:flex;flex-direction:column;gap:6px}
 .sc-step{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .sc-step summary{cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
@@ -263,6 +271,7 @@ body.live-open{overflow:hidden}
       <button class="btn play" id="play" aria-pressed="false">Play</button>
       <button class="btn" id="next" aria-label="Next permutation">›</button>
       <button class="btn" id="open-live" title="Play the whole live script full screen">Live player</button>
+      <button class="btn" id="open-cheat" title="The whole script on one landscape screen">Cheat sheet</button>
     </div>
     <div class="now-info">
       <span class="now-title" id="now-title">–</span>
@@ -382,7 +391,7 @@ body.live-open{overflow:hidden}
   <section class="panel" aria-labelledby="sc-h">
     <div class="head-row">
       <h2 id="sc-h">Live script</h2>
-      <div class="ed-actions"><span class="tag" id="sc-dirty" hidden>Unsaved changes</span><button class="btn primary" id="open-live-2">Open live player</button></div>
+      <div class="ed-actions"><span class="tag" id="sc-dirty" hidden>Unsaved changes</span><button class="btn" id="open-cheat-2">Cheat sheet</button><button class="btn primary" id="open-live-2">Open live player</button></div>
     </div>
     <p class="hint">The whole RTP run in one go, section by section. Free parts play only the tala and tanpura; raga chayal guides play only if you switch them on in the player. Composed for 2-kalai.</p>
     <div class="controls" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
@@ -442,6 +451,18 @@ body.live-open{overflow:hidden}
   </div>
 </div>
 
+<div class="cheat" id="cheat" hidden role="dialog" aria-modal="true" aria-label="Cheat sheet">
+  <div class="ch-bar">
+    <button class="btn sm" id="ch-close" aria-label="Close cheat sheet">✕</button>
+    <button class="btn sm play" id="ch-play" aria-pressed="false">Play</button>
+    <span class="ch-title" id="ch-title"></span>
+    <span class="hz" id="ch-now"></span>
+    <span class="tag" id="ch-rotate" hidden>Turn to landscape for larger text</span>
+    <span class="ch-tools"><label class="lv-opt">Tempo <input type="number" id="ch-bpm" min="20" max="180" step="1"></label><button class="btn sm" id="ch-dl">Download for print</button></span>
+  </div>
+  <div class="ch-body" id="ch-body"></div>
+</div>
+
 <div class="live" id="live" hidden role="dialog" aria-modal="true" aria-label="Live player">
   <div class="lv-bar">
     <button class="btn" id="lv-close" aria-label="Close live player">✕</button>
@@ -454,6 +475,7 @@ body.live-open{overflow:hidden}
       <label class="lv-opt"><input type="checkbox" id="lv-guides"> Play chayal guides</label>
       <label class="lv-opt"><input type="checkbox" id="lv-follow" checked> Auto-scroll</label>
       <button class="btn sm" id="lv-full">Full screen</button>
+      <button class="btn sm" id="lv-cheat">Cheat sheet</button>
     </div>
   </div>
   <div class="lv-body" id="lv-body"></div>
@@ -1223,6 +1245,7 @@ function setPlayButtons(){
   const on = P.playing;
   $('play').textContent = on && P.mode !== 'live' ? 'Stop' : 'Play'; $('play').setAttribute('aria-pressed', String(on && P.mode !== 'live'));
   $('lv-play').textContent = on && P.mode === 'live' ? 'Stop' : 'Play'; $('lv-play').setAttribute('aria-pressed', String(on && P.mode === 'live'));
+  $('ch-play').textContent = $('lv-play').textContent; $('ch-play').setAttribute('aria-pressed', $('lv-play').getAttribute('aria-pressed'));
 }
 function start(i, withCountIn, mode){
   ensureAudio();
@@ -1514,7 +1537,7 @@ function buildLive(){
         const fi = fIndex(pr.f), sj = sIndex(pr.s); if (fi < 0 || sj < 0) return;
         const base = unitsFor(fi, sj), k = fillTimes(base.length, K.n), t = `${LIB.first[fi].id} + ${LIB.second[sj].id}`;
         let units = []; for (let c = 0; c < k; c++) units = units.concat(base.map((u, j) => ({...u, rgk:'base', seg:0, ...(c && j === 0 ? {g:true, sec:true} : {})})));
-        add({K, step, sec, sn, title:t, sub: list.length > 1 ? `${r + 1} of ${list.length}` : '', fill:k, units,
+        add({K, step, sec, sn, cid:`c${sn}-${r}`, title:t, sub: list.length > 1 ? `${r + 1} of ${list.length}` : '', fill:k, units,
           segs:[{label: t + (k > 1 ? ` · played ${k}×` : ''), raga:'base', type:'notes', start:0, len:units.length}]});
       });
       return;
@@ -1532,7 +1555,7 @@ function buildLive(){
       segs1.forEach(sg => segs.push({...sg, start:sg.start + off, label: sg.label + (c ? ' (again)' : '')}));
       units.push(...one.map((u, j) => ({...u, seg:u.seg + c * segs1.length, ...(c && j === 0 ? {g:true, sec:true} : {})})));
     }
-    add({K, step, sec, sn, title, sub: times > 1 ? `played ${times}× to fill the cycle` : '', fill:times, units, segs});
+    add({K, step, sec, sn, cid:`c${sn}`, title, sub: times > 1 ? `played ${times}× to fill the cycle` : '', fill:times, units, segs});
   });
   let av = 0; LIVE.forEach(e => { e.av0 = av; e.avs = e.units.length / (CYC() * e.K.n); av += e.avs; }); LIVE.totalAv = av;
 }
@@ -1598,6 +1621,7 @@ function liveScrollTo(el){
   body.scrollTo({top: body.scrollTop + (r.top - b.top) - body.clientHeight * 0.22, behavior: reducedMotion() ? 'auto' : 'smooth'});
 }
 function liveFocus(i){
+  cheatMark(i);
   if (liveCur >= 0) { const old = $('lv-body').querySelector(`.lv-entry[data-li="${liveCur}"]`); if (old) old.classList.remove('cur'); }
   liveCur = i; const sec = $('lv-body').querySelector(`.lv-entry[data-li="${i}"]`);
   if (sec) sec.classList.add('cur');
@@ -1845,6 +1869,139 @@ async function initScriptStore(){
   }, () => scNote('The saved script is unavailable right now.', true));
 }
 SCRIPT_SAVED = JSON.stringify(SCRIPT);
+
+/* ---------- cheat sheet: the whole script on one landscape screen ---------- */
+const CHEAT_CSS = `
+.ch-cols{height:100%;column-count:2;column-gap:1.1em;column-fill:auto;font-size:var(--fs,14px);line-height:1.28}
+.ch-blk{break-inside:avoid;-webkit-column-break-inside:avoid;display:flex;flex-wrap:wrap;gap:.08em .7em;align-items:baseline;margin:0 0 .3em;padding:.22em .5em .26em;border-radius:.4em;background:hsl(var(--h) var(--cs) var(--cl));border-left:.32em solid hsl(var(--h) 62% 46%)}
+.ch-blk.now{outline:.16em solid var(--now,#f2a516);outline-offset:.08em}
+.ch-head{display:inline-flex;gap:.4em;align-items:baseline;font-weight:600;font-size:.84em}
+.ch-n{display:inline-block;min-width:1.7em;text-align:center;padding:0 .3em;border-radius:.3em;background:hsl(var(--h) 62% 40%);color:#fff;font-variant-numeric:tabular-nums}
+.ch-k{font-weight:400;opacity:.75}
+.ch-lines{display:flex;flex-wrap:wrap;gap:.05em 1em;min-width:0;max-width:100%;font-family:"Noto Sans Mono",ui-monospace,Menlo,monospace}
+.ch-line{white-space:normal;overflow-wrap:normal;min-width:0}
+.ch-lbl{font-family:Inter,system-ui,sans-serif;font-size:.72em;opacity:.7;margin-right:.35em;text-transform:uppercase;letter-spacing:.04em}
+.ch-free{font-family:Inter,system-ui,sans-serif;font-style:italic;opacity:.75}
+.ch-sep{opacity:.55;padding:0 .2em}
+.ch-lines .hd{opacity:.5}.ch-lines .bar{opacity:.5;padding:0 .2em}`;
+{ const st = document.createElement('style'); st.textContent = CHEAT_CSS; document.head.appendChild(st); }
+const chHue = i => (i * 47 + 205) % 360;
+function cheatBlocks(){
+  // one block per Full of the arrangement list, one per other section
+  const out = []; let bi = 0;
+  const fullLine = (fk, sk) => {
+    const f = LIB.first.find(p => p.key === fk), s = LIB.second.find(p => p.key === sk);
+    return f && s ? `<span class="ch-line">${prettyHTML(f.src)}<span class="ch-sep">‖</span>${prettyHTML(s.src)}</span>` : '<span class="ch-free">missing pattern</span>';
+  };
+  SCRIPT.sections.forEach((sec, si) => {
+    if (!sec.on) return;
+    const K = kalamOf(sec.kalam), kal = K.k !== 2 ? ` · ${K.name}` : '';
+    const arr = sec.segs[0] && sec.segs[0].type === 'arr';
+    if (arr){
+      const which = sec.segs[0].which, list = which === 'second' ? S.arr.second : (S.arr[which].on ? [S.arr[which]] : []);
+      list.forEach((pr, r) => {
+        const f = LIB.first.find(p => p.key === pr.f), s = LIB.second.find(p => p.key === pr.s);
+        const n = list.length > 1 ? `${si + 1}.${r + 1}` : `${si + 1}`;
+        out.push({cid:`c${si}-${r}`, h:chHue(bi++), html:`<span class="ch-head"><span class="ch-n">${n}</span>${esc((f ? f.id : '?') + ' + ' + (s ? s.id : '?'))}<span class="ch-k">${esc(K.name)}</span></span><span class="ch-lines">${fullLine(pr.f, pr.s)}</span>`});
+      });
+      return;
+    }
+    let off = 0, lines = '';
+    sec.segs.forEach(sg => {
+      const len = sg.type === 'free' ? sg.units : parse(segSrc(sg)).units.length;
+      const pos = posPrefix(off, len).replace(/ · $/, ''); off += len;
+      const lbl = pos ? `<span class="ch-lbl">${esc(pos)}</span>` : '';
+      if (sg.type === 'free') { lines += `<span class="ch-line">${lbl}<span class="ch-free">${esc(segLabel(sg))} · you play</span></span>`; return; }
+      const rows = String(segSrc(sg)).split('\n').map(x => x.trim()).filter(Boolean);
+      const rg = sg.raga && sg.raga !== 'base' && !segLabel(sg).includes(LRAGA[sg.raga].name()) ? ` <span class="ch-lbl">${esc(LRAGA[sg.raga].name())}</span>` : '';
+      rows.forEach((row, j) => { lines += `<span class="ch-line">${j === 0 ? lbl : ''}${prettyHTML(row)}${j === rows.length - 1 ? rg : ''}</span>`; });
+    });
+    out.push({cid:`c${si}`, h:chHue(bi++), html:`<span class="ch-head"><span class="ch-n">${si + 1}</span>${esc(secTitle(sec))}<span class="ch-k">${esc(kal.replace(/^ · /, ''))}</span></span><span class="ch-lines">${lines}</span>`});
+  });
+  return out;
+}
+const cheatHTML = blocks => `<div class="ch-cols">${blocks.map(b => `<div class="ch-blk" data-cid="${b.cid}" style="--h:${b.h}">${b.html}</div>`).join('')}</div>`;
+function fitCheat(cols){
+  if (!cols) return;
+  let lo = 6, hi = 30;
+  for (let k = 0; k < 14; k++){
+    const mid = (lo + hi) / 2; cols.style.setProperty('--fs', mid + 'px');
+    const fits = cols.scrollWidth <= cols.clientWidth + 1 && cols.scrollHeight <= cols.clientHeight + 1 && [...cols.querySelectorAll('.ch-blk')].every(b => b.scrollWidth <= b.clientWidth + 1);
+    if (fits) lo = mid; else hi = mid;
+  }
+  cols.style.setProperty('--fs', Math.floor(lo * 10) / 10 + 'px');
+}
+let cheatCur = null;
+function renderCheat(){
+  renderLive();   // keeps the live sequence and its playback in step with the script
+  $('ch-body').innerHTML = cheatHTML(cheatBlocks());
+  $('ch-title').textContent = `${LRAGA.base.name()} · khanda triputa, ${KALAI()}-kalai · ${LIVE.totalAv} avartanams`;
+  $('ch-rotate').hidden = !(window.innerHeight > window.innerWidth);
+  requestAnimationFrame(() => fitCheat($('ch-body').querySelector('.ch-cols')));
+  cheatCur = null;
+}
+function cheatMark(i){
+  const e = LIVE[i]; if (!e || $('cheat').hidden) return;
+  if (cheatCur) cheatCur.classList.remove('now');
+  cheatCur = $('ch-body').querySelector(`.ch-blk[data-cid="${e.cid}"]`);
+  if (cheatCur) cheatCur.classList.add('now');
+  $('ch-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title}`;
+}
+function openCheat(){
+  if (P.playing && P.mode !== 'live') stop();
+  $('cheat').hidden = false; document.body.classList.add('live-open');
+  $('ch-bpm').value = S.bpm;
+  renderCheat();
+  if (P.playing && P.mode === 'live') cheatMark(P.si);
+}
+function closeCheat(){
+  $('cheat').hidden = true;
+  if ($('live').hidden) { if (P.playing && P.mode === 'live') stop(); document.body.classList.remove('live-open'); }
+}
+$('open-cheat').addEventListener('click', openCheat);
+$('open-cheat-2').addEventListener('click', openCheat);
+$('lv-cheat').addEventListener('click', openCheat);
+$('ch-close').addEventListener('click', closeCheat);
+$('ch-play').addEventListener('click', () => {
+  if (P.playing && P.mode === 'live') { stop(); return; }
+  if (!LIVE.length) return;
+  start(0, true, 'live'); cheatMark(0);
+});
+$('ch-bpm').addEventListener('change', e => { setBpm(e.target.value); e.target.value = S.bpm; $('lv-bpm').value = S.bpm; });
+let cheatResize = null;
+window.addEventListener('resize', () => { if ($('cheat').hidden) return; clearTimeout(cheatResize); cheatResize = setTimeout(() => { $('ch-rotate').hidden = !(window.innerHeight > window.innerWidth); fitCheat($('ch-body').querySelector('.ch-cols')); }, 120); });
+window.addEventListener('keydown', e => {
+  if ($('cheat').hidden) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeCheat(); return; }
+  if (['input','select','textarea'].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Space' && !e.repeat && tag !== 'button') { e.preventDefault(); e.stopImmediatePropagation(); $('ch-play').click(); }
+}, true);
+$('ch-dl').addEventListener('click', async () => {
+  const k = KATTAI[S.kattai];
+  const title = `${LRAGA.base.name()} RTP · khanda triputa`;
+  const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} · cheat sheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Mono:wght@400;600&display=swap">
+<style>*{box-sizing:border-box}html,body{margin:0;background:#e9edf5}body{font-family:Inter,system-ui,sans-serif;color:#152033;--cs:72%;--cl:90%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:281mm;height:194mm;margin:8mm auto;background:#fff;padding:4mm;display:flex;flex-direction:column;gap:2mm;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.top{display:flex;justify-content:space-between;gap:4mm;font-size:10px;color:#5a6479}.top b{color:#152033;font-size:12px}
+.fit{flex:1;min-height:0;overflow:hidden}
+${CHEAT_CSS}
+@page{size:A4 landscape;margin:8mm}@media print{html,body{background:#fff}.page{margin:0;box-shadow:none}}</style></head>
+<body><div class="page"><div class="top"><span><b>${esc(title)}</b> · ${KALAI()}-kalai · tempo ${S.bpm} · Sa = ${k[1]}${S.oct}</span><span>‖ separates first and second half · <i>you play</i> = free</span></div><div class="fit">${cheatHTML(cheatBlocks())}</div></div>
+<script>${fitCheat.toString()}
+function go(){ fitCheat(document.querySelector('.ch-cols')); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go(); window.addEventListener('load', go);<\/script></body></html>`;
+  const filename = `${LRAGA.base.name()} RTP cheat sheet.html`;
+  const note = (m, err) => { $('ch-now').textContent = m; };
+  if (DL){
+    try { await DL.save({filename, data:doc}); note('Cheat sheet saved. Open it and print in landscape.'); }
+    catch(e){ note(e && e.code === 'declined' ? 'Download cancelled.' : 'Could not download the cheat sheet just now.'); }
+    return;
+  }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([doc], {type:'text/html'})); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); note('Cheat sheet downloaded.'); }
+  catch(e){ note('Downloads aren’t available here.'); }
+});
 
 /* ---------- controls ---------- */
 $('kattai').innerHTML = KATTAI.map((k,i) => `<option value="${i}">${k[0]} · ${k[1]}</option>`).join('');

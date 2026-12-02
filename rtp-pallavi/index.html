@@ -490,8 +490,8 @@ body.live-open{overflow:hidden}
     <button class="btn sm play" id="ch-play" aria-pressed="false" title="Play the script with the MIDI instrument (space)">Play</button>
     <button class="btn sm" id="ch-back" aria-label="Previous part" title="Previous part">⏮</button>
     <button class="btn sm" id="ch-fwd" aria-label="Next part" title="Next part">⏭</button>
-    <button class="btn sm ch-toggle" id="ch-countin-btn" aria-pressed="false" title="Count one tala cycle before Play starts">Count-in</button>
-    <button class="btn sm ch-toggle" id="ch-loop" aria-pressed="false" title="Repeat the part that is playing until you turn this off">Loop</button>
+    <button class="btn sm ch-toggle" id="ch-countin-btn" aria-pressed="false" title="On: count one avartanam before the music. Off: the music starts as soon as you press Play">Count-in: Off</button>
+    <button class="btn sm ch-toggle" id="ch-loop" aria-pressed="false" title="Repeat the part that is playing until you turn this off">Loop: Off</button>
     <button class="btn sm" id="ch-mute" aria-pressed="false" title="Silence the instrument, tala and tanpura; playback continues">Mute</button>
     <span class="kriya ch-kriya" id="ch-kriya" aria-label="Tala count"></span>
     <span class="ch-info"><span class="ch-title" id="ch-title"></span><span class="hz" id="ch-now"></span></span>
@@ -1324,7 +1324,9 @@ function start(i, withCountIn, mode){
   if (!L.length) { P.playing = false; setPlayButtons(); return; }
   i = Math.max(0, Math.min(i, L.length - 1));
   Object.assign(P, {playing:true, si:i, ui:0, rep:0, pass:0, ending:false, countIn: withCountIn && S.countin ? CYC() : 0});
-  P.nextTime = ctx.currentTime + .12; vq = []; shownKey = '';
+  // with no count-in the music starts at once; on iPad, wait until the audio engine is actually running
+  P.lead = P.countIn ? .12 : .04; P.nextTime = ctx.currentTime + P.lead; P.waitAudio = ctx.state !== 'running'; vq = []; shownKey = '';
+  if (P.waitAudio && ctx.resume) ctx.resume().catch(() => {});
   session = newSession();
   setPlayButtons();
   if (P.mode === 'live'){
@@ -1379,7 +1381,8 @@ function scheduleStep(){
 function tick(){
   if (!ctx) return;
   const ahead = ctx.currentTime + .15;
-  if (P.playing) while (!P.ending && P.nextTime < ahead) scheduleStep();
+  if (P.playing && P.waitAudio && ctx.state === 'running') { P.waitAudio = false; P.nextTime = ctx.currentTime + P.lead; vq = []; }
+  if (P.playing && !P.waitAudio) while (!P.ending && P.nextTime < ahead) scheduleStep();
   if (S.drone){
     if (D.next < ctx.currentTime) D.next = ctx.currentTime + .05;
     while (D.next < ahead){
@@ -2135,9 +2138,9 @@ document.addEventListener('click', e => { if (!$('ch-menu').hidden && !e.target.
   $(a).addEventListener('change', e => { $(b).checked = e.target.checked; $(b).dispatchEvent(new Event('change')); });
 });
 function syncCheatToggles(){
-  $('ch-countin-btn').setAttribute('aria-pressed', String(!!S.countin));
+  $('ch-countin-btn').setAttribute('aria-pressed', String(!!S.countin)); $('ch-countin-btn').textContent = S.countin ? 'Count-in: On' : 'Count-in: Off';
   $('ch-loop').setAttribute('aria-pressed', String(S.loop === 'one'));
-  $('ch-loop').textContent = S.loop === 'one' ? 'Looping' : 'Loop';
+  $('ch-loop').textContent = S.loop === 'one' ? 'Loop: On' : 'Loop: Off';
 }
 $('ch-countin-btn').addEventListener('click', () => {
   $('countin').checked = !S.countin; $('countin').dispatchEvent(new Event('change')); syncCheatToggles();

@@ -1351,7 +1351,8 @@ function scheduleStep(){
   const t = P.nextTime;
   if (P.countIn > 0){
     const c = CYC() - P.countIn, kr = kriyaAt(c);
-    click(kr.snd, t, session.tal, c === 0); vq.push({t, type:'beat', beat:kr.a, sub:kr.sub, ci:true});
+    // count-in: one avartanam, sounding only the aksharas (clap, fingers, wave), no in-between ticks
+    if (!kr.sub) { click(kr.snd, t, session.tal, c === 0); vq.push({t, type:'beat', beat:kr.a, sub:0, ci:true}); }
     P.countIn--; P.nextTime += 60 / S.bpm; return;
   }
   const L = Q(), e = L[P.si];
@@ -1408,6 +1409,7 @@ function frame(){
       if (ev.type === 'beat'){
         document.querySelectorAll('.kr.on,.kr.ci').forEach(k => k.classList.remove('on', 'ci', 'sub'));
         document.querySelectorAll(`.kr[data-b="${ev.beat}"]`).forEach(k => { k.classList.add('on'); if (ev.ci) k.classList.add('ci'); if (ev.sub) k.classList.add('sub'); });
+        if (ev.ci) { const msg = `Count-in ${ev.beat + 1} of ${KRIYA.length}`; if (P.mode === 'live') { if (!$('cheat').hidden) $('ch-now').textContent = msg; $('lv-av').textContent = msg; } else $('now-sub').textContent = msg; }
         if (P.mode === 'live') { liveBeatEv(ev); continue; }
         if (lastBeat) lastBeat.classList.remove('on'); lastBeat = null;
         if (!ev.ci && beatEls[ev.ab]) { lastBeat = beatEls[ev.ab]; lastBeat.classList.add('on'); }

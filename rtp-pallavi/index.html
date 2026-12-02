@@ -240,6 +240,12 @@ body.live-open{overflow:hidden}
 .ch-menu{position:absolute;top:100%;right:max(10px, env(safe-area-inset-right, 0px));z-index:2;margin-top:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px -12px rgba(10,20,40,.45);font-size:.9rem}
 .ch-menu label{display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
 .ch-blk{cursor:pointer}
+.ch-kriya{flex:none;gap:3px;flex-wrap:nowrap}
+.ch-kriya .kr{width:27px;height:27px;border-radius:6px}
+.ch-kriya .kr b{font-size:.85rem}
+.ch-kriya .kr.gap{margin-left:5px}
+#ch-mute[aria-pressed="true"],#lv-mute[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#fff}
+@media (max-width:1280px){ #ch-page{display:none} }
 @media (max-width:900px){ .ch-bar{flex-wrap:wrap} .ch-info{flex-basis:100%;order:9} }
 .ch-tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
 .ch-tools input[type=number]{width:4.6em;min-height:30px;padding:3px 6px}
@@ -407,7 +413,7 @@ body.live-open{overflow:hidden}
       <h2 id="sc-h">Live script</h2>
       <div class="ed-actions"><span class="tag" id="sc-dirty" hidden>Unsaved changes</span><button class="btn" id="open-cheat-2">Cheat sheet</button><button class="btn primary" id="open-live-2">Open live player</button></div>
     </div>
-    <p class="hint">The whole RTP run in one go, section by section. Free parts play only the tala and tanpura; raga chayal guides play only if you switch them on in the player. Composed for 2-kalai.</p>
+    <p class="hint">The whole RTP run in one go, section by section. Free parts and raga chayals play only the tala and tanpura unless you switch on <b>Play reference passages</b> in the player or cheat sheet; then a suggested passage plays there. Composed for 2-kalai.</p>
     <div class="controls" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <div class="field"><label for="sc-fx">Fx used in the script</label><select id="sc-fx"></select></div>
       <div class="field"><label for="sc-add">Add a section</label><select id="sc-add"></select></div>
@@ -482,6 +488,8 @@ body.live-open{overflow:hidden}
     <button class="btn sm play" id="ch-play" aria-pressed="false" title="Play the script with the MIDI instrument (space)">Play</button>
     <button class="btn sm" id="ch-back" aria-label="Previous part" title="Previous part">⏮</button>
     <button class="btn sm" id="ch-fwd" aria-label="Next part" title="Next part">⏭</button>
+    <button class="btn sm" id="ch-mute" aria-pressed="false" title="Silence the instrument, tala and tanpura; playback continues">Mute</button>
+    <span class="kriya ch-kriya" id="ch-kriya" aria-label="Tala count"></span>
     <span class="ch-info"><span class="ch-title" id="ch-title"></span><span class="hz" id="ch-now"></span></span>
     <span class="tag" id="ch-rotate" hidden>Turn to landscape</span>
     <span class="ch-tools">
@@ -492,7 +500,7 @@ body.live-open{overflow:hidden}
       <button class="btn sm" id="ch-more" aria-label="More options" aria-expanded="false">⋯</button>
     </span>
     <div class="ch-menu" id="ch-menu" hidden>
-      <label><input type="checkbox" id="ch-guides"> Play chayal guides</label>
+      <label><input type="checkbox" id="ch-guides"> Play reference passages (raga chayal and free parts)</label>
       <label><input type="checkbox" id="ch-drone"> Tanpura</label>
       <label><input type="checkbox" id="ch-tala"> Tala clicks</label>
       <label><input type="checkbox" id="ch-countin"> Count-in before Play</label>
@@ -512,8 +520,9 @@ body.live-open{overflow:hidden}
     <div class="lv-opts">
       <label class="lv-opt">Jump to <select id="lv-jump"></select></label>
       <label class="lv-opt">Tempo <input type="number" id="lv-bpm" min="20" max="180" step="1"></label>
-      <label class="lv-opt"><input type="checkbox" id="lv-guides"> Play chayal guides</label>
+      <label class="lv-opt"><input type="checkbox" id="lv-guides"> Play reference passages</label>
       <label class="lv-opt"><input type="checkbox" id="lv-follow" checked> Auto-scroll</label>
+      <button class="btn sm" id="lv-mute" aria-pressed="false">Mute</button>
       <button class="btn sm" id="lv-full">Full screen</button>
       <button class="btn sm" id="lv-cheat">Cheat sheet</button>
     </div>
@@ -662,7 +671,7 @@ const DEF = {sel:0, loop:'off', rep:'1', kalai:'2', raga:55, guides:false, follo
 const KEY = 'pallavi-practice-v3';
 let S = clone(DEF);
 try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = {...S, ...saved}; } catch(e) {}
-S.drone = false;
+S.drone = false; S.muted = false;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 const $ = id => document.getElementById(id);
 
@@ -1224,8 +1233,9 @@ function ensureAudio(){
 function applyVolumes(){
   if (!ctx) return;
   const v = x => Math.pow(x / 100, 1.6);
-  if (synth) synth.setMasterVol(v(S.vmel) * .9);
-  melBus.gain.value = v(S.vmel) * 1.1; talaBus.gain.value = v(S.vtala) * 1.2; droneBus.gain.value = v(S.vdrone) * 1.1;
+  const on = S.muted ? 0 : 1;
+  if (synth) synth.setMasterVol(v(S.vmel) * .9 * on);
+  melBus.gain.value = v(S.vmel) * 1.1 * on; talaBus.gain.value = v(S.vtala) * 1.2 * on; droneBus.gain.value = v(S.vdrone) * 1.1 * on;
 }
 function newSession(){
   const mel = ctx.createGain(), tal = ctx.createGain();
@@ -1465,6 +1475,13 @@ const LSRC = {
   'chl.kalyani':"n.rgmd,n, s',ndp,m, gmdns'r'g', r's'ndpmg, m,g,r,s, n.rgmp,m, dns'r'ns'nd pmgrs,,, ;;;;",
   'chl.madhyamavathi':"r,mpn,s', npm,r,s, rmpns'r'm', r's'npmr,, s,rmp,n, s',npm,r, pns'r's'npm rmr,s,,, ;;;;",
   // the melakarta pattern (14 + 14 + 14 + 10 + 10 + 10 = 72), adapted to each raga's ascent
+  // reference passages for free parts (play only when "Play reference passages" is on)
+  'ref.base.32':"s'ndp mgrs ,rgm pdns' r's'nd pmg, mgrs ,,,,",
+  'ref.base.72':"p,dns'r's', ndpmgmpd s',ndpm,g mgrsrgm, pdns'r'g'r's' ndpmg,r, srgmpdns' s'ndpmgrs ;;;;",
+  'ref.mohanam.72':"g,pds'r's', dpgrsrgp d,s'r'g'r's', dpgpdpgr s,rgp,d, s'dpgrsrg pds'r'g'r's'd pgrs,,,, ;;;;",
+  'ref.abheri.72':"g,mpn,s', ndpmg,r, sgmpns'g'r' s'ndpm,g, m,pns'ns'n dpmgrsgm pns'g'r's'nd pmgrs,,, ;;;;",
+  'ref.kalyani.72':"n.rgmp,m, gmdns',n, dpmgrgmd ns'r'g'r's'n, dpmgmdn, s',ndpmgr srgmpdns' ndpmgrs, ;;;;",
+  'ref.madhyamavathi.72':"r,mpn,s', npmr,s,, rmpns'r'm'r' s'npm,r,, s,rmpnpm r,mpns'ns' r'm'r's'npmr srs,,,,, ;;;;",
   'pat.base':"sr,g, s,rg, m, m,\nrg,m, r,gm, p, p,\ngm,p, g,mp, d, d,\nsrg sr sr g m,\nrgm rg rg m p,\ngmp gm gm p d,",
   'pat.kalyani':"sr,g, s,rg, m, m,\nrg,m, r,gm, p, p,\ngm,p, g,mp, d, d,\nsrg sr sr g m,\nrgm rg rg m p,\ngmp gm gm p d,",
   'pat.mohanam':"sr,g, s,rg, p, p,\nrg,p, r,gp, d, d,\ngp,d, g,pd, s', s',\nsrg sr sr g p,\nrgp rg rg p d,\ngpd gp gp d s',",
@@ -1536,8 +1553,12 @@ function segSrc(sg){
   if (sg.type === 'sx') { const lib = (LIB.second.find(p => p.key === sg.key) || LIB.second[0]).src; return !sg.raga || sg.raga === 'base' ? lib : (sg.src != null ? sg.src : LSRC['sx.' + sg.raga] || lib); }
   return sg.src || '';
 }
+const refSrc = sg => sg.ref != null ? sg.ref : (LSRC['ref.' + (sg.raga || 'base') + '.' + sg.units] || '');
 function segUnits(sg){
-  if (sg.type === 'free') return Array.from({length:sg.units}, () => ({kind:'free', txt:''}));
+  if (sg.type === 'free'){
+    const ref = S.guides ? parse(refSrc(sg)).units.slice(0, sg.units).map(u => ({...u, rgk:sg.raga || 'base', guide:true})) : [];
+    return ref.concat(Array.from({length:sg.units - ref.length}, () => ({kind:'free', txt:''})));
+  }
   return parse(segSrc(sg)).units.map(u => ({...u, rgk:sg.raga || 'base', guide:sg.type === 'guide'}));
 }
 function segLabel(sg){
@@ -1717,7 +1738,7 @@ function openLive(){
 function closeLive(){
   if (P.playing && P.mode === 'live') stop();
   if (document.fullscreenElement) { try { document.exitFullscreen(); } catch(e) {} }
-  $('live').hidden = true; document.body.classList.remove('live-open');
+  $('live').hidden = true; if ($('cheat').hidden) { document.body.classList.remove('live-open'); if (S.muted) setMuted(false); }
 }
 $('open-live').addEventListener('click', openLive);
 $('open-live-2').addEventListener('click', openLive);
@@ -1737,7 +1758,10 @@ $('lv-body').addEventListener('click', e => {
   $('lv-jump').value = sec.dataset.li; $('lv-jump').dispatchEvent(new Event('change'));
 });
 $('lv-bpm').addEventListener('change', e => { setBpm(e.target.value); e.target.value = S.bpm; $('lv-total').textContent = `${LIVE.length} parts · ${LIVE.totalAv} avartanams · about ${Math.round(LIVE.totalAv * CYC() * 60 / S.bpm / 60)} min at ${S.bpm}`; });
-$('lv-guides').addEventListener('change', e => { S.guides = e.target.checked; save(); });
+$('lv-guides').addEventListener('change', e => {
+  S.guides = e.target.checked; save(); $('ch-guides').checked = S.guides;
+  if (!$('live').hidden || !$('cheat').hidden) { renderLive(); if (!$('cheat').hidden) layoutCheat(); if (P.playing && P.mode === 'live') liveFocus(P.si); }
+});
 $('lv-follow').addEventListener('change', e => { S.follow = e.target.checked; save(); if (e.target.checked && liveRow >= 0 && liveRows[liveCur]) liveScrollTo(liveRows[liveCur][liveRow]); });
 $('lv-full').addEventListener('click', async () => {
   try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('live').requestFullscreen(); }
@@ -1763,7 +1787,12 @@ function secAvs(sec){
   return U * fillTimes(U, K.n) / (CYC() * K.n);
 }
 function segCheck(sg){
-  if (sg.type === 'free') return {ok:true, msg:`${sg.units} units · you play`};
+  if (sg.type === 'free'){
+    const r = parse(refSrc(sg));
+    if (r.bad.length) return {ok:false, msg:`Reference: unknown ${[...new Set(r.bad)].join(' ')}`};
+    if (r.units.length > sg.units) return {ok:false, msg:`Reference is ${r.units.length} units, longer than ${sg.units}`};
+    return {ok:true, msg:`${sg.units} units · you play${r.units.length ? ` · reference ${r.units.length} units` : ''}`};
+  }
   if (sg.type === 'arr') return {ok:true, msg:''};
   const p = parse(segSrc(sg));
   if (p.bad.length) return {ok:false, msg:`Unknown: ${[...new Set(p.bad)].join(' ')}`};
@@ -1790,7 +1819,8 @@ function segEditorHTML(sec, si, sg, k){
   const editable = sg.type === 'guide' || sg.type === 'notes' || ((sg.type === 'fx' || sg.type === 'sx') && sg.raga && sg.raga !== 'base');
   const body = editable ? `<textarea rows="${Math.max(1, String(segSrc(sg)).split('\n').length)}" spellcheck="false" data-f="src" data-s="${si}" data-k="${k}" aria-label="${esc(segLabel(sg))}"></textarea>`
     : sg.type === 'fx' ? `<p class="hint">Uses ${esc(fxPat().id)} from your patterns: <span class="sw">${prettyHTML(segSrc(sg))}</span></p>`
-    : sg.type === 'sx' ? `<p class="hint"><span class="sw">${prettyHTML(segSrc(sg))}</span></p>` : '';
+    : sg.type === 'sx' ? `<p class="hint"><span class="sw">${prettyHTML(segSrc(sg))}</span></p>`
+    : sg.type === 'free' ? `<textarea rows="2" spellcheck="false" data-f="ref" data-s="${si}" data-k="${k}" placeholder="Reference passage (optional): plays here when reference passages are on" aria-label="Reference passage"></textarea>` : '';
   return `<div class="sc-seg"><div class="sc-seg-top"><span class="lv-seg${sg.type === 'free' ? ' free' : ''}" style="--h:${h}">${esc(TYPE_NAME[sg.type])}</span>${ctl}<span class="pill ${chk.ok ? 'ok' : 'bad'}">${esc(chk.msg)}</span></div>${body}</div>`;
 }
 function renderScript(){
@@ -1817,6 +1847,7 @@ function renderScript(){
   }).join('');
   $('sc-steps').querySelectorAll('[data-f="title"]').forEach(inp => { inp.value = SCRIPT.sections[Number(inp.dataset.s)].title || ''; });
   $('sc-steps').querySelectorAll('textarea[data-f="src"]').forEach(t => { t.value = segSrc(SCRIPT.sections[Number(t.dataset.s)].segs[Number(t.dataset.k)]); });
+  $('sc-steps').querySelectorAll('textarea[data-f="ref"]').forEach(t => { t.value = refSrc(SCRIPT.sections[Number(t.dataset.s)].segs[Number(t.dataset.k)]); });
   updateScriptState();
 }
 $('sc-steps').addEventListener('toggle', e => {
@@ -1837,7 +1868,7 @@ $('sc-steps').addEventListener('click', e => {
   renderScript();
 });
 $('sc-steps').addEventListener('change', e => {
-  const t = e.target, f = t.dataset.f; if (!f || f === 'src' || f === 'title') return;
+  const t = e.target, f = t.dataset.f; if (!f || f === 'src' || f === 'ref' || f === 'title') return;
   const sec = SCRIPT.sections[Number(t.dataset.s)]; if (!sec) return;
   if (f === 'on') sec.on = t.checked;
   else if (f === 'kalam') sec.kalam = Number(t.value);
@@ -1849,18 +1880,19 @@ $('sc-steps').addEventListener('change', e => {
       if (sg.type === 'guide' || sg.type === 'notes') { for (const pre of ['ch.', 'chl.', 'seq.', 'pat.', 'sro.', 'rm.']) if (sg.src === LSRC[pre + old] && LSRC[pre + nw]) { sg.src = LSRC[pre + nw]; break; } }
       if (sg.type === 'fx') { if (nw === 'base') delete sg.src; else if (sg.src == null || sg.src === LSRC['fx.' + old]) sg.src = LSRC['fx.' + nw] || fxPat().src; }
       if (sg.type === 'sx') { if (nw === 'base') delete sg.src; else if (sg.src == null || sg.src === LSRC['sx.' + old]) sg.src = LSRC['sx.' + nw] || segSrc({type:'sx', key:sg.key}); }
+      if (sg.type === 'free' && sg.ref === LSRC['ref.' + old + '.' + sg.units]) delete sg.ref;
       sg.raga = nw;
     }
     else if (f === 'key') sg.key = t.value;
-    else if (f === 'units') sg.units = Number(t.value);
+    else if (f === 'units') { if (sg.ref === LSRC['ref.' + (sg.raga || 'base') + '.' + sg.units]) delete sg.ref; sg.units = Number(t.value); }
   }
   renderScript();
 });
 $('sc-steps').addEventListener('input', e => {
   const t = e.target, f = t.dataset.f, sec = SCRIPT.sections[Number(t.dataset.s)]; if (!sec) return;
   if (f === 'title') { sec.title = t.value; const d = t.closest('details'); d.querySelector('.sc-title').textContent = secTitle(sec); updateScriptState(); return; }
-  if (f !== 'src') return;
-  const sg = sec.segs[Number(t.dataset.k)]; sg.src = t.value;
+  if (f !== 'src' && f !== 'ref') return;
+  const sg = sec.segs[Number(t.dataset.k)]; sg[f] = t.value;
   const chk = segCheck(sg), pill = t.closest('.sc-seg').querySelector('.pill'); pill.className = 'pill ' + (chk.ok ? 'ok' : 'bad'); pill.textContent = chk.msg;
   const sc = secCheck(sec), d = t.closest('details');
   d.querySelector('summary .hz').textContent = `${kalamOf(sec.kalam).name} · ${sc.ok ? secAvs(sec) + ' avartanam' + (secAvs(sec) === 1 ? '' : 's') : '⚠ ' + sc.msg}`;
@@ -1886,7 +1918,7 @@ function sanitizeScript(d){
       if (g.type === 'arr') { out.which = ['second','first','third'].includes(g.which) ? g.which : 'second'; return out; }
       if (g.type !== 'sx' || g.raga) out.raga = LRAGA_KEYS.includes(g.raga) ? g.raga : 'base';
       if (g.type === 'sx') out.key = str(g.key, 40) || 'S0';
-      if (g.type === 'free') { out.units = Math.max(4, Math.min(1152, Math.round(Number(g.units) || 72))); out.name = str(g.name, 60) || 'free style'; }
+      if (g.type === 'free') { out.units = Math.max(4, Math.min(1152, Math.round(Number(g.units) || 72))); out.name = str(g.name, 60) || 'free style'; if (typeof g.ref === 'string') out.ref = str(g.ref, 3000); }
       if (g.type === 'notes') out.name = str(g.name, 60) || '';
       if (g.src != null && !((g.type === 'fx' || g.type === 'sx') && (!out.raga || out.raga === 'base'))) out.src = str(g.src, 3000) || '';
       return out;
@@ -1938,6 +1970,7 @@ const CHEAT_CSS = `
 .ch-line{white-space:normal;overflow-wrap:normal;min-width:0}
 .ch-lbl{font-family:Inter,system-ui,sans-serif;font-size:.72em;opacity:.7;margin-right:.35em;text-transform:uppercase;letter-spacing:.04em}
 .ch-free{font-family:Inter,system-ui,sans-serif;font-style:italic;opacity:.75}
+.ch-ref{font-style:italic;opacity:.72}
 .ch-sep{opacity:.55;padding:0 .2em}
 .ch-lines .hd{opacity:.5}.ch-lines .bar{opacity:.5;padding:0 .2em}`;
 { const st = document.createElement('style'); st.textContent = CHEAT_CSS; document.head.appendChild(st); }
@@ -1967,7 +2000,12 @@ function cheatBlocks(){
       const len = sg.type === 'free' ? sg.units : parse(segSrc(sg)).units.length;
       const pos = posPrefix(off, len).replace(/ · $/, ''); off += len;
       const lbl = pos ? `<span class="ch-lbl">${esc(pos)}</span>` : '';
-      if (sg.type === 'free') { lines += `<span class="ch-line">${lbl}<span class="ch-free">${esc(segLabel(sg))} · you play</span></span>`; return; }
+      if (sg.type === 'free') {
+        const ref = S.guides ? String(refSrc(sg)).split('\n').map(x => x.trim()).filter(Boolean) : [];
+        lines += `<span class="ch-line">${lbl}<span class="ch-free">${esc(segLabel(sg))} · ${ref.length ? 'reference:' : 'you play'}</span></span>`;
+        ref.forEach(row => { lines += `<span class="ch-line ch-ref">${prettyHTML(row)}</span>`; });
+        return;
+      }
       const rows = String(segSrc(sg)).split('\n').map(x => x.trim()).filter(Boolean);
       const rg = sg.raga && sg.raga !== 'base' && !segLabel(sg).includes(LRAGA[sg.raga].name()) ? ` <span class="ch-lbl">${esc(LRAGA[sg.raga].name())}</span>` : '';
       rows.forEach((row, j) => { lines += `<span class="ch-line">${j === 0 ? lbl : ''}${prettyHTML(row)}${j === rows.length - 1 ? rg : ''}</span>`; });
@@ -2051,7 +2089,7 @@ function openCheat(){
 }
 function closeCheat(){
   $('cheat').hidden = true;
-  if ($('live').hidden) { if (P.playing && P.mode === 'live') stop(); document.body.classList.remove('live-open'); }
+  if ($('live').hidden) { if (P.playing && P.mode === 'live') stop(); document.body.classList.remove('live-open'); if (S.muted) setMuted(false); }
 }
 $('open-cheat').addEventListener('click', openCheat);
 $('open-cheat-2').addEventListener('click', openCheat);
@@ -2150,6 +2188,10 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else 
 /* ---------- controls ---------- */
 $('kattai').innerHTML = KATTAI.map((k,i) => `<option value="${i}">${k[0]} · ${k[1]}</option>`).join('');
 $('kriya').innerHTML = $('lv-kriya').innerHTML = KRIYA.map((k,i) => `<div class="kr${i===5||i===7?' gap':''}" data-b="${i}"><b>${k[0]}</b>${k[1]}</div>`).join('');
+$('ch-kriya').innerHTML = KRIYA.map((k,i) => `<div class="kr${i===5||i===7?' gap':''}" data-b="${i}" title="${k[1]}"><b>${k[0]}</b></div>`).join('');
+function setMuted(m){ S.muted = m; ['ch-mute', 'lv-mute'].forEach(id => { $(id).setAttribute('aria-pressed', String(m)); $(id).textContent = m ? 'Muted' : 'Mute'; }); applyVolumes(); }
+$('ch-mute').addEventListener('click', () => setMuted(!S.muted));
+$('lv-mute').addEventListener('click', () => setMuted(!S.muted));
 function segInit(id, key, onChange){
   const el = $(id);
   const sync = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S[key])));

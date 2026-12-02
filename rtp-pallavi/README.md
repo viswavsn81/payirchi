@@ -49,7 +49,7 @@ A **Live player** button opens a full-screen view of the whole RTP run as one co
 | 27 | Srotovaha going up, in Shanmukhapriya | 1 |
 | 28 | Korvai (54 + 27 + 54 + 27 + 54 = 216 units) | 3 |
 
-Every note plays in its own raga's swaras. Free parts sound only the tala and tanpura. Each raga chayal has a suggested guide phrase on screen; it plays only when **Play chayal guides** is on.
+Every note plays in its own raga's swaras. Free parts and raga chayals sound only the tala and tanpura by default. Switch on **Play reference passages** (live player or cheat sheet) to hear a suggested passage in each of them: the raga chayal guides, a 3rd-free drutham kalpanaswaram and a free-style āvartanam in each raga. Each reference can be edited in the Live script panel, and the cheat sheet shows them while the option is on.
 
 The **Live script** panel lets you:
 - **Arrange sections:** move them up and down, duplicate, delete, or switch them off.
@@ -75,7 +75,9 @@ The **Cheat sheet** button shows the whole live script on one landscape screen:
 - **Playback with the MIDI instrument:** the sheet's top bar is a compact player that stays on one row, so the sheet keeps its space:
   - Play and Stop, and ⏮ ⏭ to move between parts.
   - The MIDI instrument and the tempo.
-  - A ⋯ menu for chayal guides, tanpura, tala clicks, count-in and Download for print.
+  - A metronome strip that steps 1 to 9 with the tala; in 2-kalai, the second count of each akshara lights more faintly.
+  - **Mute** silences the instrument, tala clicks and tanpura while playback and the highlighting keep going. Closing the full-screen views turns the sound back on.
+  - A ⋯ menu for reference passages, tanpura, tala clicks, count-in and Download for print.
   - Tap any coloured block to play from that part, or to jump there while playing.
   - The part that's playing is outlined, and the sheet turns to its screen.
 - **Printing:** **Download for print** saves the same number of A4 landscape pages as the screens chosen.

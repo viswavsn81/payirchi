@@ -49,7 +49,7 @@ A **Live player** button opens a full-screen view of the whole RTP run as one co
 | 27 | Srotovaha going up, in Shanmukhapriya | 1 |
 | 28 | Korvai (54 + 27 + 54 + 27 + 54 = 216 units) | 3 |
 
-Every note plays in its own raga's swaras. Free parts and raga chayals sound only the tala and tanpura by default. Switch on **Play reference passages** (live player or cheat sheet) to hear a suggested passage in each of them: the raga chayal guides, a 3rd-free drutham kalpanaswaram and a free-style āvartanam in each raga. Each reference can be edited in the Live script panel, and the cheat sheet shows them while the option is on.
+Every note plays in its own raga's swaras. Free parts and raga chayals sound only the tala and tanpura by default. Switch on **Play reference passages** (live player or cheat sheet) to hear a suggested passage in each of them: the raga chayal guides, a drutham kalpanaswaram and a free-style āvartanam in each raga. Each reference can be edited in the Live script panel, and the cheat sheet shows them while the option is on.
 
 The **Live script** panel lets you:
 - **Arrange sections:** move them up and down, duplicate, delete, or switch them off.

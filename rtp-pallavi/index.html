@@ -228,6 +228,34 @@ details.more[open] summary{margin-bottom:14px}
 .c.guide{color:var(--muted);font-style:italic}
 .c.alt{filter:saturate(1.3) brightness(.96)}
 body.live-open{overflow:hidden}
+/* cheat sheet */
+.cheat{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.ch-bar{flex:none;position:relative;display:flex;flex-wrap:nowrap;gap:4px 8px;align-items:center;padding:calc(env(safe-area-inset-top, 0px) + 6px) max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.ch-bar .btn.sm{min-height:30px;padding:3px 10px}
+.ch-info{flex:1 1 auto;min-width:0;display:flex;gap:10px;align-items:baseline;overflow:hidden;white-space:nowrap}
+.ch-info > *{overflow:hidden;text-overflow:ellipsis}
+.ch-title{font-family:var(--font-display);font-weight:600;flex:0 1 auto}
+.ch-info #ch-now{flex:1 1 auto}
+.ch-bar select{width:auto;max-width:9.5em;min-height:30px;padding:2px 6px;font-size:.85rem}
+.ch-menu{position:absolute;top:100%;right:max(10px, env(safe-area-inset-right, 0px));z-index:2;margin-top:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px -12px rgba(10,20,40,.45);font-size:.9rem}
+.ch-menu label{display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
+.ch-blk{cursor:pointer}
+.ch-kriya{flex:none;gap:3px;flex-wrap:nowrap}
+.ch-kriya .kr{width:27px;height:27px;border-radius:6px}
+.ch-kriya .kr b{font-size:.85rem}
+.ch-kriya .kr.gap{margin-left:5px}
+#ch-mute[aria-pressed="true"],#lv-mute[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#fff}
+@media (max-width:1280px){ #ch-page{display:none} }
+@media (max-width:900px){ .ch-bar{flex-wrap:wrap} .ch-info{flex-basis:100%;order:9} }
+.ch-tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
+.ch-tools input[type=number]{width:4.6em;min-height:30px;padding:3px 6px}
+.sv-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#e9edf5;padding:12px max(10px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(10px, env(safe-area-inset-left, 0px))}
+#sv-host{max-width:1000px;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12);overflow:hidden}
+.ch-body{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+.ch-body::-webkit-scrollbar{display:none}
+.ch-pages{display:flex;height:100%}
+.ch-page{flex:0 0 100%;height:100%;scroll-snap-align:start;padding:8px max(10px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 8px) max(10px, env(safe-area-inset-left, 0px))}
+.ch-seg button{min-height:30px;padding:2px 10px;flex:none}
 .sc-steps{display:flex;flex-direction:column;gap:6px}
 .sc-step{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .sc-step summary{cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
@@ -263,6 +291,7 @@ body.live-open{overflow:hidden}
       <button class="btn play" id="play" aria-pressed="false">Play</button>
       <button class="btn" id="next" aria-label="Next permutation">›</button>
       <button class="btn" id="open-live" title="Play the whole live script full screen">Live player</button>
+      <button class="btn" id="open-cheat" title="The whole script on one landscape screen">Cheat sheet</button>
     </div>
     <div class="now-info">
       <span class="now-title" id="now-title">–</span>
@@ -382,9 +411,9 @@ body.live-open{overflow:hidden}
   <section class="panel" aria-labelledby="sc-h">
     <div class="head-row">
       <h2 id="sc-h">Live script</h2>
-      <div class="ed-actions"><span class="tag" id="sc-dirty" hidden>Unsaved changes</span><button class="btn primary" id="open-live-2">Open live player</button></div>
+      <div class="ed-actions"><span class="tag" id="sc-dirty" hidden>Unsaved changes</span><button class="btn" id="open-cheat-2">Cheat sheet</button><button class="btn primary" id="open-live-2">Open live player</button></div>
     </div>
-    <p class="hint">The whole RTP run in one go, section by section. Free parts play only the tala and tanpura; raga chayal guides play only if you switch them on in the player. Composed for 2-kalai.</p>
+    <p class="hint">The whole RTP run in one go, section by section. Free parts and raga chayals play only the tala and tanpura unless you switch on <b>Play reference passages</b> in the player or cheat sheet; then a suggested passage plays there. Composed for 2-kalai.</p>
     <div class="controls" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <div class="field"><label for="sc-fx">Fx used in the script</label><select id="sc-fx"></select></div>
       <div class="field"><label for="sc-add">Add a section</label><select id="sc-add"></select></div>
@@ -412,6 +441,7 @@ body.live-open{overflow:hidden}
           <button class="btn sm primary" id="arr-save">Save</button>
           <button class="btn sm" id="arr-new">Save as new</button>
           <button class="btn sm danger" id="arr-del">Delete</button>
+          <button class="btn sm" id="arr-view">View print sheet</button>
           <button class="btn sm" id="arr-print">Download print sheet</button>
           <span class="tag" id="arr-dirty" hidden>Unsaved changes</span>
         </div>
@@ -442,6 +472,45 @@ body.live-open{overflow:hidden}
   </div>
 </div>
 
+<div class="cheat" id="sheet-view" hidden role="dialog" aria-modal="true" aria-label="Print sheet">
+  <div class="ch-bar">
+    <button class="btn sm" id="sv-close" aria-label="Close print sheet">✕</button>
+    <span class="ch-title">Print sheet</span>
+    <span class="hz" id="sv-sub"></span>
+    <span class="ch-tools"><button class="btn sm" id="sv-dl">Download</button></span>
+  </div>
+  <div class="sv-body" id="sv-body"><div id="sv-host"></div></div>
+</div>
+
+<div class="cheat" id="cheat" hidden role="dialog" aria-modal="true" aria-label="Cheat sheet">
+  <div class="ch-bar">
+    <button class="btn sm" id="ch-close" aria-label="Close cheat sheet">✕</button>
+    <button class="btn sm play" id="ch-play" aria-pressed="false" title="Play the script with the MIDI instrument (space)">Play</button>
+    <button class="btn sm" id="ch-back" aria-label="Previous part" title="Previous part">⏮</button>
+    <button class="btn sm" id="ch-fwd" aria-label="Next part" title="Next part">⏭</button>
+    <button class="btn sm" id="ch-mute" aria-pressed="false" title="Silence the instrument, tala and tanpura; playback continues">Mute</button>
+    <span class="kriya ch-kriya" id="ch-kriya" aria-label="Tala count"></span>
+    <span class="ch-info"><span class="ch-title" id="ch-title"></span><span class="hz" id="ch-now"></span></span>
+    <span class="tag" id="ch-rotate" hidden>Turn to landscape</span>
+    <span class="ch-tools">
+      <span class="seg ch-seg" id="ch-screens" role="group" aria-label="Screens"><button data-v="1" title="Fit on one screen">1</button><button data-v="2" title="Spread over two screens">2</button><button data-v="3" title="Spread over three screens">3</button></span>
+      <button class="btn sm" id="ch-prev" aria-label="Previous screen" hidden>‹</button><span class="hz" id="ch-page"></span><button class="btn sm" id="ch-next" aria-label="Next screen" hidden>›</button>
+      <select id="ch-voice" aria-label="MIDI instrument" title="MIDI instrument"></select>
+      <label class="lv-opt" title="Counts per minute">♩ <input type="number" id="ch-bpm" min="20" max="180" step="1" aria-label="Tempo"></label>
+      <button class="btn sm" id="ch-more" aria-label="More options" aria-expanded="false">⋯</button>
+    </span>
+    <div class="ch-menu" id="ch-menu" hidden>
+      <label><input type="checkbox" id="ch-guides"> Play reference passages (raga chayal and free parts)</label>
+      <label><input type="checkbox" id="ch-drone"> Tanpura</label>
+      <label><input type="checkbox" id="ch-tala"> Tala clicks</label>
+      <label><input type="checkbox" id="ch-countin"> Count-in before Play</label>
+      <p class="hint">Tap any coloured block to play from there.</p>
+      <button class="btn sm" id="ch-dl">Download for print</button>
+    </div>
+  </div>
+  <div class="ch-body" id="ch-body"><div class="ch-pages" id="ch-pages"></div></div>
+</div>
+
 <div class="live" id="live" hidden role="dialog" aria-modal="true" aria-label="Live player">
   <div class="lv-bar">
     <button class="btn" id="lv-close" aria-label="Close live player">✕</button>
@@ -451,9 +520,11 @@ body.live-open{overflow:hidden}
     <div class="lv-opts">
       <label class="lv-opt">Jump to <select id="lv-jump"></select></label>
       <label class="lv-opt">Tempo <input type="number" id="lv-bpm" min="20" max="180" step="1"></label>
-      <label class="lv-opt"><input type="checkbox" id="lv-guides"> Play chayal guides</label>
+      <label class="lv-opt"><input type="checkbox" id="lv-guides"> Play reference passages</label>
       <label class="lv-opt"><input type="checkbox" id="lv-follow" checked> Auto-scroll</label>
+      <button class="btn sm" id="lv-mute" aria-pressed="false">Mute</button>
       <button class="btn sm" id="lv-full">Full screen</button>
+      <button class="btn sm" id="lv-cheat">Cheat sheet</button>
     </div>
   </div>
   <div class="lv-body" id="lv-body"></div>
@@ -595,12 +666,12 @@ const ragaScale = () => { const r = RAGA(); return `S ${r[1][0]}${SUB[r[1][1]]} 
 const JUST = [1,16/15,9/8,6/5,5/4,4/3,45/32,3/2,8/5,5/3,9/5,15/8];
 
 /* ---------- settings (this browser only) ---------- */
-const DEF = {sel:0, loop:'off', rep:'1', kalai:'2', raga:55, guides:false, follow:true, scheme:'halves', arr:null, arrId:null, arrName:'', bpm:60, kattai:0, oct:'3',
+const DEF = {sel:0, loop:'off', rep:'1', kalai:'2', raga:55, guides:false, follow:true, cheatScreens:1, scheme:'halves', arr:null, arrId:null, arrName:'', bpm:60, kattai:0, oct:'3',
   voice:'40', karvai:'hold', cents:0, tuning:'equal', tala:true, countin:true, drone:false, vmel:75, vtala:55, vdrone:35};
 const KEY = 'pallavi-practice-v3';
 let S = clone(DEF);
 try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = {...S, ...saved}; } catch(e) {}
-S.drone = false;
+S.drone = false; S.muted = false;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 const $ = id => document.getElementById(id);
 
@@ -982,6 +1053,22 @@ async function downloadPrint(){
   } catch(e){ arrNote('Downloads aren’t available here.', true); }
 }
 $('arr-print').addEventListener('click', downloadPrint);
+// view the print sheet inside the page (shadow DOM keeps its print styles separate from the page's)
+function openSheetView(){
+  if (P.playing) stop();
+  const doc = printDoc();
+  const css = (doc.match(/<style>([\s\S]*?)<\/style>/) || ['', ''])[1].replace(/\bbody\{/g, '.sheet{').replace(/@page\{[^}]*\}/g, '');
+  const body = (doc.match(/<body>([\s\S]*)<\/body>/) || ['', ''])[1];
+  const host = $('sv-host'); const root = host.shadowRoot || host.attachShadow({mode:'open'});
+  root.innerHTML = `<style>${css} .sheet{padding:18px}</style><div class="sheet">${body}</div>`;
+  $('sv-sub').textContent = `${SEQ.length} pallavis · scroll to see them all`;
+  $('sheet-view').hidden = false; document.body.classList.add('live-open'); $('sv-body').scrollTop = 0; $('sv-close').focus();
+}
+function closeSheetView(){ $('sheet-view').hidden = true; if ($('live').hidden && $('cheat').hidden) document.body.classList.remove('live-open'); }
+$('arr-view').addEventListener('click', openSheetView);
+$('sv-close').addEventListener('click', closeSheetView);
+$('sv-dl').addEventListener('click', downloadPrint);
+window.addEventListener('keydown', e => { if (!$('sheet-view').hidden && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeSheetView(); } }, true);
 (async () => { try { DL = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch(e) { DL = null; } })();
 
 /* ---------- pattern editor ---------- */
@@ -1146,8 +1233,9 @@ function ensureAudio(){
 function applyVolumes(){
   if (!ctx) return;
   const v = x => Math.pow(x / 100, 1.6);
-  if (synth) synth.setMasterVol(v(S.vmel) * .9);
-  melBus.gain.value = v(S.vmel) * 1.1; talaBus.gain.value = v(S.vtala) * 1.2; droneBus.gain.value = v(S.vdrone) * 1.1;
+  const on = S.muted ? 0 : 1;
+  if (synth) synth.setMasterVol(v(S.vmel) * .9 * on);
+  melBus.gain.value = v(S.vmel) * 1.1 * on; talaBus.gain.value = v(S.vtala) * 1.2 * on; droneBus.gain.value = v(S.vdrone) * 1.1 * on;
 }
 function newSession(){
   const mel = ctx.createGain(), tal = ctx.createGain();
@@ -1223,6 +1311,7 @@ function setPlayButtons(){
   const on = P.playing;
   $('play').textContent = on && P.mode !== 'live' ? 'Stop' : 'Play'; $('play').setAttribute('aria-pressed', String(on && P.mode !== 'live'));
   $('lv-play').textContent = on && P.mode === 'live' ? 'Stop' : 'Play'; $('lv-play').setAttribute('aria-pressed', String(on && P.mode === 'live'));
+  $('ch-play').textContent = $('lv-play').textContent; $('ch-play').setAttribute('aria-pressed', $('lv-play').getAttribute('aria-pressed'));
 }
 function start(i, withCountIn, mode){
   ensureAudio();
@@ -1386,6 +1475,13 @@ const LSRC = {
   'chl.kalyani':"n.rgmd,n, s',ndp,m, gmdns'r'g', r's'ndpmg, m,g,r,s, n.rgmp,m, dns'r'ns'nd pmgrs,,, ;;;;",
   'chl.madhyamavathi':"r,mpn,s', npm,r,s, rmpns'r'm', r's'npmr,, s,rmp,n, s',npm,r, pns'r's'npm rmr,s,,, ;;;;",
   // the melakarta pattern (14 + 14 + 14 + 10 + 10 + 10 = 72), adapted to each raga's ascent
+  // reference passages for free parts (play only when "Play reference passages" is on)
+  'ref.base.32':"s'ndp mgrs ,rgm pdns' r's'nd pmg, mgrs ,,,,",
+  'ref.base.72':"p,dns'r's', ndpmgmpd s',ndpm,g mgrsrgm, pdns'r'g'r's' ndpmg,r, srgmpdns' s'ndpmgrs ;;;;",
+  'ref.mohanam.72':"g,pds'r's', dpgrsrgp d,s'r'g'r's', dpgpdpgr s,rgp,d, s'dpgrsrg pds'r'g'r's'd pgrs,,,, ;;;;",
+  'ref.abheri.72':"g,mpn,s', ndpmg,r, sgmpns'g'r' s'ndpm,g, m,pns'ns'n dpmgrsgm pns'g'r's'nd pmgrs,,, ;;;;",
+  'ref.kalyani.72':"n.rgmp,m, gmdns',n, dpmgrgmd ns'r'g'r's'n, dpmgmdn, s',ndpmgr srgmpdns' ndpmgrs, ;;;;",
+  'ref.madhyamavathi.72':"r,mpn,s', npmr,s,, rmpns'r'm'r' s'npm,r,, s,rmpnpm r,mpns'ns' r'm'r's'npmr srs,,,,, ;;;;",
   'pat.base':"sr,g, s,rg, m, m,\nrg,m, r,gm, p, p,\ngm,p, g,mp, d, d,\nsrg sr sr g m,\nrgm rg rg m p,\ngmp gm gm p d,",
   'pat.kalyani':"sr,g, s,rg, m, m,\nrg,m, r,gm, p, p,\ngm,p, g,mp, d, d,\nsrg sr sr g m,\nrgm rg rg m p,\ngmp gm gm p d,",
   'pat.mohanam':"sr,g, s,rg, p, p,\nrg,p, r,gp, d, d,\ngp,d, g,pd, s', s',\nsrg sr sr g p,\nrgp rg rg p d,\ngpd gp gp d s',",
@@ -1395,6 +1491,7 @@ const LSRC = {
   'sro.mohanam':"srgp ,,", 'sro.abheri':"sgmp gmpn ,,", 'sro.kalyani':"srgm rgmp gmpd ,,",
   'sro.madhyamavathi':"srmp rmpn mpns' pns'r' ,,", 'sro.base':"srgm rgmp gmpd mpdn pdns' ,,,,",
   // ragamalika laghu (two counts per raga), gopuccham, srotovaha, korvai
+  'lag.base':"srgprgpd gmpnmpns' srgmrgmp rmpnmpns' srgmpdns'",
   'rm.mohanam':"srgprgpd", 'rm.abheri':"gmpnmpns'", 'rm.kalyani':"srgmrgmp", 'rm.madhyamavathi':"rmpnmpns'", 'rm.base':"srgmpdns'",
   'gop':"g'r's'ndpmgrs ,\ns'ndpmgrs ,\ndpmgrs ,\nmgrs ,",
   'sro':"srgm ,,\nsrgm rgmp ,,\nsrgm rgmp gmpd ,,\nsrgm rgmp gmpd mpdn ,,\nsrgm rgmp gmpd mpdn pdns' ,,,,",
@@ -1424,6 +1521,8 @@ const TEMPLATES = {
   free:{name:'Free style · one avartanam', make:() => SEC(2, [sFREE(72, 'free style')])},
   seq:{name:'Sequence · one avartanam (20 + 24 + 28)', make:() => SEC(2, [sNOTES('base', LSRC['seq.base'], 'Sequence')])},
   rm:{name:'Ragamalika laghu + gopuccham', make:() => SEC(2, [sNOTES('mohanam', LSRC['rm.mohanam']), sNOTES('abheri', LSRC['rm.abheri']), sNOTES('kalyani', LSRC['rm.kalyani']), sNOTES('madhyamavathi', LSRC['rm.madhyamavathi']), sNOTES('base', LSRC['rm.base']), sNOTES('base', LSRC['gop'], 'Gopuccham')])},
+  lag:{name:'Laghu phrases + gopuccham (one raga)', make:() => SEC(2, [sNOTES('base', LSRC['lag.base'], 'Laghu phrases'), sNOTES('base', LSRC['gop'], 'Gopuccham')])},
+  sro1:{name:'Srotovaha · going up (one raga)', make:() => SEC(2, [sNOTES('base', LSRC['sro'], 'Srotovaha')])},
   sro:{name:'Srotovaha · going up, one raga per phrase', make:() => SEC(2, SRO())},
   fullraga:{name:'Full in a raga · Fx + Sx', make:() => SEC(2, [sFX('mohanam'), sSX('S0', 'mohanam')])},
   chayal72:{name:'Raga chayal · one avartanam', make:() => SEC(2, [sGUIDE72('mohanam')])},
@@ -1443,7 +1542,7 @@ function defaultSections(){
     out.push(SEC(2, [sNOTES(to, LSRC['pat.' + to], 'Pattern')]));
     out.push(SEC(2, [sNOTES(to, LSRC['seq.' + to], 'Sequence')]));
   });
-  out.push(TEMPLATES.rm.make(), TEMPLATES.sro.make(), TEMPLATES.korvai.make());
+  out.push(TEMPLATES.lag.make(), TEMPLATES.sro1.make(), TEMPLATES.korvai.make());
   return out;
 }
 let SCRIPT = {v:2, fx:'F1', sections:defaultSections()};
@@ -1454,8 +1553,12 @@ function segSrc(sg){
   if (sg.type === 'sx') { const lib = (LIB.second.find(p => p.key === sg.key) || LIB.second[0]).src; return !sg.raga || sg.raga === 'base' ? lib : (sg.src != null ? sg.src : LSRC['sx.' + sg.raga] || lib); }
   return sg.src || '';
 }
+const refSrc = sg => sg.ref != null ? sg.ref : (LSRC['ref.' + (sg.raga || 'base') + '.' + sg.units] || '');
 function segUnits(sg){
-  if (sg.type === 'free') return Array.from({length:sg.units}, () => ({kind:'free', txt:''}));
+  if (sg.type === 'free'){
+    const ref = S.guides ? parse(refSrc(sg)).units.slice(0, sg.units).map(u => ({...u, rgk:sg.raga || 'base', guide:true})) : [];
+    return ref.concat(Array.from({length:sg.units - ref.length}, () => ({kind:'free', txt:''})));
+  }
   return parse(segSrc(sg)).units.map(u => ({...u, rgk:sg.raga || 'base', guide:sg.type === 'guide'}));
 }
 function segLabel(sg){
@@ -1511,7 +1614,7 @@ function buildLive(){
         const fi = fIndex(pr.f), sj = sIndex(pr.s); if (fi < 0 || sj < 0) return;
         const base = unitsFor(fi, sj), k = fillTimes(base.length, K.n), t = `${LIB.first[fi].id} + ${LIB.second[sj].id}`;
         let units = []; for (let c = 0; c < k; c++) units = units.concat(base.map((u, j) => ({...u, rgk:'base', seg:0, ...(c && j === 0 ? {g:true, sec:true} : {})})));
-        add({K, step, sec, sn, title:t, sub: list.length > 1 ? `${r + 1} of ${list.length}` : '', fill:k, units,
+        add({K, step, sec, sn, cid:`c${sn}-${r}`, title:t, sub: list.length > 1 ? `${r + 1} of ${list.length}` : '', fill:k, units,
           segs:[{label: t + (k > 1 ? ` · played ${k}×` : ''), raga:'base', type:'notes', start:0, len:units.length}]});
       });
       return;
@@ -1529,7 +1632,7 @@ function buildLive(){
       segs1.forEach(sg => segs.push({...sg, start:sg.start + off, label: sg.label + (c ? ' (again)' : '')}));
       units.push(...one.map((u, j) => ({...u, seg:u.seg + c * segs1.length, ...(c && j === 0 ? {g:true, sec:true} : {})})));
     }
-    add({K, step, sec, sn, title, sub: times > 1 ? `played ${times}× to fill the cycle` : '', fill:times, units, segs});
+    add({K, step, sec, sn, cid:`c${sn}`, title, sub: times > 1 ? `played ${times}× to fill the cycle` : '', fill:times, units, segs});
   });
   let av = 0; LIVE.forEach(e => { e.av0 = av; e.avs = e.units.length / (CYC() * e.K.n); av += e.avs; }); LIVE.totalAv = av;
 }
@@ -1595,6 +1698,7 @@ function liveScrollTo(el){
   body.scrollTo({top: body.scrollTop + (r.top - b.top) - body.clientHeight * 0.22, behavior: reducedMotion() ? 'auto' : 'smooth'});
 }
 function liveFocus(i){
+  cheatMark(i);
   if (liveCur >= 0) { const old = $('lv-body').querySelector(`.lv-entry[data-li="${liveCur}"]`); if (old) old.classList.remove('cur'); }
   liveCur = i; const sec = $('lv-body').querySelector(`.lv-entry[data-li="${i}"]`);
   if (sec) sec.classList.add('cur');
@@ -1634,7 +1738,7 @@ function openLive(){
 function closeLive(){
   if (P.playing && P.mode === 'live') stop();
   if (document.fullscreenElement) { try { document.exitFullscreen(); } catch(e) {} }
-  $('live').hidden = true; document.body.classList.remove('live-open');
+  $('live').hidden = true; if ($('cheat').hidden) { document.body.classList.remove('live-open'); if (S.muted) setMuted(false); }
 }
 $('open-live').addEventListener('click', openLive);
 $('open-live-2').addEventListener('click', openLive);
@@ -1654,7 +1758,10 @@ $('lv-body').addEventListener('click', e => {
   $('lv-jump').value = sec.dataset.li; $('lv-jump').dispatchEvent(new Event('change'));
 });
 $('lv-bpm').addEventListener('change', e => { setBpm(e.target.value); e.target.value = S.bpm; $('lv-total').textContent = `${LIVE.length} parts · ${LIVE.totalAv} avartanams · about ${Math.round(LIVE.totalAv * CYC() * 60 / S.bpm / 60)} min at ${S.bpm}`; });
-$('lv-guides').addEventListener('change', e => { S.guides = e.target.checked; save(); });
+$('lv-guides').addEventListener('change', e => {
+  S.guides = e.target.checked; save(); $('ch-guides').checked = S.guides;
+  if (!$('live').hidden || !$('cheat').hidden) { renderLive(); if (!$('cheat').hidden) layoutCheat(); if (P.playing && P.mode === 'live') liveFocus(P.si); }
+});
 $('lv-follow').addEventListener('change', e => { S.follow = e.target.checked; save(); if (e.target.checked && liveRow >= 0 && liveRows[liveCur]) liveScrollTo(liveRows[liveCur][liveRow]); });
 $('lv-full').addEventListener('click', async () => {
   try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('live').requestFullscreen(); }
@@ -1680,7 +1787,12 @@ function secAvs(sec){
   return U * fillTimes(U, K.n) / (CYC() * K.n);
 }
 function segCheck(sg){
-  if (sg.type === 'free') return {ok:true, msg:`${sg.units} units · you play`};
+  if (sg.type === 'free'){
+    const r = parse(refSrc(sg));
+    if (r.bad.length) return {ok:false, msg:`Reference: unknown ${[...new Set(r.bad)].join(' ')}`};
+    if (r.units.length > sg.units) return {ok:false, msg:`Reference is ${r.units.length} units, longer than ${sg.units}`};
+    return {ok:true, msg:`${sg.units} units · you play${r.units.length ? ` · reference ${r.units.length} units` : ''}`};
+  }
   if (sg.type === 'arr') return {ok:true, msg:''};
   const p = parse(segSrc(sg));
   if (p.bad.length) return {ok:false, msg:`Unknown: ${[...new Set(p.bad)].join(' ')}`};
@@ -1707,7 +1819,8 @@ function segEditorHTML(sec, si, sg, k){
   const editable = sg.type === 'guide' || sg.type === 'notes' || ((sg.type === 'fx' || sg.type === 'sx') && sg.raga && sg.raga !== 'base');
   const body = editable ? `<textarea rows="${Math.max(1, String(segSrc(sg)).split('\n').length)}" spellcheck="false" data-f="src" data-s="${si}" data-k="${k}" aria-label="${esc(segLabel(sg))}"></textarea>`
     : sg.type === 'fx' ? `<p class="hint">Uses ${esc(fxPat().id)} from your patterns: <span class="sw">${prettyHTML(segSrc(sg))}</span></p>`
-    : sg.type === 'sx' ? `<p class="hint"><span class="sw">${prettyHTML(segSrc(sg))}</span></p>` : '';
+    : sg.type === 'sx' ? `<p class="hint"><span class="sw">${prettyHTML(segSrc(sg))}</span></p>`
+    : sg.type === 'free' ? `<textarea rows="2" spellcheck="false" data-f="ref" data-s="${si}" data-k="${k}" placeholder="Reference passage (optional): plays here when reference passages are on" aria-label="Reference passage"></textarea>` : '';
   return `<div class="sc-seg"><div class="sc-seg-top"><span class="lv-seg${sg.type === 'free' ? ' free' : ''}" style="--h:${h}">${esc(TYPE_NAME[sg.type])}</span>${ctl}<span class="pill ${chk.ok ? 'ok' : 'bad'}">${esc(chk.msg)}</span></div>${body}</div>`;
 }
 function renderScript(){
@@ -1734,6 +1847,7 @@ function renderScript(){
   }).join('');
   $('sc-steps').querySelectorAll('[data-f="title"]').forEach(inp => { inp.value = SCRIPT.sections[Number(inp.dataset.s)].title || ''; });
   $('sc-steps').querySelectorAll('textarea[data-f="src"]').forEach(t => { t.value = segSrc(SCRIPT.sections[Number(t.dataset.s)].segs[Number(t.dataset.k)]); });
+  $('sc-steps').querySelectorAll('textarea[data-f="ref"]').forEach(t => { t.value = refSrc(SCRIPT.sections[Number(t.dataset.s)].segs[Number(t.dataset.k)]); });
   updateScriptState();
 }
 $('sc-steps').addEventListener('toggle', e => {
@@ -1754,7 +1868,7 @@ $('sc-steps').addEventListener('click', e => {
   renderScript();
 });
 $('sc-steps').addEventListener('change', e => {
-  const t = e.target, f = t.dataset.f; if (!f || f === 'src' || f === 'title') return;
+  const t = e.target, f = t.dataset.f; if (!f || f === 'src' || f === 'ref' || f === 'title') return;
   const sec = SCRIPT.sections[Number(t.dataset.s)]; if (!sec) return;
   if (f === 'on') sec.on = t.checked;
   else if (f === 'kalam') sec.kalam = Number(t.value);
@@ -1766,18 +1880,19 @@ $('sc-steps').addEventListener('change', e => {
       if (sg.type === 'guide' || sg.type === 'notes') { for (const pre of ['ch.', 'chl.', 'seq.', 'pat.', 'sro.', 'rm.']) if (sg.src === LSRC[pre + old] && LSRC[pre + nw]) { sg.src = LSRC[pre + nw]; break; } }
       if (sg.type === 'fx') { if (nw === 'base') delete sg.src; else if (sg.src == null || sg.src === LSRC['fx.' + old]) sg.src = LSRC['fx.' + nw] || fxPat().src; }
       if (sg.type === 'sx') { if (nw === 'base') delete sg.src; else if (sg.src == null || sg.src === LSRC['sx.' + old]) sg.src = LSRC['sx.' + nw] || segSrc({type:'sx', key:sg.key}); }
+      if (sg.type === 'free' && sg.ref === LSRC['ref.' + old + '.' + sg.units]) delete sg.ref;
       sg.raga = nw;
     }
     else if (f === 'key') sg.key = t.value;
-    else if (f === 'units') sg.units = Number(t.value);
+    else if (f === 'units') { if (sg.ref === LSRC['ref.' + (sg.raga || 'base') + '.' + sg.units]) delete sg.ref; sg.units = Number(t.value); }
   }
   renderScript();
 });
 $('sc-steps').addEventListener('input', e => {
   const t = e.target, f = t.dataset.f, sec = SCRIPT.sections[Number(t.dataset.s)]; if (!sec) return;
   if (f === 'title') { sec.title = t.value; const d = t.closest('details'); d.querySelector('.sc-title').textContent = secTitle(sec); updateScriptState(); return; }
-  if (f !== 'src') return;
-  const sg = sec.segs[Number(t.dataset.k)]; sg.src = t.value;
+  if (f !== 'src' && f !== 'ref') return;
+  const sg = sec.segs[Number(t.dataset.k)]; sg[f] = t.value;
   const chk = segCheck(sg), pill = t.closest('.sc-seg').querySelector('.pill'); pill.className = 'pill ' + (chk.ok ? 'ok' : 'bad'); pill.textContent = chk.msg;
   const sc = secCheck(sec), d = t.closest('details');
   d.querySelector('summary .hz').textContent = `${kalamOf(sec.kalam).name} · ${sc.ok ? secAvs(sec) + ' avartanam' + (secAvs(sec) === 1 ? '' : 's') : '⚠ ' + sc.msg}`;
@@ -1803,7 +1918,7 @@ function sanitizeScript(d){
       if (g.type === 'arr') { out.which = ['second','first','third'].includes(g.which) ? g.which : 'second'; return out; }
       if (g.type !== 'sx' || g.raga) out.raga = LRAGA_KEYS.includes(g.raga) ? g.raga : 'base';
       if (g.type === 'sx') out.key = str(g.key, 40) || 'S0';
-      if (g.type === 'free') { out.units = Math.max(4, Math.min(1152, Math.round(Number(g.units) || 72))); out.name = str(g.name, 60) || 'free style'; }
+      if (g.type === 'free') { out.units = Math.max(4, Math.min(1152, Math.round(Number(g.units) || 72))); out.name = str(g.name, 60) || 'free style'; if (typeof g.ref === 'string') out.ref = str(g.ref, 3000); }
       if (g.type === 'notes') out.name = str(g.name, 60) || '';
       if (g.src != null && !((g.type === 'fx' || g.type === 'sx') && (!out.raga || out.raga === 'base'))) out.src = str(g.src, 3000) || '';
       return out;
@@ -1843,9 +1958,240 @@ async function initScriptStore(){
 }
 SCRIPT_SAVED = JSON.stringify(SCRIPT);
 
+/* ---------- cheat sheet: the whole script on one landscape screen ---------- */
+const CHEAT_CSS = `
+.ch-cols{height:100%;column-count:2;column-gap:1.1em;column-fill:auto;font-size:var(--fs,14px);line-height:1.28}
+.ch-blk{break-inside:avoid;-webkit-column-break-inside:avoid;display:flex;flex-wrap:wrap;gap:.08em .7em;align-items:baseline;margin:0 0 .3em;padding:.22em .5em .26em;border-radius:.4em;background:hsl(var(--h) var(--cs) var(--cl));border-left:.32em solid hsl(var(--h) 62% 46%)}
+.ch-blk.now{outline:.16em solid var(--now,#f2a516);outline-offset:.08em}
+.ch-head{display:inline-flex;gap:.4em;align-items:baseline;font-weight:600;font-size:.84em}
+.ch-n{display:inline-block;min-width:1.7em;text-align:center;padding:0 .3em;border-radius:.3em;background:hsl(var(--h) 62% 40%);color:#fff;font-variant-numeric:tabular-nums}
+.ch-k{font-weight:400;opacity:.75}
+.ch-lines{display:flex;flex-wrap:wrap;gap:.05em 1em;min-width:0;max-width:100%;font-family:"Noto Sans Mono",ui-monospace,Menlo,monospace}
+.ch-line{white-space:normal;overflow-wrap:normal;min-width:0}
+.ch-lbl{font-family:Inter,system-ui,sans-serif;font-size:.72em;opacity:.7;margin-right:.35em;text-transform:uppercase;letter-spacing:.04em}
+.ch-free{font-family:Inter,system-ui,sans-serif;font-style:italic;opacity:.75}
+.ch-ref{font-style:italic;opacity:.72}
+.ch-sep{opacity:.55;padding:0 .2em}
+.ch-lines .hd{opacity:.5}.ch-lines .bar{opacity:.5;padding:0 .2em}`;
+{ const st = document.createElement('style'); st.textContent = CHEAT_CSS; document.head.appendChild(st); }
+const chHue = i => (i * 47 + 205) % 360;
+function cheatBlocks(){
+  // one block per Full of the arrangement list, one per other section
+  const out = []; let bi = 0;
+  const fullLine = (fk, sk) => {
+    const f = LIB.first.find(p => p.key === fk), s = LIB.second.find(p => p.key === sk);
+    return f && s ? `<span class="ch-line">${prettyHTML(f.src)}<span class="ch-sep">‖</span>${prettyHTML(s.src)}</span>` : '<span class="ch-free">missing pattern</span>';
+  };
+  SCRIPT.sections.forEach((sec, si) => {
+    if (!sec.on) return;
+    const K = kalamOf(sec.kalam), kal = K.k !== 2 ? ` · ${K.name}` : '';
+    const arr = sec.segs[0] && sec.segs[0].type === 'arr';
+    if (arr){
+      const which = sec.segs[0].which, list = which === 'second' ? S.arr.second : (S.arr[which].on ? [S.arr[which]] : []);
+      list.forEach((pr, r) => {
+        const f = LIB.first.find(p => p.key === pr.f), s = LIB.second.find(p => p.key === pr.s);
+        const n = list.length > 1 ? `${si + 1}.${r + 1}` : `${si + 1}`;
+        out.push({cid:`c${si}-${r}`, h:chHue(bi++), html:`<span class="ch-head"><span class="ch-n">${n}</span>${esc((f ? f.id : '?') + ' + ' + (s ? s.id : '?'))}<span class="ch-k">${esc(K.name)}</span></span><span class="ch-lines">${fullLine(pr.f, pr.s)}</span>`});
+      });
+      return;
+    }
+    let off = 0, lines = '';
+    sec.segs.forEach(sg => {
+      const len = sg.type === 'free' ? sg.units : parse(segSrc(sg)).units.length;
+      const pos = posPrefix(off, len).replace(/ · $/, ''); off += len;
+      const lbl = pos ? `<span class="ch-lbl">${esc(pos)}</span>` : '';
+      if (sg.type === 'free') {
+        const ref = S.guides ? String(refSrc(sg)).split('\n').map(x => x.trim()).filter(Boolean) : [];
+        lines += `<span class="ch-line">${lbl}<span class="ch-free">${esc(segLabel(sg))} · ${ref.length ? 'reference:' : 'you play'}</span></span>`;
+        ref.forEach(row => { lines += `<span class="ch-line ch-ref">${prettyHTML(row)}</span>`; });
+        return;
+      }
+      const rows = String(segSrc(sg)).split('\n').map(x => x.trim()).filter(Boolean);
+      const rg = sg.raga && sg.raga !== 'base' && !segLabel(sg).includes(LRAGA[sg.raga].name()) ? ` <span class="ch-lbl">${esc(LRAGA[sg.raga].name())}</span>` : '';
+      rows.forEach((row, j) => { lines += `<span class="ch-line">${j === 0 ? lbl : ''}${prettyHTML(row)}${j === rows.length - 1 ? rg : ''}</span>`; });
+    });
+    out.push({cid:`c${si}`, h:chHue(bi++), html:`<span class="ch-head"><span class="ch-n">${si + 1}</span>${esc(secTitle(sec))}<span class="ch-k">${esc(kal.replace(/^ · /, ''))}</span></span><span class="ch-lines">${lines}</span>`});
+  });
+  return out;
+}
+const cheatBlockHTML = b => `<div class="ch-blk" data-cid="${b.cid}" style="--h:${b.h}">${b.html}</div>`;
+// Flow the blocks into at most N pages (two columns each), with the largest text that fits.
+function paginateCheat(host, blockEls, N, makePage){
+  const over = (cols, b) => cols.scrollWidth > cols.clientWidth + 1 || cols.scrollHeight > cols.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1;
+  const tryFs = fs => {
+    host.innerHTML = ''; host.style.setProperty('--fs', fs + 'px');
+    let pg = makePage(1); host.appendChild(pg.page); let count = 1;
+    for (const b of blockEls){
+      pg.cols.appendChild(b);
+      if (!over(pg.cols, b)) continue;
+      if (pg.cols.children.length === 1 || ++count > N) return false;
+      pg.cols.removeChild(b); pg = makePage(count); host.appendChild(pg.page); pg.cols.appendChild(b);
+      if (over(pg.cols, b)) return false;
+    }
+    return true;
+  };
+  let lo = 6, hi = 44;
+  for (let k = 0; k < 14; k++){ const mid = (lo + hi) / 2; if (tryFs(mid)) lo = mid; else hi = mid; }
+  tryFs(Math.floor(lo * 10) / 10);
+  return host.children.length;
+}
+let cheatCur = null, cheatPages = 1;
+function cheatPageNow(){ const b = $('ch-body'); return Math.min(cheatPages, Math.round(b.scrollLeft / Math.max(1, b.clientWidth)) + 1); }
+function updateCheatNav(){
+  const n = cheatPageNow();
+  $('ch-page').textContent = cheatPages > 1 ? `Screen ${n} of ${cheatPages}` : '';
+  $('ch-prev').hidden = $('ch-next').hidden = cheatPages < 2;
+  $('ch-prev').disabled = n <= 1; $('ch-next').disabled = n >= cheatPages;
+}
+function cheatGo(n, smooth){
+  const b = $('ch-body'); n = Math.max(1, Math.min(cheatPages, n));
+  b.scrollTo({left:(n - 1) * b.clientWidth, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto'});
+  setTimeout(updateCheatNav, smooth ? 350 : 0);
+}
+function layoutCheat(){
+  const host = $('ch-pages'), keep = cheatPageNow();
+  const tmp = document.createElement('div'); tmp.innerHTML = cheatBlocks().map(cheatBlockHTML).join('');
+  const els = [...tmp.children];
+  const want = Number(S.cheatScreens) || 1;
+  cheatPages = paginateCheat(host, els, want, () => {
+    const page = document.createElement('div'); page.className = 'ch-page';
+    const cols = document.createElement('div'); cols.className = 'ch-cols'; page.appendChild(cols);
+    return {page, cols};
+  });
+  cheatCur = null;
+  if (P.playing && P.mode === 'live') cheatMark(P.si); else cheatGo(Math.min(keep, cheatPages), false);
+  updateCheatNav();
+}
+function renderCheat(){
+  renderLive();   // keeps the live sequence and its playback in step with the script
+  $('ch-title').textContent = `${LRAGA.base.name()} · khanda triputa, ${KALAI()}-kalai · ${LIVE.totalAv} avartanams`;
+  $('ch-rotate').hidden = !(window.innerHeight > window.innerWidth);
+  $('ch-screens').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === (Number(S.cheatScreens) || 1))));
+  requestAnimationFrame(layoutCheat);
+}
+function cheatMark(i){
+  const e = LIVE[i]; if (!e || $('cheat').hidden) return;
+  if (cheatCur) cheatCur.classList.remove('now');
+  cheatCur = $('ch-body').querySelector(`.ch-blk[data-cid="${e.cid}"]`);
+  if (cheatCur) {
+    cheatCur.classList.add('now');
+    const pages = [...$('ch-pages').children], n = pages.indexOf(cheatCur.closest('.ch-page')) + 1;
+    if (n > 0 && n !== cheatPageNow()) cheatGo(n, true);
+  }
+  $('ch-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title}`;
+  cheatSel = i;
+}
+function openCheat(){
+  if (P.playing && P.mode !== 'live') stop();
+  $('cheat').hidden = false; document.body.classList.add('live-open');
+  syncCheatControls(); chMenu(false);
+  renderCheat();
+}
+function closeCheat(){
+  $('cheat').hidden = true;
+  if ($('live').hidden) { if (P.playing && P.mode === 'live') stop(); document.body.classList.remove('live-open'); if (S.muted) setMuted(false); }
+}
+$('open-cheat').addEventListener('click', openCheat);
+$('open-cheat-2').addEventListener('click', openCheat);
+$('lv-cheat').addEventListener('click', openCheat);
+$('ch-close').addEventListener('click', closeCheat);
+let cheatSel = 0;   // where Play starts when stopped
+$('ch-play').addEventListener('click', () => {
+  if (P.playing && P.mode === 'live') { stop(); return; }
+  if (!LIVE.length) return;
+  const i = Math.max(0, Math.min(cheatSel, LIVE.length - 1));
+  start(i, true, 'live'); cheatMark(i);
+});
+function cheatStep(d){
+  const cur = P.playing && P.mode === 'live' ? P.si : cheatSel, i = Math.max(0, Math.min(LIVE.length - 1, cur + d));
+  if (P.playing && P.mode === 'live') start(i, false, 'live');
+  cheatMark(i);
+}
+$('ch-back').addEventListener('click', () => cheatStep(-1));
+$('ch-fwd').addEventListener('click', () => cheatStep(1));
+$('ch-pages').addEventListener('click', e => {
+  const blk = e.target.closest('.ch-blk'); if (!blk) return;
+  const i = LIVE.findIndex(x => x.cid === blk.dataset.cid); if (i < 0) return;
+  if (P.playing && P.mode === 'live') start(i, false, 'live');
+  cheatMark(i);
+});
+$('ch-voice').innerHTML = $('voice').innerHTML;
+$('ch-voice').addEventListener('change', e => { $('voice').value = e.target.value; $('voice').dispatchEvent(new Event('change')); });
+const chMenu = open => { $('ch-menu').hidden = !open; $('ch-more').setAttribute('aria-expanded', String(open)); };
+$('ch-more').addEventListener('click', e => { e.stopPropagation(); chMenu($('ch-menu').hidden); });
+document.addEventListener('click', e => { if (!$('ch-menu').hidden && !e.target.closest('#ch-menu') && !e.target.closest('#ch-more')) chMenu(false); });
+[['ch-guides', 'lv-guides'], ['ch-drone', 'drone'], ['ch-tala', 'tala'], ['ch-countin', 'countin']].forEach(([a, b]) => {
+  $(a).addEventListener('change', e => { $(b).checked = e.target.checked; $(b).dispatchEvent(new Event('change')); });
+});
+function syncCheatControls(){
+  $('ch-voice').value = S.voice; $('ch-bpm').value = S.bpm;
+  $('ch-guides').checked = !!S.guides; $('ch-drone').checked = !!S.drone; $('ch-tala').checked = !!S.tala; $('ch-countin').checked = !!S.countin;
+}
+$('ch-bpm').addEventListener('change', e => { setBpm(e.target.value); e.target.value = S.bpm; $('lv-bpm').value = S.bpm; });
+$('ch-screens').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  S.cheatScreens = Number(b.dataset.v); save();
+  $('ch-screens').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  layoutCheat();
+});
+$('ch-prev').addEventListener('click', () => cheatGo(cheatPageNow() - 1, true));
+$('ch-next').addEventListener('click', () => cheatGo(cheatPageNow() + 1, true));
+let cheatScrollT = null;
+$('ch-body').addEventListener('scroll', () => { clearTimeout(cheatScrollT); cheatScrollT = setTimeout(updateCheatNav, 80); });
+let cheatResize = null;
+window.addEventListener('resize', () => { if ($('cheat').hidden) return; clearTimeout(cheatResize); cheatResize = setTimeout(() => { $('ch-rotate').hidden = !(window.innerHeight > window.innerWidth); layoutCheat(); }, 150); });
+window.addEventListener('keydown', e => {
+  if ($('cheat').hidden) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!$('ch-menu').hidden) chMenu(false); else closeCheat(); return; }
+  if (['input','select','textarea'].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Space' && !e.repeat && tag !== 'button') { e.preventDefault(); e.stopImmediatePropagation(); $('ch-play').click(); }
+  else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); e.stopImmediatePropagation(); cheatGo(cheatPageNow() + 1, true); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); e.stopImmediatePropagation(); cheatGo(cheatPageNow() - 1, true); }
+}, true);
+$('ch-dl').addEventListener('click', async () => {
+  const k = KATTAI[S.kattai], N = Number(S.cheatScreens) || 1;
+  const title = `${LRAGA.base.name()} RTP · khanda triputa`;
+  const head = `<b>${esc(title)}</b> · ${KALAI()}-kalai · tempo ${S.bpm} · Sa = ${k[1]}${S.oct}`;
+  const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} · cheat sheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Mono:wght@400;600&display=swap">
+<style>*{box-sizing:border-box}html,body{margin:0;background:#e9edf5}body{font-family:Inter,system-ui,sans-serif;color:#152033;--cs:72%;--cl:90%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:281mm;height:194mm;margin:8mm auto;background:#fff;padding:4mm;display:flex;flex-direction:column;gap:2mm;box-shadow:0 2px 10px rgba(0,0,0,.15);break-after:page;page-break-after:always}
+.page:last-child{break-after:auto;page-break-after:auto}
+.top{display:flex;justify-content:space-between;gap:4mm;font-size:10px;color:#5a6479;flex:none}.top b{color:#152033;font-size:12px}
+.fit{flex:1;min-height:0;overflow:hidden}
+${CHEAT_CSS}
+@page{size:A4 landscape;margin:8mm}@media print{html,body{background:#fff}.page{margin:0;box-shadow:none}}</style></head>
+<body><div id="pages"></div><template id="blocks">${cheatBlocks().map(cheatBlockHTML).join('')}</template>
+<script>${paginateCheat.toString()}
+function go(){
+  const host = document.getElementById('pages'), els = [...document.getElementById('blocks').content.cloneNode(true).children];
+  const n = paginateCheat(host, els, ${N}, i => {
+    const page = document.createElement('div'); page.className = 'page';
+    page.innerHTML = '<div class="top"><span>${head.replace(/'/g, "\\'")}</span><span class="pn"></span></div><div class="fit"><div class="ch-cols"></div></div>';
+    return {page, cols: page.querySelector('.ch-cols')};
+  });
+  host.querySelectorAll('.pn').forEach((s, i) => s.textContent = '‖ separates the halves · page ' + (i + 1) + ' of ' + n);
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();<\/script></body></html>`;
+  const filename = `${LRAGA.base.name()} RTP cheat sheet.html`;
+  const note = m => { $('ch-now').textContent = m; };
+  if (DL){
+    try { await DL.save({filename, data:doc}); note(`Cheat sheet saved (${N} landscape page${N > 1 ? 's' : ''}).`); }
+    catch(e){ note(e && e.code === 'declined' ? 'Download cancelled.' : 'Could not download the cheat sheet just now.'); }
+    return;
+  }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([doc], {type:'text/html'})); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); note('Cheat sheet downloaded.'); }
+  catch(e){ note('Downloads aren’t available here.'); }
+});
+
 /* ---------- controls ---------- */
 $('kattai').innerHTML = KATTAI.map((k,i) => `<option value="${i}">${k[0]} · ${k[1]}</option>`).join('');
 $('kriya').innerHTML = $('lv-kriya').innerHTML = KRIYA.map((k,i) => `<div class="kr${i===5||i===7?' gap':''}" data-b="${i}"><b>${k[0]}</b>${k[1]}</div>`).join('');
+$('ch-kriya').innerHTML = KRIYA.map((k,i) => `<div class="kr${i===5||i===7?' gap':''}" data-b="${i}" title="${k[1]}"><b>${k[0]}</b></div>`).join('');
+function setMuted(m){ S.muted = m; ['ch-mute', 'lv-mute'].forEach(id => { $(id).setAttribute('aria-pressed', String(m)); $(id).textContent = m ? 'Muted' : 'Mute'; }); applyVolumes(); }
+$('ch-mute').addEventListener('click', () => setMuted(!S.muted));
+$('lv-mute').addEventListener('click', () => setMuted(!S.muted));
 function segInit(id, key, onChange){
   const el = $(id);
   const sync = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S[key])));

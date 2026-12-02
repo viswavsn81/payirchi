@@ -25,7 +25,7 @@ The pallavi is 72 swara units: a 40-unit first half and a 32-unit second half.
   Arrangements can be named, saved and loaded again.
 - **Tala kalai:** 2-kalai (18 counts per āvartanam, the default) or 1-kalai (9 counts). Any Full shorter than one cycle repeats to fill it.
 - **Colour schemes:** colour the tala grid by halves, kalams, each pattern, laghu and drutams, or swaras (Sa to Ni).
-- **Print sheet:** downloads an HTML file of the whole arrangement, with each Full's notation and coloured tala grid plus a pattern reference. Open it in a browser and print it.
+- **Print sheet:** the whole arrangement, with each Full's notation and coloured tala grid plus a pattern reference. **View print sheet** opens it inside the page (handy on an iPad); **Download print sheet** saves it as an HTML file to print.
 - **Playback:**
   - Sound: a General MIDI instrument ([webaudio-tinysynth](https://www.npmjs.com/package/webaudio-tinysynth)), with Violin as the default.
   - Tempo and pitch: tempo in aksharas per minute, and sruthi in kattai with octave and fine tune.
@@ -45,11 +45,11 @@ A **Live player** button opens a full-screen view of the whole RTP run as one co
 | 4 | Fx in 2nd kalam in the laghu; drutham free for your kalpanaswaram | 1 |
 | 5 | One āvartanam free style (you play; tala and tanpura only), then a Shanmukhapriya sequence (20 + 24 + 28 = 72) | 2 |
 | 6–25 | For Mohanam, Abheri, Kalyani and Madhyamavathi in turn: F1 + S0 in the previous raga; raga chayal of the new raga for one āvartanam; one āvartanam free style in that raga (you play; tala and tanpura only); the melakarta pattern adapted to the raga (14 + 14 + 14 + 10 + 10 + 10 = 72); then the 72-unit sequence (20 + 24 + 28) | 5 per raga |
-| 26 | Ragamalika laghu (two counts each of Mohanam, Abheri, Kalyani, Madhyamavathi, Shanmukhapriya) and a gopuccham in the drutham | 1 |
-| 27 | Srotovaha going up, one raga per phrase: Mohanam → Abheri → Kalyani → Madhyamavathi → Shanmukhapriya | 1 |
+| 26 | Laghu phrases in Shanmukhapriya (`srgprgpd gmpnmpnṡ srgmrgmp rmpnmpnṡ srgmpdnṡ`) and a gopuccham in the drutham | 1 |
+| 27 | Srotovaha going up, in Shanmukhapriya | 1 |
 | 28 | Korvai (54 + 27 + 54 + 27 + 54 = 216 units) | 3 |
 
-Every note plays in its own raga's swaras. Free parts sound only the tala and tanpura. Each raga chayal has a suggested guide phrase on screen; it plays only when **Play chayal guides** is on.
+Every note plays in its own raga's swaras. Free parts and raga chayals sound only the tala and tanpura by default. Switch on **Play reference passages** (live player or cheat sheet) to hear a suggested passage in each of them: the raga chayal guides, a drutham kalpanaswaram and a free-style āvartanam in each raga. Each reference can be edited in the Live script panel, and the cheat sheet shows them while the option is on.
 
 The **Live script** panel lets you:
 - **Arrange sections:** move them up and down, duplicate, delete, or switch them off.
@@ -65,6 +65,22 @@ The **Live script** panel lets you:
 - **Choose the Fx:** pick which Fx the script uses.
 
 The script is saved separately from patterns and arrangements.
+
+### Cheat sheet
+
+The **Cheat sheet** button shows the whole live script on one landscape screen:
+- **Layout:** two columns per screen. A **Screens: 1 · 2 · 3** selector spreads the script over one, two or three full screens, and the text size adjusts so it fills them (about 13 px on one iPad screen, 21 px on two, 25 px on three). Swipe, use ‹ ›, or press the arrow keys to move between screens; during playback the sheet turns to the screen with the current part.
+- **Colours:** each permutation and each section gets its own colour. In each Full, ‖ marks where the first half ends and the second half begins.
+- **Free parts:** marked *you play*.
+- **Playback with the MIDI instrument:** the sheet's top bar is a compact player that stays on one row, so the sheet keeps its space:
+  - Play and Stop, and ⏮ ⏭ to move between parts.
+  - The MIDI instrument and the tempo.
+  - A metronome strip that steps 1 to 9 with the tala; in 2-kalai, the second count of each akshara lights more faintly.
+  - **Mute** silences the instrument, tala clicks and tanpura while playback and the highlighting keep going. Closing the full-screen views turns the sound back on.
+  - A ⋯ menu for reference passages, tanpura, tala clicks, count-in and Download for print.
+  - Tap any coloured block to play from that part, or to jump there while playing.
+  - The part that's playing is outlined, and the sheet turns to its screen.
+- **Printing:** **Download for print** saves the same number of A4 landscape pages as the screens chosen.
 
 ## Running it
 

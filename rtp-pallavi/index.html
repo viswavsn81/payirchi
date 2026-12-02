@@ -245,6 +245,8 @@ body.live-open{overflow:hidden}
 .ch-kriya .kr b{font-size:.85rem}
 .ch-kriya .kr.gap{margin-left:5px}
 #ch-mute[aria-pressed="true"],#lv-mute[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#fff}
+.ch-toggle[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ch-bar .btn{white-space:nowrap;flex:none}
 @media (max-width:1280px){ #ch-page{display:none} }
 @media (max-width:900px){ .ch-bar{flex-wrap:wrap} .ch-info{flex-basis:100%;order:9} }
 .ch-tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
@@ -488,6 +490,8 @@ body.live-open{overflow:hidden}
     <button class="btn sm play" id="ch-play" aria-pressed="false" title="Play the script with the MIDI instrument (space)">Play</button>
     <button class="btn sm" id="ch-back" aria-label="Previous part" title="Previous part">⏮</button>
     <button class="btn sm" id="ch-fwd" aria-label="Next part" title="Next part">⏭</button>
+    <button class="btn sm ch-toggle" id="ch-countin-btn" aria-pressed="false" title="Count one tala cycle before Play starts">Count-in</button>
+    <button class="btn sm ch-toggle" id="ch-loop" aria-pressed="false" title="Repeat the part that is playing until you turn this off">Loop</button>
     <button class="btn sm" id="ch-mute" aria-pressed="false" title="Silence the instrument, tala and tanpura; playback continues">Mute</button>
     <span class="kriya ch-kriya" id="ch-kriya" aria-label="Tala count"></span>
     <span class="ch-info"><span class="ch-title" id="ch-title"></span><span class="hz" id="ch-now"></span></span>
@@ -503,7 +507,6 @@ body.live-open{overflow:hidden}
       <label><input type="checkbox" id="ch-guides"> Play reference passages (raga chayal and free parts)</label>
       <label><input type="checkbox" id="ch-drone"> Tanpura</label>
       <label><input type="checkbox" id="ch-tala"> Tala clicks</label>
-      <label><input type="checkbox" id="ch-countin"> Count-in before Play</label>
       <p class="hint">Tap any coloured block to play from there.</p>
       <button class="btn sm" id="ch-dl">Download for print</button>
     </div>
@@ -1705,9 +1708,15 @@ function liveFocus(i){
   $('lv-jump').value = String(i);
   const e = LIVE[i]; if (e) $('lv-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title}${e.step.type === 'arr' || e.K.k !== 2 ? ' · ' + e.K.name : ''}`;
 }
+let livePass = -1;
 function liveUnit(ev){
   const e = LIVE[ev.si]; if (!e) return;
-  if (ev.si !== liveCur) { liveFocus(ev.si); liveRow = -1; }
+  if (ev.si !== liveCur) { liveFocus(ev.si); liveRow = -1; livePass = -1; }
+  if (S.loop === 'one' && ev.pass !== livePass) {
+    livePass = ev.pass;
+    if (!$('cheat').hidden) $('ch-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title} · looping · pass ${ev.pass + 1}`;
+    $('lv-av').textContent = `Looping ${e.title} · pass ${ev.pass + 1}`;
+  }
   const per = CYC() * e.K.n, row = Math.floor(ev.ui / per);
   if (row !== liveRow) {
     if (liveRow >= 0 && liveRows[ev.si][liveRow]) liveRows[ev.si][liveRow].classList.remove('cur');
@@ -2120,12 +2129,29 @@ $('ch-voice').addEventListener('change', e => { $('voice').value = e.target.valu
 const chMenu = open => { $('ch-menu').hidden = !open; $('ch-more').setAttribute('aria-expanded', String(open)); };
 $('ch-more').addEventListener('click', e => { e.stopPropagation(); chMenu($('ch-menu').hidden); });
 document.addEventListener('click', e => { if (!$('ch-menu').hidden && !e.target.closest('#ch-menu') && !e.target.closest('#ch-more')) chMenu(false); });
-[['ch-guides', 'lv-guides'], ['ch-drone', 'drone'], ['ch-tala', 'tala'], ['ch-countin', 'countin']].forEach(([a, b]) => {
+[['ch-guides', 'lv-guides'], ['ch-drone', 'drone'], ['ch-tala', 'tala']].forEach(([a, b]) => {
   $(a).addEventListener('change', e => { $(b).checked = e.target.checked; $(b).dispatchEvent(new Event('change')); });
+});
+function syncCheatToggles(){
+  $('ch-countin-btn').setAttribute('aria-pressed', String(!!S.countin));
+  $('ch-loop').setAttribute('aria-pressed', String(S.loop === 'one'));
+  $('ch-loop').textContent = S.loop === 'one' ? 'Looping' : 'Loop';
+}
+$('ch-countin-btn').addEventListener('click', () => {
+  $('countin').checked = !S.countin; $('countin').dispatchEvent(new Event('change')); syncCheatToggles();
+});
+$('ch-loop').addEventListener('click', () => {
+  // same setting as the page's Loop control: "This permutation" while on, Off when turned off
+  const btn = $('loop').querySelector(`button[data-v="${S.loop === 'one' ? 'off' : 'one'}"]`);
+  if (btn) btn.click();
+  syncCheatToggles();
+  const e = LIVE[P.playing && P.mode === 'live' ? P.si : cheatSel];
+  if (e) $('ch-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title}${S.loop === 'one' ? ' · looping' : ''}`;
 });
 function syncCheatControls(){
   $('ch-voice').value = S.voice; $('ch-bpm').value = S.bpm;
-  $('ch-guides').checked = !!S.guides; $('ch-drone').checked = !!S.drone; $('ch-tala').checked = !!S.tala; $('ch-countin').checked = !!S.countin;
+  $('ch-guides').checked = !!S.guides; $('ch-drone').checked = !!S.drone; $('ch-tala').checked = !!S.tala;
+  syncCheatToggles();
 }
 $('ch-bpm').addEventListener('change', e => { setBpm(e.target.value); e.target.value = S.bpm; $('lv-bpm').value = S.bpm; });
 $('ch-screens').addEventListener('click', e => {
@@ -2231,7 +2257,7 @@ $('tala').addEventListener('change', e => { S.tala = e.target.checked; save(); }
 $('countin').addEventListener('change', e => { S.countin = e.target.checked; save(); });
 $('drone').addEventListener('change', e => { S.drone = e.target.checked; if (S.drone) { ensureAudio(); D.next = ctx.currentTime + .05; D.idx = 0; } });
 [['v-mel','vmel'],['v-tala','vtala'],['v-drone','vdrone']].forEach(([id, key]) => $(id).addEventListener('input', e => { S[key] = Number(e.target.value); save(); applyVolumes(); }));
-segInit('loop', 'loop', () => { if (P.playing && P.ending && S.loop !== 'off') { P.ending = false; vq = vq.filter(v => v.type !== 'end'); if (P.si >= Q().length) P.si = 0; } });
+segInit('loop', 'loop', () => { if (P.playing && P.ending && S.loop !== 'off') { P.ending = false; vq = vq.filter(v => v.type !== 'end'); if (P.si >= Q().length) P.si = 0; } syncCheatToggles(); });
 segInit('karvai', 'karvai');
 segInit('tuning', 'tuning');
 function renderRagaFact(){ $('raga-fact').innerHTML = `Raga <b>${esc(RAGA()[0].replace(/ \(\d+\)$/, ''))}</b> (${RAGA()[6]}) · <span class="sw">${ragaScale()}</span>`; }

@@ -77,7 +77,9 @@ The **Cheat sheet** button shows the whole live script on one landscape screen:
   - The MIDI instrument and the tempo.
   - A metronome strip that steps 1 to 9 with the tala; in 2-kalai, the second count of each akshara lights more faintly.
   - **Mute** silences the instrument, tala clicks and tanpura while playback and the highlighting keep going. Closing the full-screen views turns the sound back on.
-  - A ⋯ menu for reference passages, tanpura, tala clicks, count-in and Download for print.
+  - **Count-in** toggle: one tala cycle before Play starts.
+  - **Loop** toggle: repeats the part that's playing (a Full or any section) until you switch it off. The bar shows the pass number. This is the same setting as the page's Loop · This permutation.
+  - A ⋯ menu for reference passages, tanpura, tala clicks and Download for print.
   - Tap any coloured block to play from that part, or to jump there while playing.
   - The part that's playing is outlined, and the sheet turns to its screen.
 - **Printing:** **Download for print** saves the same number of A4 landscape pages as the screens chosen.

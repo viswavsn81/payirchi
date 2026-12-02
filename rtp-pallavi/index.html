@@ -1541,7 +1541,8 @@ function defaultSections(){
   const out = [
     TEMPLATES.arr2.make(), TEMPLATES.arr1.make(), TEMPLATES.arr3.make(),
     SEC(2, [sFX('base'), sFREE(32, 'your kalpanaswaram')]),
-    SEC(2, [sFREE(72, 'free style'), sNOTES('base', LSRC['seq.base'], 'Sequence')]),
+    SEC(2, [sFREE(72, 'free style')]),
+    SEC(2, [sNOTES('base', LSRC['seq.base'], 'Sequence')]),
   ];
   [['base','mohanam'], ['mohanam','abheri'], ['abheri','kalyani'], ['kalyani','madhyamavathi']].forEach(([from, to]) => {
     out.push(SEC(2, [sFX(from), sSX('S0', from)]));
@@ -1713,7 +1714,7 @@ function liveFocus(i){
   $('lv-jump').value = String(i);
   const e = LIVE[i]; if (e) $('lv-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title}${e.step.type === 'arr' || e.K.k !== 2 ? ' · ' + e.K.name : ''}`;
 }
-let livePass = -1;
+let livePass = -1, liveTurn = '';
 function liveUnit(ev){
   const e = LIVE[ev.si]; if (!e) return;
   if (ev.si !== liveCur) { liveFocus(ev.si); liveRow = -1; livePass = -1; }
@@ -1721,6 +1722,16 @@ function liveUnit(ev){
     livePass = ev.pass;
     if (!$('cheat').hidden) $('ch-now').textContent = `${e.i + 1}/${LIVE.length} · ${e.title} · looping · pass ${ev.pass + 1}`;
     $('lv-av').textContent = `Looping ${e.title} · pass ${ev.pass + 1}`;
+  }
+  // parts left for you (free style, raga chayal without reference passages) say so, so they aren't mistaken for a count-in
+  const u = e.units[ev.ui], sg = u && e.segs[u.seg || 0];
+  const yours = sg && ((sg.type === 'free' && !S.guides) || (sg.type === 'guide' && !S.guides));
+  const turnKey = ev.si + ':' + (yours ? (u.seg || 0) : -1);
+  if (turnKey !== liveTurn) {
+    liveTurn = turnKey;
+    const msg = yours ? `Your turn · ${segLabel(sg)}` : `${e.i + 1}/${LIVE.length} · ${e.title}${S.loop === 'one' ? ' · looping' : ''}`;
+    if (!$('cheat').hidden) $('ch-now').textContent = msg;
+    if (yours) $('lv-av').textContent = msg;
   }
   const per = CYC() * e.K.n, row = Math.floor(ev.ui / per);
   if (row !== liveRow) {

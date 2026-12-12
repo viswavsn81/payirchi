@@ -110,6 +110,7 @@ details.more[open] summary{margin-bottom:14px}
 .kanakku .nt{min-width:0}
 .kanakku .pos{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .kanakku .tot{font-weight:600}
+@media (max-width:560px){.kanakku .krow{grid-template-columns:1.2em minmax(0,1fr)}.kanakku .pos{grid-column:2;white-space:normal}}
 .avarts{display:flex;flex-direction:column;gap:14px}
 .avart{display:flex;flex-direction:column;gap:6px}
 .avart-lbl{font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.04em}
@@ -126,6 +127,7 @@ details.more[open] summary{margin-bottom:14px}
 .c.alt{background:hsl(var(--h,215) var(--cs) var(--cl2))}
 .c.free,.c.pad{background:var(--surface-2)}
 .c.empty{background:var(--surface);opacity:.5}
+.c.land{color:var(--now);font-weight:700;box-shadow:inset 0 0 0 2px var(--now)}
 .c.hold{color:var(--hold)}
 .c.g::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:2px;border-radius:2px;background:var(--ink);opacity:.45}
 .c.sec::before{opacity:1;width:3px}
@@ -323,6 +325,8 @@ details.more[open] summary{margin-bottom:14px}
           <select id="ed-nadai"><option value="3">3 · tisra</option><option value="4">4 · chatusra</option><option value="5">5 · khanda</option><option value="6">6</option><option value="7">7 · misra</option><option value="8">8</option></select></div>
         <div class="field"><label for="ed-kalai">Kalai</label>
           <select id="ed-kalai"><option value="1">1-kalai</option><option value="2">2-kalai</option></select></div>
+        <div class="field"><label for="ed-eduppu">Eduppu · swaras after samam</label>
+          <input type="number" id="ed-eduppu" min="0" max="255" step="1" inputmode="numeric"></div>
         <div class="field" style="grid-column:1/-1"><label for="ed-raga">Raga · 72 melakartas</label>
           <div class="pair"><select id="ed-raga"></select>
             <div class="swaras"><select id="sw-r" aria-label="Ri"></select><select id="sw-g" aria-label="Ga"></select><select id="sw-m" aria-label="Ma"></select><select id="sw-d" aria-label="Dha"></select><select id="sw-n" aria-label="Ni"></select></div></div>
@@ -396,6 +400,13 @@ const DEFAULT_SONGS = [{
     {name:'Srotovaha', d:'Back up, starting from that S', src:"srgm ,\nsrgmpd ,\nsrgmpdns' ,\nsrgmpdns'r'g' ,"},
     {name:'Korvai', d:'7 · 6 · 5 patterns, four times each', src:"g'r',s'ndp ,, r's',ndpm ,, s'n,dpmg ,, sr,gmpd ,,\ng'r',s'nd ,, r's',ndp ,, s'n,dpm ,, sr,gmp ,,\ng'r',s'n ,, r's',nd ,, s'n,dp ,, pm,gr ,,"},
     {name:'Landing', d:'S on samam', src:"s ,,,"},
+  ],
+}, {
+  id:'chakkani-raja', name:'Chakkani Raja · Kharaharapriya · Adi 2-kalai',
+  raga:{name:'Kharaharapriya (22)', r:'R2', g:'G2', m:'M1', d:'D2', n:'N2'},
+  tala:'adi', nadai:4, kalai:2, eduppu:6,
+  blocks:[
+    {name:'Korvai', d:'Starts on samam, lands on the eduppu 6 swaras after samam', src:"srgm rgmp gmpd mpdn\ng'r's'nd r's'ndp s'ndpm\ng'r',s'nd r's',ndp s'n,dpm\ng',r',s'nd r',s',ndp s',n,dpm"},
   ],
 }];
 
@@ -503,6 +514,7 @@ function sanitizeSong(x){
     raga:{name:String(r.name || 'Custom').slice(0, 60), r:pick(r.r, ['R1','R2','R3'], 'R2'), g:pick(r.g, ['G1','G2','G3'], 'G2'),
       m:pick(r.m, ['M1','M2'], 'M2'), d:pick(r.d, ['D1','D2','D3'], 'D1'), n:pick(r.n, ['N1','N2','N3'], 'N2')},
     tala:TALAS[x.tala] ? x.tala : 'adi', nadai:[3,4,5,6,7,8].includes(Number(x.nadai)) ? Number(x.nadai) : 4, kalai:Number(x.kalai) === 2 ? 2 : 1,
+    eduppu:Math.max(0, Math.min(255, Math.round(Number(x.eduppu)) || 0)),
     blocks:x.blocks.slice(0, 20).map(b => ({name:String(b.name || 'Section').slice(0, 40), d:String(b.d || '').slice(0, 80), src:String(b.src || '').slice(0, 1200)})),
   };
 }
@@ -578,6 +590,7 @@ function gridHTML(e){
         for (let k = 0; k < n; k++){
           const idx = r * per + cc * n + k, u = units[idx];
           if (!u) { h += '<div class="c empty"></div>'; continue; }
+          if (u.kind === 'pad' && idx === e.raw && landsOnEduppu(e.raw, e.bi === DRAFT.blocks.length - 1)) { h += `<div class="c pad land" data-i="${idx}" title="Song resumes here (eduppu)">◆</div>`; continue; }
           if (u.semi === 2 && k > 0) continue;
           const st = cellStyle(e, u, cc, held[idx]);
           let cls = 'c' + (st.cls ? ' ' + st.cls : '') + (st.alt ? ' alt' : '') + (u.kind === 'hold' ? ' hold' : '') + (u.g && idx > 0 ? ' g' : '') + (u.sec && idx > 0 ? ' sec' : '');
@@ -594,6 +607,7 @@ function gridHTML(e){
   }
   return h;
 }
+function landsOnEduppu(n, last){ return last && DRAFT.eduppu > 0 && n % PER() === DRAFT.eduppu; }
 function kanakkuHTML(e){
   if (e.kind === 'free') return `<div class="free-note">Play your own swaras for ${e.units.length / PER()} avartanam${e.units.length / PER() === 1 ? '' : 's'}. Only the tala and tanpura sound; the next section starts on samam.</div>`;
   const per = PER(); let off = 0, h = '';
@@ -606,13 +620,18 @@ function kanakkuHTML(e){
   });
   const whole = e.raw % per === 0;
   const last = e.bi === DRAFT.blocks.length - 1;
-  const av = e.raw / per;
-  h += `<div class="krow"><span></span><span class="tot">${ls.length > 1 ? ls.map(l => parse(l).units.length).join(' + ') + ' = ' : ''}${e.raw} units${whole ? ' = ' + av + ' avartanam' + (av === 1 ? '' : 's') : ''}</span><span class="pos">${whole ? 'ends on samam ✓' : last ? 'landing on samam, then tala to the end of the cycle' : '⚠ does not end on samam'}</span></div>`;
+  const av = e.raw / per, ed = landsOnEduppu(e.raw, last);
+  const sum = ls.length > 1 ? ls.map(l => parse(l).units.length).join(' + ') + ' = ' : '';
+  const tot = whole ? ' = ' + av + ' avartanam' + (av === 1 ? '' : 's')
+    : ed ? ` = ${Math.floor(av)} avartanam${Math.floor(av) === 1 ? '' : 's'} + ${DRAFT.eduppu}` : '';
+  const msg = whole ? 'ends on samam ✓' : ed ? `lands on the eduppu, ${DRAFT.eduppu} swaras after samam ✓ (◆)` : last ? 'landing on samam, then tala to the end of the cycle' : '⚠ does not end on samam';
+  h += `<div class="krow"><span></span><span class="tot">${sum}${e.raw} units${tot}</span><span class="pos">${msg}</span></div>`;
   return h;
 }
 function renderGrid(e){
   const host = $('avarts'); cellEls = []; beatEls = [];
-  $('legend').innerHTML = legendHTML(e) + '<span><i class="now-sw"></i>Playing</span>';
+  $('legend').innerHTML = legendHTML(e) + '<span><i class="now-sw"></i>Playing</span>'
+    + (e && e.kind === 'block' && landsOnEduppu(e.raw, e.bi === DRAFT.blocks.length - 1) ? '<span>◆ song resumes (eduppu)</span>' : '');
   if (!e) { host.innerHTML = ''; $('kanakku').innerHTML = ''; $('grid-title').textContent = 'Nothing to play'; $('grid-kal').textContent = ''; return; }
   $('grid-title').textContent = e.name;
   $('grid-kal').textContent = `${TALA().name.split(' (')[0]} · ${NADAI()} per akshara · ${KAL()}-kalai`;
@@ -626,7 +645,7 @@ function renderKriya(){
   $('kriya').innerHTML = K.map((k, i) => `<div class="kr${k.angaStart && i > 0 ? ' gap' : ''}" data-b="${i}"><b>${i + 1}</b>${k.label}</div>`).join('');
 }
 function renderFacts(){
-  $('facts').innerHTML = `<span>Raga <b>${esc(DRAFT.raga.name)}</b></span><span>Talam <b>${esc(TALA().name)}</b> · ${BEATS()} aksharas, ${KAL()}-kalai</span><span><b>${NADAI()}</b> swaras per akshara · <b>${PER()}</b> units per avartanam</span>`;
+  $('facts').innerHTML = `<span>Raga <b>${esc(DRAFT.raga.name)}</b></span><span>Talam <b>${esc(TALA().name)}</b> · ${BEATS()} aksharas, ${KAL()}-kalai</span><span><b>${NADAI()}</b> swaras per akshara · <b>${PER()}</b> units per avartanam</span>${DRAFT.eduppu ? `<span>Eduppu <b>${DRAFT.eduppu}</b> swaras after samam</span>` : ''}`;
 }
 
 /* ---------- sequence list ---------- */
@@ -657,7 +676,7 @@ function renderSongPick(){
   $('song').innerHTML = h; $('song').value = DRAFT ? DRAFT.id : '';
 }
 function renderEditor(){
-  $('ed-name').value = DRAFT.name; $('ed-tala').value = DRAFT.tala; $('ed-nadai').value = String(DRAFT.nadai); $('ed-kalai').value = String(DRAFT.kalai);
+  $('ed-name').value = DRAFT.name; $('ed-tala').value = DRAFT.tala; $('ed-nadai').value = String(DRAFT.nadai); $('ed-kalai').value = String(DRAFT.kalai); $('ed-eduppu').value = String(DRAFT.eduppu || 0);
   const ri = RAGAS.findIndex(r => r[1] === DRAFT.raga.r && r[2] === DRAFT.raga.g && r[3] === DRAFT.raga.m && r[4] === DRAFT.raga.d && r[5] === DRAFT.raga.n);
   $('ed-raga').value = String(ri); $('raga-top').value = String(ri);
   ['r','g','m','d','n'].forEach(k => $('sw-' + k).value = DRAFT.raga[k]);
@@ -679,6 +698,7 @@ function blockStatus(el, i){
   pill.className = 'pill ' + (ok ? 'ok' : 'bad');
   pill.textContent = p.bad.length ? `Unknown: ${[...new Set(p.bad)].join(' ')}` : !n ? 'Empty'
     : n % per === 0 ? `${lens.length > 1 ? lens.join(' + ') + ' = ' : ''}${n} = ${n / per} avartanam${n / per === 1 ? '' : 's'} ✓`
+    : landsOnEduppu(n, last) ? `${lens.length > 1 ? lens.join(' + ') + ' = ' : ''}${n} = ${Math.floor(n / per)} avartanam${Math.floor(n / per) === 1 ? '' : 's'} + ${DRAFT.eduppu} · lands on the eduppu ✓`
     : last ? `${n} units · landing` : `${n} units · ${per - n % per} short of ${Math.ceil(n / per)} avartanam${Math.ceil(n / per) === 1 ? '' : 's'}`;
   el.querySelector('.prev').innerHTML = prettyHTML(b.src);
 }
@@ -722,6 +742,7 @@ $('ed-name').addEventListener('input', e => { DRAFT.name = e.target.value; updat
 $('ed-tala').addEventListener('change', e => { DRAFT.tala = e.target.value; renderEditor(); draftChanged(true); });
 $('ed-nadai').addEventListener('change', e => { DRAFT.nadai = Number(e.target.value); renderEditor(); draftChanged(true); });
 $('ed-kalai').addEventListener('change', e => { DRAFT.kalai = Number(e.target.value); renderEditor(); draftChanged(true); });
+$('ed-eduppu').addEventListener('change', e => { DRAFT.eduppu = Math.max(0, Math.min(255, Math.round(Number(e.target.value)) || 0)); renderEditor(); draftChanged(true); });
 const setRaga = v => { const r = RAGAS[Number(v)]; if (r) { DRAFT.raga = {name:r[0], r:r[1], g:r[2], m:r[3], d:r[4], n:r[5]}; } renderEditor(); draftChanged(false); };
 $('ed-raga').addEventListener('change', e => setRaga(e.target.value));
 $('raga-top').addEventListener('change', e => { setRaga(e.target.value); note('Raga changed for this practice. Press Save song to keep it.'); });
@@ -743,9 +764,16 @@ const LOCALKEY = 'korvai-songs-v1';
 let store = null, chain = Promise.resolve();
 function note(msg, err){ const el = $('store-note'); el.textContent = msg; el.classList.toggle('err', !!err); }
 const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-function sanitizeList(d){ if (!d || !Array.isArray(d.list)) return null; const l = d.list.map(sanitizeSong).filter(Boolean).slice(0, 60); return l.length ? l : null; }
+function sanitizeList(d){
+  if (!d || !Array.isArray(d.list)) return null;
+  const l = d.list.map(sanitizeSong).filter(Boolean).slice(0, 60);
+  if (!l.length) return null;
+  const known = new Set(Array.isArray(d.builtins) ? d.builtins : ['shanmukhapriya-adi']); // built-ins added after this list was saved
+  DEFAULT_SONGS.forEach(b => { if (!known.has(b.id) && !l.some(x => x.id === b.id)) l.push(clone(b)); });
+  return l;
+}
 function persist(okMsg){
-  const body = {list:SONGS, savedAt:new Date().toISOString()};
+  const body = {list:SONGS, builtins:DEFAULT_SONGS.map(b => b.id), savedAt:new Date().toISOString()};
   try { localStorage.setItem(LOCALKEY, JSON.stringify(body)); } catch(e) {}
   if (!store) { note(okMsg + ' (this browser only)'); return; }
   note('Saving…');
@@ -999,6 +1027,7 @@ h2.free{background:#eef1f6;border-left-color:#8a93a6}
 .c{font-family:"Noto Sans Mono",ui-monospace,Menlo,monospace;font-size:12px;height:1.9em;display:flex;align-items:center;justify-content:center;position:relative;background:hsl(var(--h,215) var(--cs) var(--cl))}
 .c.alt{background:hsl(var(--h,215) var(--cs) var(--cl2))}
 .c.free,.c.pad,.c.empty{background:#fff}
+.c.land{font-weight:700;box-shadow:inset 0 0 0 2px #1f6feb;color:#1f6feb}
 .c.hold{color:#8a93a6}.c.span2{grid-column:span 2}
 .c.g::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:2px;background:#1f6feb;opacity:.5}
 .c.sec::before{opacity:1;width:3px}

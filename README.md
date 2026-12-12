@@ -8,8 +8,9 @@ Open `index.html` for the navigator. It links to each session.
 |---|---|---|
 | Khanda Triputa Pallavi | [`rtp-pallavi/`](rtp-pallavi/) | RTP pallavi permutations through 2nd, 1st and 3rd kalam |
 | Korvai Practice | [`korvai/`](korvai/) | Free-style avartanams, then a gopuccham and srotovaha leading into a korvai, for any saved song |
+| Chakkani Raja Korvai | [`chakkani-raja/`](chakkani-raja/) | The 70-swara Kharaharapriya korvai in Adi 2-kalai, landing on the eduppu 6 swaras after samam |
 
-Both sessions offer all 72 melakarta ragas.
+All sessions offer all 72 melakarta ragas.
 
 ## Running
 
